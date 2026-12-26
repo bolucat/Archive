@@ -1014,10 +1014,13 @@ fn forward_log(frame: &LogFrame) {
 // TODO: support system path search via a config or flag
 /// Search the binary path of the core: Data Dir -> Sidecar Dir
 fn find_binary_path(infos: &RuntimeInfos, core_type: &CoreType) -> std::io::Result<PathBuf> {
-    let data_dir = &infos.nyanpasu_data_dir;
-    let binary_path = data_dir.join(core_type.get_executable_name());
-    if binary_path.exists() {
-        return Ok(binary_path);
+    // An Android app must not choose what runs as root, and it owns its data directory.
+    if cfg!(not(target_os = "android")) {
+        let data_dir = &infos.nyanpasu_data_dir;
+        let binary_path = data_dir.join(core_type.get_executable_name());
+        if binary_path.exists() {
+            return Ok(binary_path);
+        }
     }
     let app_dir = &infos.nyanpasu_app_dir;
     let binary_path = app_dir.join(core_type.get_executable_name());

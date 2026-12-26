@@ -68,6 +68,20 @@ pub enum ClientError {
 }
 
 impl ClientError {
+    /// The kind of the I/O error underneath a transport failure, such as
+    /// `NotFound` for a missing socket. `None` when the service answered or no
+    /// I/O error caused the failure.
+    pub fn io_error_kind(&self) -> Option<std::io::ErrorKind> {
+        let mut source = std::error::Error::source(self);
+        while let Some(error) = source {
+            if let Some(io) = error.downcast_ref::<std::io::Error>() {
+                return Some(io.kind());
+            }
+            source = error.source();
+        }
+        None
+    }
+
     /// The typed classification of a server-side failure, when there is one
     /// this build knows.
     ///
@@ -112,17 +126,24 @@ impl Client {
     /// Create a client for the IPC endpoint named by `placeholder`.
     ///
     /// The placeholder maps to `\\.\pipe\{placeholder}` on Windows and
-    /// `/var/run/{placeholder}.sock` on Unix.
+    /// `/var/run/{placeholder}.sock` on Unix, except for Android, where it is
+    /// `/dev/nyanpasu-service/{placeholder}.sock`.
     pub fn new(placeholder: &str) -> Result<Self> {
-        let path = crate::utils::get_name_string(placeholder);
+        Self::at_path(std::path::Path::new(&crate::utils::get_name_string(
+            placeholder,
+        )))
+    }
+
+    /// Create a client for the unix socket or named pipe at `path`.
+    pub fn at_path(path: &std::path::Path) -> Result<Self> {
         let builder = reqwest::Client::builder().no_proxy().http1_only();
         #[cfg(windows)]
         // A failed redirect connection must not replay a completed operation.
         let builder = builder
-            .windows_named_pipe(std::path::Path::new(&path))
+            .windows_named_pipe(path)
             .redirect(reqwest::redirect::Policy::none());
         #[cfg(unix)]
-        let builder = builder.unix_socket(std::path::Path::new(&path));
+        let builder = builder.unix_socket(path);
         let client = builder.build().map_err(ClientError::BuildClient)?;
         Ok(Self {
             client,
@@ -238,6 +259,58 @@ impl Client {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    async fn status_io_kind(socket: &std::path::Path) -> Option<std::io::ErrorKind> {
+        Client::at_path(socket)
+            .unwrap()
+            .status()
+            .await
+            .unwrap_err()
+            .io_error_kind()
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_connect_failure_keeps_its_io_kind() {
+        use std::{
+            io::ErrorKind,
+            os::unix::fs::{MetadataExt, PermissionsExt},
+        };
+
+        let dir = std::env::temp_dir().join(format!("nyanpasu-ipc-kind-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let socket = dir.join("service.sock");
+        let _ = std::fs::remove_file(&socket);
+        assert_eq!(status_io_kind(&socket).await, Some(ErrorKind::NotFound));
+
+        let listener = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+        std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o000)).unwrap();
+        // Root passes permission checks, so only an ordinary user is refused.
+        if std::fs::metadata(&dir).unwrap().uid() != 0 {
+            assert_eq!(
+                status_io_kind(&socket).await,
+                Some(ErrorKind::PermissionDenied)
+            );
+        }
+
+        // The file outlives its listener, as a crashed service leaves it.
+        drop(listener);
+        std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600)).unwrap();
+        assert_eq!(
+            status_io_kind(&socket).await,
+            Some(ErrorKind::ConnectionRefused)
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn an_answer_from_the_service_has_no_io_kind() {
+        let error = ClientError::EmptyData {
+            operation: "/status",
+        };
+        assert_eq!(error.io_error_kind(), None);
+    }
 
     #[test]
     fn a_known_kind_is_typed() {

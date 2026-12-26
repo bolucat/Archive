@@ -49,7 +49,7 @@ View the service info:
 
 ### nyanpasu-ipc (`nyanpasu_ipc/`)
 
-An IPC bridge crate between the service and the client. It defines the local IPC protocol: a set of HTTP/JSON operations carried over `named_pipe` on Windows and `unix_socket` on unix-like systems (default endpoint: `\\.\pipe\nyanpasu_ipc` / `/var/run/nyanpasu_ipc.sock`).
+An IPC bridge crate between the service and the client. It defines the local IPC protocol: a set of HTTP/JSON operations carried over `named_pipe` on Windows and `unix_socket` on unix-like systems (default endpoint: `\\.\pipe\nyanpasu_ipc` / `/var/run/nyanpasu_ipc.sock`, on Android `/dev/nyanpasu-service/nyanpasu_ipc.sock`).
 
 Structure:
 

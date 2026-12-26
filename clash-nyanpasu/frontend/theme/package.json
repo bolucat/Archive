@@ -9,10 +9,13 @@
   "exports": {
     ".": "./src/index.ts",
     "./spec": "./src/spec.ts",
+    "./wasm": "./src/wasm.ts",
     "./styles/*": "./src/styles/*"
   },
   "dependencies": {
-    "@material/material-color-utilities": "0.4.0",
     "es-toolkit": "1.54.0"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "0.4.0"
   }
 }

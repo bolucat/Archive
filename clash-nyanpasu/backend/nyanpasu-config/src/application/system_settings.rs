@@ -73,6 +73,7 @@ impl TryFrom<NyanpasuAppConfigPatch> for SystemSettingsPatch {
             core,
             core_run_intent,
             hotkeys,
+            hotkey_toast,
             default_latency_test,
             default_latency_timeout_ms,
             enable_builtin_enhanced,
@@ -91,6 +92,7 @@ impl TryFrom<NyanpasuAppConfigPatch> for SystemSettingsPatch {
             window_close,
             section_open,
             network_statistic_widget,
+            network_statistic_widget_style,
             network_statistic_widget_logo,
             traffic_retention,
             remote_access,
@@ -128,6 +130,7 @@ impl TryFrom<NyanpasuAppConfigPatch> for SystemSettingsPatch {
             theme_variant,
             theme_contrast_level,
             theme_spec_version,
+            hotkey_toast,
             default_latency_test,
             default_latency_timeout_ms,
             enable_builtin_enhanced,
@@ -144,6 +147,7 @@ impl TryFrom<NyanpasuAppConfigPatch> for SystemSettingsPatch {
             tray_left_click_action,
             tray_normal_icon_tone,
             network_statistic_widget,
+            network_statistic_widget_style,
             network_statistic_widget_logo,
             traffic_retention,
             enable_local_ip_probe,
@@ -269,7 +273,7 @@ mod tests {
         fields
     }
 
-    const REFUSED: [&str; 45] = [
+    const REFUSED: [&str; 46] = [
         "hotkeys",
         "enable_service_mode",
         "enable_activity_notifications",
@@ -291,6 +295,7 @@ mod tests {
         "theme_variant",
         "theme_contrast_level",
         "theme_spec_version",
+        "hotkey_toast",
         "default_latency_test",
         "default_latency_timeout_ms",
         "enable_builtin_enhanced",

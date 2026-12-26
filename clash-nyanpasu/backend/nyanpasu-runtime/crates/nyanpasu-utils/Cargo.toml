@@ -23,7 +23,6 @@ constcat = "0.6.0"
 derive_builder = { version = "0.20", optional = true }
 dirs = { version = "7", optional = true }
 encoding_rs = { version = "0.8", optional = true }
-kill_tree = { version = "0.2.4", features = ["tokio"], optional = true }
 log = { version = "0.4", optional = true }
 memchr = "2.7"
 nyanpasu-log-preview = { path = "log-preview" }
@@ -55,6 +54,10 @@ reqwest = { version = "0.13", default-features = false, features = ["stream"] }
 tempfile = "3"
 test-log = "0.2"
 tokio = { version = "1", features = ["test-util"] }
+
+# Has no Android backend; `os::kill_pid` walks the tree itself there.
+[target."cfg(not(target_os = \"android\"))".dependencies]
+kill_tree = { version = "0.2.4", features = ["tokio"], optional = true }
 
 [target."cfg(unix)".dependencies]
 libc = { version = "0.2", optional = true }

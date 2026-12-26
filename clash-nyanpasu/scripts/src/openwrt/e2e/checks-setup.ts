@@ -45,7 +45,6 @@ export const EXPECTED_FILES: Record<string, string[]> = {
     '/www/luci-static/resources/nyanpasu/rpc.js',
     '/www/luci-static/resources/nyanpasu/embed.js',
     '/www/luci-static/resources/view/nyanpasu/overview.js',
-    '/www/luci-static/resources/view/nyanpasu/access.js',
     '/www/luci-static/resources/view/nyanpasu/system.js',
   ],
   'nyanpasu-tproxy': [
@@ -104,13 +103,9 @@ async function installPackages(ctx: E2eContext) {
   await container.sh(installLocalCommand(target.packageFormat, paths), {
     timeoutMs: 600_000,
   })
-  // The core is a separate package in a real deployment; install it as `core_bin`.
-  const coreBin =
-    (await container.sh(
-      'uci -q get nyanpasu.main.core_bin || echo /usr/bin/mihomo',
-    )) || '/usr/bin/mihomo'
-  await container.copyIn(ctx.coreBinary, coreBin)
-  await container.sh(`chmod 0755 ${shellQuote(coreBin)}`)
+  // Where a core package puts it; the app itself downloads cores to the data directory.
+  await container.copyIn(ctx.coreBinary, '/usr/bin/mihomo')
+  await container.sh('chmod 0755 /usr/bin/mihomo')
 }
 
 export const SETUP_CHECKS: E2eCheck[] = [
@@ -263,13 +258,7 @@ export const PROCD_CHECKS: E2eCheck[] = [
   },
 ]
 
-const READ_METHODS = [
-  'service_status',
-  'core_status',
-  'tls_info',
-  'remote_status',
-  'list_local_networks',
-]
+const READ_METHODS = ['service_status', 'core_status']
 
 export const UBUS_CHECKS: E2eCheck[] = [
   {
@@ -321,8 +310,8 @@ export const UBUS_CHECKS: E2eCheck[] = [
         'service_status.socket_present is false',
       )
       expect(
-        status.core_bin_present === true,
-        'service_status.core_bin_present is false',
+        status.core === '/usr/bin/mihomo',
+        `service_status.core is ${status.core}`,
       )
       expect(
         status.webui_present === true,
@@ -413,7 +402,7 @@ export const UBUS_CHECKS: E2eCheck[] = [
         ['diagnostics_bundle', {}],
         ['rpc_call', { method: 'get_core_status_summary', params_json: '{}' }],
         ['net_reconcile', { config: {} }],
-        ['create_token', { name: 'x', role: 'viewer' }],
+        ['core_stop', {}],
       ] as const) {
         const denied = await ubusHttp(reader, method, params)
         expect(

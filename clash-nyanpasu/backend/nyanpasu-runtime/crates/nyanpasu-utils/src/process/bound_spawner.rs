@@ -1,4 +1,5 @@
-//! Dedicated long-lived OS thread for spawning `PR_SET_PDEATHSIG`-bound children on Linux.
+//! Dedicated long-lived OS thread for spawning `PR_SET_PDEATHSIG`-bound children on Linux
+//! and Android.
 //!
 //! On Linux, `prctl(PR_SET_PDEATHSIG, ...)` fires when the OS **thread** that called `fork()`
 //! exits, not only when the parent process exits. Spawning directly from a Tokio worker or
@@ -10,12 +11,12 @@ use std::sync::Arc;
 
 use super::error::ProcessError;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 type SpawnJob = Box<dyn FnOnce() + Send + 'static>;
 
 /// Explicitly owned spawner thread for host-bound child processes.
 pub struct BoundSpawner {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     tx: Option<std::sync::mpsc::Sender<SpawnJob>>,
 }
 
@@ -26,9 +27,9 @@ impl std::fmt::Debug for BoundSpawner {
 }
 
 impl BoundSpawner {
-    /// Starts the dedicated spawner thread on Linux; no-op on other platforms.
+    /// Starts the dedicated spawner thread on Linux and Android; no-op on other platforms.
     pub fn new() -> Result<Self, ProcessError> {
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         {
             let (tx, rx) = std::sync::mpsc::channel::<SpawnJob>();
             std::thread::Builder::new()
@@ -41,13 +42,13 @@ impl BoundSpawner {
                 .map_err(ProcessError::Io)?;
             Ok(Self { tx: Some(tx) })
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", target_os = "android")))]
         {
             Ok(Self {})
         }
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     pub(crate) async fn spawn_in_group(
         &self,
         group: Arc<processkit::ProcessGroup>,
@@ -69,7 +70,7 @@ impl BoundSpawner {
             .map_err(|_| ProcessError::Engine("bound spawner thread dropped spawn reply".into()))
     }
 
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
     pub(crate) async fn spawn_in_group(
         &self,
         group: Arc<processkit::ProcessGroup>,
@@ -79,7 +80,7 @@ impl BoundSpawner {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 impl Drop for BoundSpawner {
     fn drop(&mut self) {
         // Closing the channel lets the dedicated OS thread exit without blocking

@@ -35,12 +35,7 @@ pub async fn run(
         camino::Utf8PathBuf::from_path_buf(crate::utils::dirs::service_core_runtime_dir())
             .map_err(|path| anyhow::anyhow!("core runtime dir is not UTF-8: {}", path.display()))?;
     #[cfg(unix)]
-    let socket_owner_uid = crate::utils::native_store_owner::FsOwnerBindingStore::new(
-        &runtime.service_config_dir,
-        &runtime.nyanpasu_data_dir,
-    )
-    .load()?
-    .map(|owner| owner.uid);
+    let socket_owner_uid = data_owner(&runtime)?.map(|owner| owner.uid);
     let native_store = Arc::new(native_store_for_host(&runtime)?);
     let (controller_dir, access) = controller_access_for_host(
         sids,
@@ -175,22 +170,44 @@ pub async fn run(
     Ok(())
 }
 
+/// The identity that owns the application's data: the one bound during installation, or the
+/// app that Android gave the data directory to.
+#[cfg(unix)]
+fn data_owner(
+    runtime: &RuntimeInfos,
+) -> anyhow::Result<Option<crate::utils::native_store_owner::UnixOwner>> {
+    #[cfg(target_os = "android")]
+    {
+        crate::utils::native_store_owner::app_owner(&runtime.nyanpasu_data_dir).map(Some)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        crate::utils::native_store_owner::FsOwnerBindingStore::new(
+            &runtime.service_config_dir,
+            &runtime.nyanpasu_data_dir,
+        )
+        .load()
+    }
+}
+
 fn native_store_for_host(runtime: &RuntimeInfos) -> anyhow::Result<FsNativeStore> {
     let data_dir = camino::Utf8PathBuf::from_path_buf(runtime.nyanpasu_data_dir.clone())
         .map_err(|path| anyhow::anyhow!("nyanpasu data dir is not UTF-8: {}", path.display()))?;
     #[cfg(unix)]
-    let owner = crate::utils::native_store_owner::FsOwnerBindingStore::new(
-        &runtime.service_config_dir,
-        &runtime.nyanpasu_data_dir,
-    )
-    .load()?
-    .map_or(StoreOwner::Missing, |owner| StoreOwner::Unix {
+    let owner = data_owner(runtime)?.map_or(StoreOwner::Missing, |owner| StoreOwner::Unix {
         uid: owner.uid,
         gid: owner.gid,
     });
     #[cfg(windows)]
     let owner = StoreOwner::current();
-    Ok(FsNativeStore::new(data_dir, owner))
+    let store = FsNativeStore::new(data_dir, owner);
+    // The Android app ships no geodata; the module that packages this service does.
+    #[cfg(target_os = "android")]
+    let store = store.with_resource_dir(
+        camino::Utf8PathBuf::from_path_buf(runtime.nyanpasu_app_dir.clone())
+            .map_err(|path| anyhow::anyhow!("nyanpasu app dir is not UTF-8: {}", path.display()))?,
+    );
+    Ok(store)
 }
 
 async fn drain<E: std::error::Error + Send + Sync + 'static>(

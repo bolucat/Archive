@@ -44,6 +44,9 @@ tracing-attributes = { workspace = true }
 indexmap = { version = "2", features = ["serde"] }
 serde_json = "1"
 
+[target.'cfg(target_os = "android")'.dependencies]
+libc = "0.2"
+
 [target."cfg(windows)".dependencies]
 nyanpasu-windows-security = { path = "../crates/nyanpasu-windows-security" }
 widestring = { version = "1", optional = true }

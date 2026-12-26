@@ -57,6 +57,8 @@ pub const APPLICATION_SCOPES: &[(&str, FieldScope)] = &[
     ("core", Device),
     ("core_run_intent", Device),
     ("hotkeys", Device),
+    // It describes the shortcuts, which stay on this machine.
+    ("hotkey_toast", Device),
     ("default_latency_test", Portable),
     ("default_latency_timeout_ms", Portable),
     ("enable_builtin_enhanced", Portable),
@@ -76,6 +78,7 @@ pub const APPLICATION_SCOPES: &[(&str, FieldScope)] = &[
     ("window_close", Device),
     ("section_open", Device),
     ("network_statistic_widget", Device),
+    ("network_statistic_widget_style", Device),
     ("network_statistic_widget_logo", Device),
     ("traffic_retention", Portable),
     // Who may reach this installation over the network is a property of the installation.

@@ -5,7 +5,6 @@ use clap::{Parser, Subcommand};
 use migrate::MigrateOpts;
 use nyanpasu_config::application::I18nLanguage;
 use nyanpasu_paths::PathResolver;
-use nyanpasu_widget_protocol::StatisticWidgetVariant;
 use relocate::RelocateOpts;
 use serde::Deserialize as _;
 use tauri::utils::platform::current_exe;
@@ -48,8 +47,10 @@ enum Commands {
     StartupFailed(ReporterOptions),
     /// Open the manual diagnostics reporter; progress arrives as JSON lines on stdin.
     ReportIssue(ReporterOptions),
-    /// Launch the Widget with the specified name.
-    StatisticWidget { variant: StatisticWidgetVariant },
+    /// Launch the network statistic widget, which the application tells what to show.
+    StatisticWidget,
+    /// Show the native tray menu when the application asks for it.
+    ShellUi,
 }
 
 #[derive(clap::Args, Debug)]
@@ -71,6 +72,10 @@ pub(crate) enum Error {
     ShowReporter { source: anyhow::Error },
     #[snafu(display("failed to show startup failure reporter"))]
     ShowStartupFailure { source: startup_failed::Error },
+    #[snafu(display("failed to run the shell UI"))]
+    RunShellUi {
+        source: nyanpasu_shell_ui::ShellUiError,
+    },
 }
 
 pub fn parse(paths: &PathResolver) -> Result<bool, Error> {
@@ -154,9 +159,12 @@ fn dispatch(
             Commands::ReportIssue(options) => {
                 panic_dialog::show(paths, true, options.language).context(ShowReporterSnafu)?;
             }
-            Commands::StatisticWidget { variant } => {
-                nyanpasu_widget::start_statistic_widget(*variant)
+            Commands::StatisticWidget => {
+                nyanpasu_widget::start_statistic_widget()
                     .expect("Failed to start statistic widget");
+            }
+            Commands::ShellUi => {
+                nyanpasu_shell_ui::start_shell_ui().context(RunShellUiSnafu)?;
             }
         }
         return Ok(true);

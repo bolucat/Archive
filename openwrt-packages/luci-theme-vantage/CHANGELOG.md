@@ -9,6 +9,11 @@ packages are listed at
 
 ## Unreleased
 
+- **Wired clients on VLAN trunks** (#347). When a bridge learns a
+  device's MAC across more than one VLAN on the same trunk port, each
+  VLAN now keeps its own last-heard age instead of sharing the youngest
+  one across cached polls, and ties on equal age prefer the VLAN whose
+  subnet holds the device's address.
 - **Low-power router.** On a stable network the dashboard now samples
   CPU, traffic and switch counters every 10 seconds after startup.
   It still checks links and routes every 5 seconds while you watch,
@@ -17,6 +22,13 @@ packages are listed at
   Wi-Fi client or WireGuard rate until the next valid measurement.
   Duplicate readings keep the previous rate. The switch chip's
   20-second fallback window is unchanged.
+- **Wi-Fi walk test** (#306). Open a Wi-Fi client's details and choose
+  Walk test, then carry it around and tap each room as you enter it. The
+  timeline shows signal, band and changes of access point, and each room
+  gets its median and weakest signal. Times without a fresh reading are
+  shown as gaps. The samples stay in this tab, a reload offers to resume
+  an unfinished walk, and the results export as JSON, without MAC
+  addresses and Wi-Fi names unless you include them.
 
 ## 1.4.1 - 2026-12-20
 

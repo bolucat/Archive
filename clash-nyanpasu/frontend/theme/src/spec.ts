@@ -1,4 +1,4 @@
-import { DEFAULT_COLOR, type ThemeColorRole, type ThemeVariant } from './index'
+import { type ThemeColorRole, type ThemeVariant } from './index'
 
 export type SurfaceCategory =
   'chrome' | 'canvas' | 'card' | 'overlay' | 'input' | 'feedback'
@@ -881,7 +881,7 @@ export const THEME_VARIANT_SPECS: readonly {
   summary: string
 }[] = [
   {
-    id: 'tonalSpot',
+    id: 'tonal_spot',
     label: 'Tonal Spot',
     summary: 'Default calm neutral surfaces faithful to the user seed.',
   },
@@ -922,14 +922,14 @@ export const THEME_VARIANT_SPECS: readonly {
     summary: 'Chromatic accents over purely neutral surfaces.',
   },
   {
-    id: 'fruitSalad',
+    id: 'fruit_salad',
     label: 'Fruit Salad',
     summary: 'Playful contrasting accent rotation across roles.',
   },
 ] as const
 
 export const THEME_PRESET_SEEDS = [
-  { name: 'Nyanpasu Indigo', hex: DEFAULT_COLOR },
+  { name: 'Nyanpasu Indigo', hex: '#3e64a7' },
   { name: 'Sakura Rose', hex: '#c84b7a' },
   { name: 'Forest Moss', hex: '#2f7d57' },
   { name: 'Terracotta Clay', hex: '#c65d3b' },

@@ -288,7 +288,7 @@ impl Install {
             gate.release
                 .lock()
                 .unwrap()
-                .recv_timeout(std::time::Duration::from_secs(5))
+                .recv_timeout(shoes_test_support::HANG_LIMIT)
                 .unwrap();
         }
         Ok(false)
@@ -551,10 +551,11 @@ impl Drop for PreparationGate {
 
 #[cfg(test)]
 mod tests {
+    use super::super::tests::isolated;
     use super::*;
+    use shoes_test_support::HANG_LIMIT;
     use std::io::Write;
     use std::sync::Arc;
-    use std::time::Duration;
 
     #[test]
     fn cache_directory_creation_preserves_existing_modes_and_contextualizes_errors() {
@@ -610,14 +611,8 @@ mod tests {
 
     #[test]
     fn group_writable_directories_support_leased_reads_and_installs() {
-        const CHILD: &str = "SHOES_RULE_DIRECTORY_ACCESS_TEST";
-        if std::env::var_os(CHILD).is_none() {
-            // Concurrent test subprocesses can otherwise inherit the update lock between installs.
-            shoes_test_support::isolated::run_isolated(
-                "rule_updater::install::tests::group_writable_directories_support_leased_reads_and_installs",
-                CHILD,
-                "1",
-            );
+        if !isolated("install::tests::group_writable_directories_support_leased_reads_and_installs")
+        {
             return;
         }
         unsafe { libc::umask(0o022) };
@@ -710,6 +705,9 @@ mod tests {
     #[cfg(any(target_os = "linux", target_os = "android"))]
     #[test]
     fn execute_only_ancestors_allow_cache_reads_and_installs() {
+        if !isolated("install::tests::execute_only_ancestors_allow_cache_reads_and_installs") {
+            return;
+        }
         let dir = tempfile::tempdir().unwrap();
         let ancestor = dir.path().join("search-only");
         let parent = ancestor.join("private");
@@ -818,7 +816,7 @@ mod tests {
             dropped: dropped.clone(),
         });
         let task = tokio::spawn(install.finish_async(blake3::hash(b"new")));
-        tokio::time::timeout(Duration::from_secs(2), entered.notified())
+        tokio::time::timeout(HANG_LIMIT, entered.notified())
             .await
             .unwrap();
         // The current-thread executor must remain usable while the worker is blocked.
@@ -832,7 +830,7 @@ mod tests {
         drop(lease);
         assert!(cache_lease(dir.path()).is_err());
         release.send(()).unwrap();
-        tokio::time::timeout(Duration::from_secs(2), dropped.notified())
+        tokio::time::timeout(HANG_LIMIT, dropped.notified())
             .await
             .unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"old");

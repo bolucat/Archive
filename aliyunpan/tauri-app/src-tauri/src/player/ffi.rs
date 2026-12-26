@@ -174,6 +174,21 @@ pub(super) const RUNTIME_LIBRARY: &str = "libmpv-2.dll";
 #[cfg(target_os = "linux")]
 pub(super) const RUNTIME_LIBRARY: &str = "libmpv.so.2";
 
+// Only called after MPV_RUNTIME. Keep paths and loader messages out of reports.
+// A file present at inspection time does not prove its dependencies are loadable.
+pub(super) fn runtime_failure_code(runtime: &Path, renderer: Option<&str>) -> &'static str {
+    for (name, missing) in [(Some(RUNTIME_LIBRARY), "MPV_LIBRARY_MISSING"), (renderer, "MPV_RENDERER_MISSING")] {
+        let Some(name) = name else { continue };
+        match runtime.join(name).metadata() {
+            Ok(meta) if meta.is_file() => {}
+            Ok(_) => return missing,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return missing,
+            Err(_) => return "MPV_RUNTIME_INACCESSIBLE",
+        }
+    }
+    "MPV_RUNTIME_LOAD_FAILED"
+}
+
 fn load_library(runtime: &Path) -> Result<Library, AppError> {
     let unavailable = |_| {
         AppError::new(
@@ -844,6 +859,24 @@ mod audio_frame_tests{
 /// Maps libmpv/FFmpeg error log text to a fixed low-cardinality enum without retaining raw text.
 pub(super) fn classify_mpv_log_error(prefix: &str, text: &str) -> Option<&'static str> {
     let p = prefix.to_ascii_lowercase();
+    // libmpv's curl backend emits a standalone status. Do not search arbitrary
+    // curl output (it may contain a URL or a filename) for diagnostic keywords.
+    if p == "curl" {
+        let line = text.trim().to_ascii_lowercase();
+        return match line.strip_prefix("http error ")?.split_whitespace().next()? {
+            "400" => Some("http_400"),
+            "401" => Some("http_401"),
+            "403" => Some("http_403"),
+            "404" => Some("http_404"),
+            "416" => Some("http_416"),
+            "429" => Some("http_429"),
+            "500" => Some("http_500"),
+            "502" => Some("http_502"),
+            "503" => Some("http_503"),
+            "504" => Some("http_504"),
+            _ => None,
+        };
+    }
     if !(p.contains("ffmpeg")
         || p.contains("stream")
         || p.contains("demux")
@@ -1025,7 +1058,23 @@ mod raw_screenshot_tests {
     }
 
     #[test]
+    fn distinguishes_missing_runtime_components_from_loader_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        assert_eq!(runtime_failure_code(root, None), "MPV_LIBRARY_MISSING");
+        std::fs::write(root.join(RUNTIME_LIBRARY), b"fixture").unwrap();
+        assert_eq!(runtime_failure_code(root, None), "MPV_RUNTIME_LOAD_FAILED");
+        assert_eq!(runtime_failure_code(root, Some("renderer")), "MPV_RENDERER_MISSING");
+        std::fs::write(root.join("renderer"), b"fixture").unwrap();
+        assert_eq!(runtime_failure_code(root, Some("renderer")), "MPV_RUNTIME_LOAD_FAILED");
+    }
+
+    #[test]
     fn classifies_mpv_ffmpeg_errors_without_retaining_raw_text() {
+        assert_eq!(classify_mpv_log_error("curl", "HTTP error 403\n"), Some("http_403"));
+        assert_eq!(classify_mpv_log_error("curl", "HTTP error 416"), Some("http_416"));
+        assert_eq!(classify_mpv_log_error("curl", "HTTP error 4030"), None);
+        assert_eq!(classify_mpv_log_error("curl", "Failed to open https://invalid.test/tls"), None);
         assert_eq!(classify_mpv_log_error("ffmpeg", "HTTP error 403 Forbidden https://secret.invalid/a?tok=1"), Some("http_403"));
         assert_eq!(classify_mpv_log_error("ffmpeg", "Server returned 404 Not Found"), Some("http_404"));
         assert_eq!(classify_mpv_log_error("stream", "Failed to resolve hostname secret.invalid"), Some("dns_error"));

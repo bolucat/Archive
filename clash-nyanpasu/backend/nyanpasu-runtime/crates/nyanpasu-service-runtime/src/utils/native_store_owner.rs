@@ -24,6 +24,25 @@ struct Binding {
     owner: UnixOwner,
 }
 
+/// The app that owns `data_dir`. Android assigns every app its own user and creates its data
+/// directory for it, so the directory names the app even after a reinstall changed its user.
+#[cfg(target_os = "android")]
+pub fn app_owner(data_dir: &std::path::Path) -> anyhow::Result<UnixOwner> {
+    /// `AID_APP_START`: lower ids belong to the system.
+    const FIRST_APP_UID: u32 = 10_000;
+
+    let meta = std::fs::symlink_metadata(data_dir)?;
+    ensure!(
+        meta.is_dir() && meta.uid() >= FIRST_APP_UID,
+        "{} is not an app's data directory",
+        data_dir.display()
+    );
+    Ok(UnixOwner {
+        uid: meta.uid(),
+        gid: meta.gid(),
+    })
+}
+
 pub struct FsOwnerBindingStore {
     config_dir: PathBuf,
     data_dir: PathBuf,

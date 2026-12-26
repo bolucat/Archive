@@ -16,7 +16,13 @@ pub fn must_check_elevation() -> bool {
         use check_elevation::is_elevated;
         is_elevated().unwrap()
     }
-    #[cfg(not(windows))]
+    // Android has no user database that names root.
+    #[cfg(target_os = "android")]
+    {
+        // SAFETY: the call takes no arguments and cannot fail.
+        unsafe { libc::geteuid() == 0 }
+    }
+    #[cfg(not(any(windows, target_os = "android")))]
     {
         use whoami::username;
         username().is_ok_and(|username| username == "root")

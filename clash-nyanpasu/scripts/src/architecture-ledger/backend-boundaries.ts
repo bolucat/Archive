@@ -22,6 +22,7 @@ const GUI: readonly PackageMatcher[] = [
   'clash-nyanpasu',
   'nyanpasu-egui',
   'nyanpasu-widget',
+  'nyanpasu-shell-ui',
   'nyanpasu-crash-reporter',
   'slint',
   { prefix: 'slint-' },
@@ -70,6 +71,22 @@ const WIRE_FORBIDDEN = [
 
 const DEPENDENCY_RULES: readonly DependencyRule[] = [
   { package: 'nyanpasu-server', forbids: [...GUI, 'nyanpasu-cli'] },
+  // The mobile shell is a Tauri app, but takes nothing of the desktop's presentation.
+  {
+    package: 'clash-nyanpasu-mobile',
+    forbids: [
+      'clash-nyanpasu',
+      'nyanpasu-egui',
+      'nyanpasu-widget',
+      'nyanpasu-shell-ui',
+      'nyanpasu-crash-reporter',
+      'slint',
+      { prefix: 'slint-' },
+      'eframe',
+      'egui',
+      'nyanpasu-cli',
+    ],
+  },
   {
     package: 'nyanpasu-rpc',
     forbids: [...GUI, ...IMPLEMENTATION, 'nyanpasu-cli'],
@@ -209,6 +226,17 @@ const DEPENDENCY_RULES: readonly DependencyRule[] = [
   {
     package: 'nyanpasu-os',
     forbids: ['nyanpasu-ipc', 'nyanpasu-core-manager'],
+  },
+  {
+    package: 'nyanpasu-theme-wasm',
+    forbids: GUI,
+    allowedWorkspace: ['nyanpasu-theme-wasm'],
+  },
+  // The native tray menu's process: everything it shows arrives over its channel.
+  {
+    package: 'nyanpasu-shell-ui',
+    forbids: ['tauri', { prefix: 'tauri-' }],
+    allowedWorkspace: ['nyanpasu-shell-ui', 'nyanpasu-local-channel'],
   },
   // Shells claim it before composing anything, so it stands on no workspace package.
   {

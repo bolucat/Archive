@@ -829,7 +829,7 @@ async fn kill_recorded_process(record: &EpochPidRecord) -> std::io::Result<()> {
 
 /// Reads the executable's file name and start time through sysinfo. `None`
 /// when sysinfo does not list the pid.
-#[cfg(all(not(windows), not(target_os = "linux")))]
+#[cfg(all(not(windows), not(any(target_os = "linux", target_os = "android"))))]
 fn sysinfo_identity(pid: u32) -> Option<ProcessIdentity> {
     use sysinfo::{Pid, ProcessRefreshKind, RefreshKind, System, UpdateKind};
 
@@ -849,7 +849,7 @@ fn sysinfo_identity(pid: u32) -> Option<ProcessIdentity> {
     })
 }
 
-#[cfg(all(not(windows), not(target_os = "linux"), not(target_os = "macos")))]
+#[cfg(all(not(windows), not(any(target_os = "linux", target_os = "android")), not(target_os = "macos")))]
 fn native_process_identity(pid: u32) -> std::io::Result<Option<ProcessIdentity>> {
     Ok(sysinfo_identity(pid))
 }
@@ -983,7 +983,7 @@ mod darwin {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn native_process_identity(pid: u32) -> std::io::Result<Option<ProcessIdentity>> {
     let Some(first_ticks) = linux_start_ticks(pid)? else {
         return Ok(None);
@@ -1019,7 +1019,7 @@ fn native_process_identity(pid: u32) -> std::io::Result<Option<ProcessIdentity>>
     }))
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn linux_start_ticks(pid: u32) -> std::io::Result<Option<u64>> {
     let stat = match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
         Ok(stat) => stat,
@@ -1038,7 +1038,7 @@ fn linux_start_ticks(pid: u32) -> std::io::Result<Option<u64>> {
     Ok(Some(ticks))
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn boot_bound_start_token(boot_id: &str, ticks: u64) -> u64 {
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
     for byte in boot_id.bytes().chain(ticks.to_le_bytes()) {
@@ -1194,7 +1194,7 @@ async fn native_kill_recorded_process(record: &EpochPidRecord) -> std::io::Resul
     unsafe { TerminateProcess(handle.0, 1) }.map_err(windows_io_error)
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 async fn native_kill_recorded_process(record: &EpochPidRecord) -> std::io::Result<()> {
     let pidfd = match LinuxPidFd::open(record.pid) {
         Ok(pidfd) => pidfd,
@@ -1218,10 +1218,10 @@ async fn native_kill_recorded_process(record: &EpochPidRecord) -> std::io::Resul
     pidfd.kill()
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 struct LinuxPidFd(std::os::fd::RawFd);
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 impl LinuxPidFd {
     fn open(pid: u32) -> std::io::Result<Self> {
         // SAFETY: pidfd_open receives a numeric pid and zero flags.
@@ -1257,7 +1257,7 @@ impl LinuxPidFd {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 impl Drop for LinuxPidFd {
     fn drop(&mut self) {
         // SAFETY: self uniquely owns this pidfd.
@@ -1287,7 +1287,7 @@ fn kill_revalidated_by_pid(record: &EpochPidRecord) -> std::io::Result<()> {
     }
 }
 
-#[cfg(all(unix, not(target_os = "linux")))]
+#[cfg(all(unix, not(any(target_os = "linux", target_os = "android"))))]
 async fn native_kill_recorded_process(record: &EpochPidRecord) -> std::io::Result<()> {
     kill_revalidated_by_pid(record)
 }
@@ -1334,7 +1334,7 @@ fn recorded_executable_matches(recorded: &str, observed: &str) -> bool {
     // Linux reports an executable unlinked after exec, such as a core binary
     // replaced by an upgrade, as `<name> (deleted)`. The start token already
     // identifies the process; only that exact suffix is tolerated.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     if let Some(observed) = observed.strip_suffix(" (deleted)") {
         return exe_names_equal(recorded, observed);
     }

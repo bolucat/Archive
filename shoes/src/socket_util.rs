@@ -57,7 +57,7 @@ pub fn new_hostname_udp_socket_with_buffers(
         )
     })?;
     crate::socket_policy::apply(socket2::SockRef::from(&socket), bind_interface.as_deref())?;
-    bind_udp_interface(&socket, bind_interface.as_deref())?;
+    bind_socket_interface(socket2::SockRef::from(&socket), bind_interface.as_deref())?;
     #[cfg(any(target_os = "android", target_os = "ios", all(unix, feature = "ffi")))]
     crate::socket_protector::protect_socket(socket.as_raw_fd())?;
     into_tokio_udp_socket(socket)
@@ -88,20 +88,58 @@ fn ipv6_unavailable(error: &std::io::Error) -> bool {
         .is_some_and(|code| codes.contains(&code))
 }
 
-fn bind_udp_interface(socket: &Socket, interface: Option<&str>) -> std::io::Result<()> {
-    if let Some(interface) = interface {
-        #[cfg(any(target_os = "android", target_os = "fuchsia", target_os = "linux"))]
-        socket.bind_device(Some(interface.as_bytes()))?;
-        #[cfg(not(any(target_os = "android", target_os = "fuchsia", target_os = "linux")))]
-        {
-            let _ = (socket, interface);
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::Unsupported,
-                "binding UDP sockets to an interface is unsupported",
-            ));
+fn bind_socket_interface(
+    socket: socket2::SockRef<'_>,
+    interface: Option<&str>,
+) -> std::io::Result<()> {
+    let Some(interface) = interface else {
+        return Ok(());
+    };
+
+    #[cfg(any(target_os = "android", target_os = "fuchsia", target_os = "linux"))]
+    {
+        socket.bind_device(Some(interface.as_bytes()))
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        let c_interface = std::ffi::CString::new(interface).map_err(|_| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("invalid interface name: {interface:?}"),
+            )
+        })?;
+        let index = unsafe { libc::if_nametoindex(c_interface.as_ptr()) };
+        let Some(index) = std::num::NonZeroU32::new(index) else {
+            let error = std::io::Error::last_os_error();
+            if error.raw_os_error() == Some(libc::ENXIO) {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::NotFound,
+                    format!("interface not found: {interface}"),
+                ));
+            }
+            return Err(error);
+        };
+        if socket.local_addr()?.is_ipv6() {
+            socket.bind_device_by_index_v6(Some(index))
+        } else {
+            socket.bind_device_by_index_v4(Some(index))
         }
     }
-    Ok(())
+
+    #[cfg(not(any(
+        target_os = "android",
+        target_os = "fuchsia",
+        target_os = "linux",
+        target_os = "macos"
+    )))]
+    {
+        let _ = (socket, interface);
+        Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            "binding sockets to an interface is unsupported",
+        ))
+    }
 }
 
 pub fn new_outbound_socket2_udp_socket(
@@ -140,13 +178,51 @@ pub fn new_socket2_udp_socket_with_buffer_size(
     reuse_port: bool,
     buffer_size: Option<usize>,
 ) -> std::io::Result<socket2::Socket> {
-    new_socket2_udp_socket_with_buffers(
+    let socket = new_socket2_udp_socket_with_buffers(
         is_ipv6,
         bind_interface,
         bind_address,
         reuse_port,
         buffer_size.map(UdpBufferSizes::symmetric),
-    )
+    )?;
+    // DNS and NTP bypass this listener wrapper to retain ICMP reports for fast failure.
+    #[cfg(windows)]
+    disable_udp_icmp_errors(&socket)?;
+    Ok(socket)
+}
+
+// Prevents ICMP for one destination from failing an unrelated receive.
+#[cfg(windows)]
+pub(crate) fn disable_udp_icmp_errors(
+    socket: &impl std::os::windows::io::AsRawSocket,
+) -> std::io::Result<()> {
+    use std::ptr::null_mut;
+    use windows_sys::Win32::Networking::WinSock::{
+        SIO_UDP_CONNRESET, SIO_UDP_NETRESET, WSAGetLastError, WSAIoctl,
+    };
+
+    let disabled = 0u32;
+    for code in [SIO_UDP_CONNRESET, SIO_UDP_NETRESET] {
+        let mut returned = 0;
+        // SAFETY: The synchronous call borrows a live socket and two DWORDs for its duration.
+        unsafe {
+            if WSAIoctl(
+                socket.as_raw_socket() as usize,
+                code,
+                (&raw const disabled).cast(),
+                size_of::<u32>() as u32,
+                null_mut(),
+                0,
+                &mut returned,
+                null_mut(),
+                None,
+            ) != 0
+            {
+                return Err(std::io::Error::from_raw_os_error(WSAGetLastError()));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn new_socket2_udp_socket_with_buffers(
@@ -181,7 +257,7 @@ fn new_socket2_udp_socket_with_buffers(
         ));
     }
 
-    bind_udp_interface(&socket, bind_interface.as_deref())?;
+    bind_socket_interface(socket2::SockRef::from(&socket), bind_interface.as_deref())?;
 
     if let Some(bind_address) = bind_address {
         socket.bind(&SockAddr::from(bind_address))?;
@@ -265,14 +341,10 @@ pub fn new_tcp_socket(
     #[cfg(any(target_os = "android", target_os = "ios", all(unix, feature = "ffi")))]
     crate::socket_protector::protect_socket(tcp_socket.as_raw_fd())?;
 
-    if let Some(_b) = bind_interface {
-        #[cfg(any(target_os = "android", target_os = "fuchsia", target_os = "linux"))]
-        tcp_socket.bind_device(Some(_b.as_bytes()))?;
-
-        // This should be handled during config validation.
-        #[cfg(not(any(target_os = "android", target_os = "fuchsia", target_os = "linux")))]
-        panic!("Could not bind to device, unsupported platform.")
-    }
+    bind_socket_interface(
+        socket2::SockRef::from(&tcp_socket),
+        bind_interface.as_deref(),
+    )?;
 
     Ok(tcp_socket)
 }
@@ -379,8 +451,60 @@ pub(crate) fn assert_udp_buffers_match_reference(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+    use shoes_test_support::HANG_LIMIT;
+
+    pub(crate) fn udp_listener() -> std::io::Result<tokio::net::UdpSocket> {
+        into_tokio_udp_socket(new_socket2_udp_socket(
+            false,
+            None,
+            Some("127.0.0.1:0".parse().unwrap()),
+            false,
+        )?)
+    }
+
+    pub(crate) async fn send_to_closed_port(socket: &tokio::net::UdpSocket) {
+        #[cfg(windows)]
+        let control = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let closed = std::net::UdpSocket::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap();
+        socket.send_to(b"probe", closed).await.unwrap();
+        #[cfg(windows)]
+        wait_for_port_unreachable(control, closed).await;
+    }
+
+    #[cfg(windows)]
+    pub(crate) async fn wait_for_port_unreachable(
+        control: tokio::net::UdpSocket,
+        closed: std::net::SocketAddr,
+    ) {
+        control.send_to(b"control", closed).await.unwrap();
+        let error = tokio::time::timeout(HANG_LIMIT, control.recv_from(&mut [0; 8]))
+            .await
+            .expect("default UDP socket received no ICMP port unreachable")
+            .unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::ConnectionReset);
+    }
+
+    #[tokio::test]
+    async fn survives_port_unreachable() {
+        let socket = udp_listener().unwrap();
+        let peer = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        send_to_closed_port(&socket).await;
+        peer.send_to(b"ok", socket.local_addr().unwrap())
+            .await
+            .unwrap();
+        let mut buf = [0; 8];
+        let (len, from) = tokio::time::timeout(HANG_LIMIT, socket.recv_from(&mut buf))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(from, peer.local_addr().unwrap());
+        assert_eq!(&buf[..len], b"ok");
+    }
 
     #[test]
     fn udp_buffer_requests_match_os_supported_sizes() {
@@ -509,7 +633,7 @@ mod tests {
             ("127.0.0.1:0", format!("127.0.0.1:{port}")),
             ("[::1]:0", format!("[::1]:{port}")),
         ] {
-            tokio::time::timeout(std::time::Duration::from_secs(2), async {
+            tokio::time::timeout(HANG_LIMIT, async {
                 let peer = match tokio::net::UdpSocket::bind(bind).await {
                     Ok(peer) => peer,
                     Err(error) if bind == "[::1]:0" && ipv6_unavailable(&error) => return,
@@ -525,6 +649,116 @@ mod tests {
             })
             .await
             .unwrap();
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    mod macos {
+        use super::*;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        fn lo0_index() -> u32 {
+            let name = std::ffi::CString::new("lo0").unwrap();
+            let index = unsafe { libc::if_nametoindex(name.as_ptr()) };
+            assert_ne!(
+                index,
+                0,
+                "lo0 lookup failed: {}",
+                std::io::Error::last_os_error()
+            );
+            index
+        }
+
+        fn assert_lo0(socket: socket2::SockRef<'_>, is_ipv6: bool) {
+            let index = if is_ipv6 {
+                socket.device_index_v6()
+            } else {
+                socket.device_index_v4()
+            };
+            assert_eq!(
+                index.unwrap().map(std::num::NonZeroU32::get),
+                Some(lo0_index())
+            );
+        }
+
+        #[tokio::test]
+        async fn interface_binding_is_visible_on_tcp_and_udp() {
+            for is_ipv6 in [false, true] {
+                let tcp = new_tcp_socket(Some("lo0".into()), is_ipv6).unwrap();
+                assert_lo0(socket2::SockRef::from(&tcp), is_ipv6);
+
+                let udp = new_socket2_udp_socket(
+                    is_ipv6,
+                    Some("lo0".into()),
+                    Some(get_unspecified_socket_addr(is_ipv6)),
+                    false,
+                )
+                .unwrap();
+                assert_lo0(socket2::SockRef::from(&udp), is_ipv6);
+            }
+
+            let hostname = new_hostname_udp_socket(Some("lo0".into())).unwrap();
+            assert!(hostname.local_addr().unwrap().is_ipv6());
+            let socket = socket2::SockRef::from(&hostname);
+            assert!(!socket.only_v6().unwrap());
+            assert_lo0(socket, true);
+        }
+
+        #[tokio::test]
+        async fn bound_sockets_exchange_loopback_data() {
+            tokio::time::timeout(HANG_LIMIT, async {
+                let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+                let address = listener.local_addr().unwrap();
+                let socket = new_tcp_socket(Some("lo0".into()), false).unwrap();
+                let mut client = socket.connect(address).await.unwrap();
+                let (mut server, _) = listener.accept().await.unwrap();
+                client.write_all(b"tcp request").await.unwrap();
+                let mut buffer = [0; 16];
+                server.read_exact(&mut buffer[..11]).await.unwrap();
+                assert_eq!(&buffer[..11], b"tcp request");
+                server.write_all(b"tcp reply").await.unwrap();
+                client.read_exact(&mut buffer[..9]).await.unwrap();
+                assert_eq!(&buffer[..9], b"tcp reply");
+
+                let server = new_udp_socket(false, Some("lo0".into())).unwrap();
+                let address =
+                    SocketAddr::from(([127, 0, 0, 1], server.local_addr().unwrap().port()));
+                let peer = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+                peer.send_to(b"udp request", address).await.unwrap();
+                let (len, sender) = server.recv_from(&mut buffer).await.unwrap();
+                assert_eq!(&buffer[..len], b"udp request");
+                server.send_to(b"udp reply", sender).await.unwrap();
+                let len = peer.recv(&mut buffer).await.unwrap();
+                assert_eq!(&buffer[..len], b"udp reply");
+
+                let server = new_hostname_udp_socket(Some("lo0".into())).unwrap();
+                assert!(server.local_addr().unwrap().is_ipv6());
+                let address =
+                    SocketAddr::from(([127, 0, 0, 1], server.local_addr().unwrap().port()));
+                peer.send_to(b"dual request", address).await.unwrap();
+                let (len, sender) = server.recv_from(&mut buffer).await.unwrap();
+                assert_eq!(&buffer[..len], b"dual request");
+                assert!(sender.is_ipv6());
+                assert_eq!(sender.ip().to_canonical(), address.ip());
+                server.send_to(b"dual reply", sender).await.unwrap();
+                let len = peer.recv(&mut buffer).await.unwrap();
+                assert_eq!(&buffer[..len], b"dual reply");
+            })
+            .await
+            .unwrap();
+        }
+
+        #[tokio::test]
+        async fn interface_binding_rejects_unknown_and_nul_names() {
+            let missing = "shoes-missing-interface";
+            let error = new_hostname_udp_socket(Some(missing.into())).err().unwrap();
+            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+            assert!(error.to_string().contains(missing));
+
+            let error = new_tcp_socket(Some("lo0\0invalid".into()), false)
+                .err()
+                .unwrap();
+            assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
         }
     }
 }

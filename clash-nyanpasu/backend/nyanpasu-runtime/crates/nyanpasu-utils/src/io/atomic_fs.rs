@@ -148,6 +148,81 @@ pub fn is_reparse_point(_metadata: &std::fs::Metadata) -> bool {
     false
 }
 
+/// Returns the string SID of the user the current process token belongs to.
+///
+/// This is the account itself, not the token owner: an elevated token of a
+/// member of the Administrators group makes `BUILTIN\Administrators` the owner
+/// of the objects it creates, while its user SID stays the same as in the
+/// filtered token of a normal launch.
+#[cfg(windows)]
+fn current_user_sid_string() -> Result<String, AtomicFsError> {
+    use windows::{
+        Win32::{
+            Foundation::{CloseHandle, HANDLE, HLOCAL, LocalFree},
+            Security::{
+                Authorization::ConvertSidToStringSidW, GetTokenInformation, TOKEN_QUERY,
+                TOKEN_USER, TokenUser,
+            },
+            System::Threading::{GetCurrentProcess, OpenProcessToken},
+        },
+        core::PWSTR,
+    };
+
+    let mut token = HANDLE::default();
+    // SAFETY: the pseudo handle of the current process is always valid and the
+    // output handle is closed below.
+    unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) }
+        .map_err(windows_io_error)?;
+
+    let sid = (|| {
+        let mut needed = 0_u32;
+        // SAFETY: a null buffer with length zero is the documented size query;
+        // the expected ERROR_INSUFFICIENT_BUFFER is ignored.
+        let _ = unsafe { GetTokenInformation(token, TokenUser, None, 0, &mut needed) };
+        if needed == 0 {
+            return Err(std::io::Error::last_os_error().into());
+        }
+        // usize-aligned storage, since TOKEN_USER holds pointers.
+        let words = (needed as usize).div_ceil(std::mem::size_of::<usize>());
+        let mut buffer = vec![0_usize; words];
+        // SAFETY: the buffer has at least `needed` writable bytes.
+        unsafe {
+            GetTokenInformation(
+                token,
+                TokenUser,
+                Some(buffer.as_mut_ptr().cast()),
+                needed,
+                &mut needed,
+            )
+        }
+        .map_err(windows_io_error)?;
+        // SAFETY: GetTokenInformation filled the buffer with a TOKEN_USER whose
+        // SID points into the same buffer, which outlives this use.
+        let user = unsafe { &*buffer.as_ptr().cast::<TOKEN_USER>() };
+        let mut text = PWSTR::null();
+        // SAFETY: the SID is valid; the output is LocalAlloc-owned on success.
+        unsafe { ConvertSidToStringSidW(user.User.Sid, &mut text) }.map_err(windows_io_error)?;
+        // SAFETY: the conversion returned a NUL-terminated UTF-16 string.
+        let sid = unsafe { text.to_string() };
+        // SAFETY: text was allocated by ConvertSidToStringSidW.
+        unsafe { LocalFree(Some(HLOCAL(text.0.cast()))) };
+        sid.map_err(|error| std::io::Error::other(error).into())
+    })();
+
+    // SAFETY: the token handle was opened above and is not used afterwards.
+    let _ = unsafe { CloseHandle(token) };
+    sid
+}
+
+/// Replaces the DACL of `path` with a protected one that grants full control to
+/// the current user, SYSTEM and Administrators only.
+///
+/// The user is granted by explicit SID rather than through `OWNER RIGHTS`
+/// (`OW`). An elevated process of an administrator creates objects owned by
+/// `BUILTIN\Administrators`, so `OW` would resolve to that group, which a later
+/// non-elevated process of the same user does not have enabled. That process
+/// would then be denied access to the directory and everything that inherits
+/// its ACL.
 #[cfg(windows)]
 pub fn harden_windows_directory_acl(path: impl AsRef<Path>) -> Result<(), AtomicFsError> {
     use std::{iter, os::windows::ffi::OsStrExt};
@@ -165,7 +240,8 @@ pub fn harden_windows_directory_acl(path: impl AsRef<Path>) -> Result<(), Atomic
     const SDDL_REVISION_1: u32 = 1;
 
     let path = path.as_ref();
-    let sddl: Vec<u16> = "D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
+    let user = current_user_sid_string()?;
+    let sddl: Vec<u16> = format!("D:P(A;OICI;FA;;;{user})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)")
         .encode_utf16()
         .chain(iter::once(0))
         .collect();
@@ -203,8 +279,9 @@ pub fn harden_windows_directory_acl(path: impl AsRef<Path>) -> Result<(), Atomic
     }
 }
 
+/// Reads the DACL of `path` as SDDL, failing unless the DACL is protected.
 #[cfg(windows)]
-pub fn verify_windows_directory_acl(path: impl AsRef<Path>) -> Result<(), AtomicFsError> {
+fn read_protected_windows_dacl(path: &Path) -> Result<String, AtomicFsError> {
     use std::{iter, os::windows::ffi::OsStrExt};
     use windows::{
         Win32::{
@@ -220,7 +297,6 @@ pub fn verify_windows_directory_acl(path: impl AsRef<Path>) -> Result<(), Atomic
 
     const SDDL_REVISION_1: u32 = 1;
 
-    let path = path.as_ref();
     let path_wide: Vec<u16> = path
         .as_os_str()
         .encode_wide()
@@ -287,6 +363,13 @@ pub fn verify_windows_directory_acl(path: impl AsRef<Path>) -> Result<(), Atomic
         String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(sddl.0, sddl_len as usize) });
     // SAFETY: sddl was allocated by the conversion API above.
     unsafe { LocalFree(Some(HLOCAL(sddl.0.cast()))) };
+    Ok(text)
+}
+
+#[cfg(windows)]
+pub fn verify_windows_directory_acl(path: impl AsRef<Path>) -> Result<(), AtomicFsError> {
+    let path = path.as_ref();
+    let text = read_protected_windows_dacl(path)?;
     let broad_principals = [";;;WD)", ";;;AU)", ";;;BU)", ";;;IU)", ";;;AN)", ";;;NU)"];
     if broad_principals
         .iter()
@@ -307,7 +390,38 @@ fn windows_io_error(error: windows::core::Error) -> std::io::Error {
     }
 }
 
-#[cfg(unix)]
+/// SELinux denies hard links to Android apps, so the kernel's no-replace rename publishes.
+#[cfg(target_os = "android")]
+pub async fn atomic_move_new(
+    source: impl AsRef<Path>,
+    target: impl AsRef<Path>,
+) -> Result<(), AtomicFsError> {
+    use std::{ffi::CString, os::unix::ffi::OsStrExt};
+
+    use nix::libc;
+
+    let source = CString::new(source.as_ref().as_os_str().as_bytes())
+        .map_err(std::io::Error::from)?;
+    let target = CString::new(target.as_ref().as_os_str().as_bytes())
+        .map_err(std::io::Error::from)?;
+    // SAFETY: both paths are valid NUL-terminated strings for the duration of the call.
+    let result = unsafe {
+        libc::renameat2(
+            libc::AT_FDCWD,
+            source.as_ptr(),
+            libc::AT_FDCWD,
+            target.as_ptr(),
+            libc::RENAME_NOREPLACE as libc::c_uint,
+        )
+    };
+    if result == 0 {
+        Ok(())
+    } else {
+        Err(std::io::Error::last_os_error().into())
+    }
+}
+
+#[cfg(all(unix, not(target_os = "android")))]
 pub async fn atomic_move_new(
     source: impl AsRef<Path>,
     target: impl AsRef<Path>,
@@ -548,5 +662,21 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         harden_windows_directory_acl(dir.path()).unwrap();
         verify_windows_directory_acl(dir.path()).unwrap();
+    }
+
+    /// The hardened DACL names the current user explicitly instead of
+    /// `OWNER RIGHTS`, which follows the owner: an elevated administrator
+    /// creates objects owned by `BUILTIN\Administrators`, and a non-elevated
+    /// process of the same user would lose access to them.
+    #[cfg(windows)]
+    #[test]
+    fn windows_directory_acl_grants_the_current_user_explicitly() {
+        let dir = tempfile::tempdir().unwrap();
+        harden_windows_directory_acl(dir.path()).unwrap();
+
+        let user = format!(";;;{})", current_user_sid_string().unwrap());
+        let dacl = read_protected_windows_dacl(dir.path()).unwrap();
+        assert!(dacl.contains(&user), "{dacl}");
+        assert!(!dacl.contains(";;;OW)"), "{dacl}");
     }
 }

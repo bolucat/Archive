@@ -5,17 +5,24 @@ import type { WindowAdapter } from '@nyanpasu/platform'
 
 const mocks = vi.hoisted(() => ({
   bridge: 'luci' as 'tauri' | 'luci' | 'none',
+  surface: 'browser' as 'desktop' | 'mobile' | 'browser',
   createEditorWindow: vi.fn(),
   openExternal: vi.fn(),
+  shell: { open: vi.fn(), close: vi.fn() },
 }))
 
 vi.mock('@/services/rpc', () => ({
   rpc: { createEditorWindow: mocks.createEditorWindow },
 }))
 vi.mock('@nyanpasu/platform', () => ({
-  detectRuntime: () => ({ bridge: mocks.bridge }),
+  detectRuntime: () => ({
+    bridge: mocks.bridge,
+    platform: { surface: mocks.surface },
+  }),
+  createShellWindowAdapter: () =>
+    mocks.surface === 'mobile' ? mocks.shell : null,
   createBrowserAdapter: () =>
-    mocks.bridge === 'tauri' ? null : { openExternal: mocks.openExternal },
+    mocks.surface === 'desktop' ? null : { openExternal: mocks.openExternal },
 }))
 
 const navigator = {
@@ -32,6 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   unregister()
   mocks.bridge = 'luci'
+  mocks.surface = 'browser'
   vi.unstubAllGlobals()
 })
 
@@ -73,6 +81,7 @@ test('a browser tab still opens and closes editors as tabs', async () => {
 
 test('the desktop app opens an editor window and closes through it', async () => {
   mocks.bridge = 'tauri'
+  mocks.surface = 'desktop'
   const currentWindow = {
     close: vi.fn(async () => {}),
   } as unknown as WindowAdapter
@@ -83,4 +92,23 @@ test('the desktop app opens an editor window and closes through it', async () =>
   expect(mocks.createEditorWindow).toHaveBeenCalledWith('profile', 'p1')
   expect(currentWindow.close).toHaveBeenCalledOnce()
   expect(navigator.push).not.toHaveBeenCalled()
+})
+
+test('the mobile app edits in a window of the shell and closes that one', async () => {
+  mocks.bridge = 'tauri'
+  mocks.surface = 'mobile'
+  const currentWindow = {
+    close: vi.fn(async () => {}),
+  } as unknown as WindowAdapter
+
+  await openEditorWindow('profile', 'p1')
+  await closeEditorWindow(currentWindow)
+
+  expect(mocks.shell.open).toHaveBeenCalledWith('/editor/profile?uid=p1')
+  expect(mocks.shell.close).toHaveBeenCalledOnce()
+  expect(navigator.push).not.toHaveBeenCalled()
+  expect(navigator.back).not.toHaveBeenCalled()
+  expect(currentWindow.close).not.toHaveBeenCalled()
+  expect(mocks.createEditorWindow).not.toHaveBeenCalled()
+  expect(mocks.openExternal).not.toHaveBeenCalled()
 })

@@ -178,8 +178,6 @@ pub enum ProfilesError {
     ProfileInUse {
         uid: ProfileId,
         referrers: Vec<ProfileId>,
-        /// Referenced by the document-level `current` selection.
-        current: bool,
         /// Referenced by the document-level `global_transforms` list.
         global_transforms: bool,
     },
@@ -565,6 +563,16 @@ pub enum InstallCoreBinaryError {
         core: ClashCore,
         destination: String,
         exit_code: Option<i32>,
+    },
+    WriteCoreBinary {
+        core: ClashCore,
+        destination: String,
+    },
+    InsufficientSpace {
+        core: ClashCore,
+        destination: String,
+        required: u64,
+        available: u64,
     },
     // Constructed by the windows-only elevated copy, which needs UTF-8 paths.
     PathNotUtf8 {

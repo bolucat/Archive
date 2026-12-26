@@ -4,7 +4,6 @@ on:
   push:
     branches: [ master ]
   pull_request:
-    branches: [ master ]
 
 env:
   CARGO_TERM_COLOR: always
@@ -365,6 +364,14 @@ jobs:
           .github/require-tests.sh cargo test -p shoes --locked --lib --features ffi "$filter" -- --test-threads=1
         done
         .github/require-tests.sh cargo test -p shoes --locked --test process_contract --features ffi clash_api:: -- --test-threads=1
+
+    - name: Run outgoing interface binding tests
+      env:
+        CARGO_BUILD_JOBS: 1
+      run: |
+        for filter in socket_util:: tcp_factory::chain_builder::tests::socket_initialization_failure_is_returned; do
+          .github/require-tests.sh cargo test -p shoes --locked --lib --features ffi "$filter" -- --test-threads=1
+        done
 
     - name: Run remote-rule process tests
       run: >-

@@ -785,6 +785,17 @@ export function createRpcClient(
         undefined,
         options,
       ),
+    /**  One theme for each of `options`, in order. */
+    generateThemes: (
+      options: ThemeOptions_Deserialize[],
+      _options?: InvokeOptions,
+    ) => __RPC_INVOKE<Theme[]>('generate_themes', { options }, _options),
+    /**  The color picker channels of `color`. */
+    getHctColor: (color: Argb, options?: InvokeOptions) =>
+      __RPC_INVOKE<HctColor>('get_hct_color', { color }, options),
+    /**  The color of each of `channels`, in order. */
+    getColorsFromHct: (channels: HctColor[], options?: InvokeOptions) =>
+      __RPC_INVOKE<Argb[]>('get_colors_from_hct', { channels }, options),
     getSystemAccentColor: (options?: InvokeOptions) =>
       __RPC_INVOKE<string | null>(
         'get_system_accent_color',
@@ -1276,6 +1287,10 @@ export function createRpcClient(
       __RPC_INVOKE<null>('clash_api_update_providers_rules', { name }, options),
     invokeUwpTool: (options?: InvokeOptions) =>
       __RPC_INVOKE<null>('invoke_uwp_tool', undefined, options),
+    /**
+     *  Downloads and installs a core, and returns the updater task to follow. The latest versions
+     *  have to be fetched first.
+     */
     updateCore: (coreType: ClashCore_Deserialize, options?: InvokeOptions) =>
       __RPC_INVOKE<number>('update_core', { coreType }, options),
     collectLogs: (options?: InvokeOptions) =>
@@ -2551,6 +2566,27 @@ export const HTTP_COMMANDS = [
     sensitive: false,
   },
   {
+    name: 'generate_themes',
+    namespace: 'settings.theme',
+    permission: { resource: 'settings', access: 'read' },
+    effect: 'query',
+    sensitive: false,
+  },
+  {
+    name: 'get_hct_color',
+    namespace: 'settings.theme',
+    permission: { resource: 'settings', access: 'read' },
+    effect: 'query',
+    sensitive: false,
+  },
+  {
+    name: 'get_colors_from_hct',
+    namespace: 'settings.theme',
+    permission: { resource: 'settings', access: 'read' },
+    effect: 'query',
+    sensitive: false,
+  },
+  {
     name: 'get_activity_summary',
     namespace: 'system.activity',
     permission: { resource: 'system', access: 'read' },
@@ -3018,6 +3054,9 @@ export const UBUS_COMMANDS = [
   { name: 'get_storage_item', effect: 'query' },
   { name: 'remove_storage_item', effect: 'mutation' },
   { name: 'set_storage_item', effect: 'mutation' },
+  { name: 'generate_themes', effect: 'query' },
+  { name: 'get_hct_color', effect: 'query' },
+  { name: 'get_colors_from_hct', effect: 'query' },
   { name: 'get_activity', effect: 'query' },
   { name: 'get_activity_summary', effect: 'query' },
   { name: 'mark_activity_read', effect: 'mutation' },
@@ -3029,6 +3068,8 @@ export const UBUS_COMMANDS = [
   { name: 'set_activity_notifications', effect: 'mutation' },
   { name: 'change_clash_core', effect: 'mutation' },
   { name: 'clash_api_get_version', effect: 'query' },
+  { name: 'get_core_version', effect: 'query' },
+  { name: 'update_core', effect: 'mutation' },
   { name: 'fetch_latest_core_versions', effect: 'query' },
   { name: 'get_config_features', effect: 'query' },
   { name: 'get_core_agent_skills', effect: 'query' },
@@ -3610,6 +3651,7 @@ export type ApplicationPreferencesPatch_Deserialize = {
   theme_variant?: ThemeVariant | null
   theme_contrast_level?: number | null
   theme_spec_version?: ThemeSpecVersion | null
+  hotkey_toast?: boolean | null
   default_latency_test?: string | null
   default_latency_timeout_ms?: number | null
   enable_builtin_enhanced?: boolean | null
@@ -3628,6 +3670,7 @@ export type ApplicationPreferencesPatch_Deserialize = {
   window_close?: WindowCloseSettingsPatch_Deserialize
   section_open?: SectionOpenSettingsPatch_Deserialize
   network_statistic_widget?: NetworkStatisticWidgetConfig | null
+  network_statistic_widget_style?: StatisticWidgetStyle | null
   network_statistic_widget_logo?: NetworkStatisticWidgetLogo_Deserialize | null
   traffic_retention?: TrafficRetention | null
   enable_local_ip_probe?: boolean | null
@@ -3664,6 +3707,7 @@ export type ApplicationPreferencesPatch_Serialize = {
   theme_variant?: ThemeVariant
   theme_contrast_level?: number | null
   theme_spec_version?: ThemeSpecVersion
+  hotkey_toast?: boolean
   default_latency_test?: string
   default_latency_timeout_ms?: number
   enable_builtin_enhanced?: boolean
@@ -3682,6 +3726,7 @@ export type ApplicationPreferencesPatch_Serialize = {
   window_close: WindowCloseSettingsPatch_Serialize
   section_open: SectionOpenSettingsPatch_Serialize
   network_statistic_widget?: NetworkStatisticWidgetConfig
+  network_statistic_widget_style?: StatisticWidgetStyle
   network_statistic_widget_logo?: NetworkStatisticWidgetLogo_Serialize
   traffic_retention?: TrafficRetention
   enable_local_ip_probe?: boolean
@@ -3732,6 +3777,7 @@ export type ApplicationSettings_Deserialize = {
   core: ClashCore_Deserialize
   core_run_intent: CoreRunIntent
   hotkeys: string[]
+  hotkey_toast: boolean
   /**
    *  Whether a default latency test URL is set. The URL itself is only in the full config; a
    *  probe that omits its URL uses it on the backend.
@@ -3754,6 +3800,7 @@ export type ApplicationSettings_Deserialize = {
   window_close: WindowCloseSettings_Deserialize
   section_open: SectionOpenSettings_Deserialize
   network_statistic_widget: NetworkStatisticWidgetConfig
+  network_statistic_widget_style: StatisticWidgetStyle
   network_statistic_widget_logo: NetworkStatisticWidgetLogo_Deserialize
   traffic_retention: TrafficRetention
   remote_access: RemoteAccessConfig_Deserialize
@@ -3803,6 +3850,7 @@ export type ApplicationSettings_Serialize = {
   core: ClashCore_Serialize
   core_run_intent: CoreRunIntent
   hotkeys: string[]
+  hotkey_toast: boolean
   /**
    *  Whether a default latency test URL is set. The URL itself is only in the full config; a
    *  probe that omits its URL uses it on the backend.
@@ -3825,6 +3873,7 @@ export type ApplicationSettings_Serialize = {
   window_close: WindowCloseSettings_Serialize
   section_open: SectionOpenSettings_Serialize
   network_statistic_widget: NetworkStatisticWidgetConfig
+  network_statistic_widget_style: StatisticWidgetStyle
   network_statistic_widget_logo: NetworkStatisticWidgetLogo_Serialize
   traffic_retention: TrafficRetention
   remote_access: RemoteAccessConfig_Serialize
@@ -3843,6 +3892,9 @@ export type ApplicationSettings_Serialize = {
   use_legacy_ui: boolean
   enable_macos_colored_icons: boolean
 }
+
+/**  An sRGB color packed as `0xAARRGGBB`. */
+export type Argb = number
 
 /**  Where a change no caller waited on came from. */
 export type BackgroundChangeOrigin =
@@ -3865,6 +3917,53 @@ export type BlockedItem = {
   /**  The logical key, or the physical path when it has no valid key. */
   item: string
   reason: SyncBlockedReason
+}
+
+/**  Fixed for the life of the process, so every load may read it. */
+export type BootConstants = BootConstants_Serialize | BootConstants_Deserialize
+
+/**  Fixed for the life of the process, so every load may read it. */
+export type BootConstants_Deserialize = {
+  /**  The answer to `rpc_describe`. */
+  describe: RpcDescribeResponse_Deserialize
+  is_appimage: boolean
+}
+
+/**  Fixed for the life of the process, so every load may read it. */
+export type BootConstants_Serialize = {
+  /**  The answer to `rpc_describe`. */
+  describe: RpcDescribeResponse_Serialize
+  is_appimage: boolean
+}
+
+/**
+ *  As it was when the window was built, all from one configuration snapshot.
+ *  Only the first load may read it: a reload runs the same script again.
+ */
+export type BootState = BootState_Serialize | BootState_Deserialize
+
+/**
+ *  As it was when the window was built, all from one configuration snapshot.
+ *  Only the first load may read it: a reload runs the same script again.
+ */
+export type BootState_Deserialize = {
+  settings: ApplicationSettings_Deserialize
+  first_run: FirstRunStatus_Deserialize
+  usage_notice_required: boolean
+  /**  `None` while the theme follows an accent color that is not yet known. */
+  palette?: Theme | null
+}
+
+/**
+ *  As it was when the window was built, all from one configuration snapshot.
+ *  Only the first load may read it: a reload runs the same script again.
+ */
+export type BootState_Serialize = {
+  settings: ApplicationSettings_Serialize
+  first_run: FirstRunStatus_Serialize
+  usage_notice_required: boolean
+  /**  `None` while the theme follows an accent color that is not yet known. */
+  palette: Theme | null
 }
 
 export type BrandVersion = {
@@ -4893,6 +4992,59 @@ export type ClosedPage_Deserialize = {
 export type ClosedPage_Serialize = {
   connections: ClosedConnection_Serialize[]
   next: ClosedCursor | null
+}
+
+/**  The color of every role for one mode. */
+export type ColorScheme = {
+  primary: Argb
+  onPrimary: Argb
+  primaryContainer: Argb
+  onPrimaryContainer: Argb
+  secondary: Argb
+  onSecondary: Argb
+  secondaryContainer: Argb
+  onSecondaryContainer: Argb
+  tertiary: Argb
+  onTertiary: Argb
+  tertiaryContainer: Argb
+  onTertiaryContainer: Argb
+  error: Argb
+  onError: Argb
+  errorContainer: Argb
+  onErrorContainer: Argb
+  background: Argb
+  onBackground: Argb
+  surface: Argb
+  onSurface: Argb
+  surfaceDim: Argb
+  surfaceBright: Argb
+  surfaceContainerLowest: Argb
+  surfaceContainerLow: Argb
+  surfaceContainer: Argb
+  surfaceContainerHigh: Argb
+  surfaceContainerHighest: Argb
+  surfaceVariant: Argb
+  onSurfaceVariant: Argb
+  surfaceTint: Argb
+  outline: Argb
+  outlineVariant: Argb
+  shadow: Argb
+  scrim: Argb
+  inverseSurface: Argb
+  inverseOnSurface: Argb
+  inversePrimary: Argb
+  primaryFixed: Argb
+  primaryFixedDim: Argb
+  onPrimaryFixed: Argb
+  onPrimaryFixedVariant: Argb
+  secondaryFixed: Argb
+  secondaryFixedDim: Argb
+  onSecondaryFixed: Argb
+  onSecondaryFixedVariant: Argb
+  tertiaryFixed: Argb
+  tertiaryFixedDim: Argb
+  onTertiaryFixed: Argb
+  onTertiaryFixedVariant: Argb
 }
 
 /**
@@ -7153,8 +7305,9 @@ export type EffectKind =
   | 'system_proxy'
   | 'proxy_guard'
   | 'hotkeys'
-  | 'widget'
+  /**  Before the widget, so one that starts has its logo from the first frame. */
   | 'widget_logo'
+  | 'widget'
   | 'tray'
 
 export type EffectsError =
@@ -7541,6 +7694,13 @@ export type HaltedStep =
   /**  A built-in transform. */
   | { kind: 'builtin_transform'; name: string }
 
+/**  A color by hue (degrees), chroma and tone (`0..=100`). */
+export type HctColor = {
+  hue: number | null
+  chroma: number | null
+  tone: number | null
+}
+
 /**  Sorted by archive revision even if wall time goes backwards. */
 export type HistoryEntry = HistoryEntry_Serialize | HistoryEntry_Deserialize
 
@@ -7907,6 +8067,14 @@ export type InstallCoreBinaryError_Deserialize =
       destination: ErrorPath
       exit_code?: number | null
     }
+  | { kind: 'write_core_binary'; core: string; destination: ErrorPath }
+  | {
+      kind: 'insufficient_space'
+      core: string
+      destination: ErrorPath
+      required: number
+      available: number
+    }
   | { kind: 'path_not_utf8'; path: ErrorPath }
 
 /**  A failure of installing a downloaded core binary over the installed one. */
@@ -7923,6 +8091,14 @@ export type InstallCoreBinaryError_Serialize =
       core: string
       destination: ErrorPath
       exit_code: number | null
+    }
+  | { kind: 'write_core_binary'; core: string; destination: ErrorPath }
+  | {
+      kind: 'insufficient_space'
+      core: string
+      destination: ErrorPath
+      required: number
+      available: number
     }
   | { kind: 'path_not_utf8'; path: ErrorPath }
 
@@ -9539,6 +9715,11 @@ export type NyanpasuAppConfig_Deserialize = {
    *  Format: `{function},{key}`.
    */
   hotkeys: string[]
+  /**
+   *  Whether a shortcut shows what it did while the main window is not in
+   *  front.
+   */
+  hotkey_toast?: boolean
   /**  默认的延迟测试连接 */
   default_latency_test: string
   /**  Latency test timeout in milliseconds. */
@@ -9578,6 +9759,8 @@ export type NyanpasuAppConfig_Deserialize = {
   section_open?: SectionOpenSettings_Deserialize
   /**  是否启用网络统计信息浮窗 */
   network_statistic_widget: NetworkStatisticWidgetConfig
+  /**  What the network statistic widget looks like */
+  network_statistic_widget_style?: StatisticWidgetStyle
   /**  Which logo the network statistic widget shows */
   network_statistic_widget_logo?: NetworkStatisticWidgetLogo_Deserialize
   /**  How long recorded traffic is kept */
@@ -9704,6 +9887,11 @@ export type NyanpasuAppConfig_Serialize = {
    *  Format: `{function},{key}`.
    */
   hotkeys: string[]
+  /**
+   *  Whether a shortcut shows what it did while the main window is not in
+   *  front.
+   */
+  hotkey_toast: boolean
   /**  默认的延迟测试连接 */
   default_latency_test: string
   /**  Latency test timeout in milliseconds. */
@@ -9743,6 +9931,8 @@ export type NyanpasuAppConfig_Serialize = {
   section_open: SectionOpenSettings_Serialize
   /**  是否启用网络统计信息浮窗 */
   network_statistic_widget: NetworkStatisticWidgetConfig
+  /**  What the network statistic widget looks like */
+  network_statistic_widget_style: StatisticWidgetStyle
   /**  Which logo the network statistic widget shows */
   network_statistic_widget_logo: NetworkStatisticWidgetLogo_Serialize
   /**  How long recorded traffic is kept */
@@ -11662,8 +11852,6 @@ export type ProfilesError_Deserialize =
       kind: 'profile_in_use'
       uid: ProfileId
       referrers: ProfileId[]
-      /**  Referenced by the document-level `current` selection. */
-      current: boolean
       /**  Referenced by the document-level `global_transforms` list. */
       global_transforms: boolean
     }
@@ -11731,8 +11919,6 @@ export type ProfilesError_Serialize =
       kind: 'profile_in_use'
       uid: ProfileId
       referrers: ProfileId[]
-      /**  Referenced by the document-level `current` selection. */
-      current: boolean
       /**  Referenced by the document-level `global_transforms` list. */
       global_transforms: boolean
     }
@@ -12621,6 +12807,13 @@ export type PublicInstallCoreBinaryKind_Deserialize =
       core: ClashCore_Deserialize
       exit_code?: number | null
     }
+  | { kind: 'write_core_binary'; core: ClashCore_Deserialize }
+  | {
+      kind: 'insufficient_space'
+      core: ClashCore_Deserialize
+      required: number
+      available: number
+    }
   | { kind: 'path_not_utf8' }
 
 /**  Safe public core binary installation discriminant without filesystem paths. */
@@ -12631,6 +12824,13 @@ export type PublicInstallCoreBinaryKind_Serialize =
       kind: 'elevated_copy_failed'
       core: ClashCore_Serialize
       exit_code: number | null
+    }
+  | { kind: 'write_core_binary'; core: ClashCore_Serialize }
+  | {
+      kind: 'insufficient_space'
+      core: ClashCore_Serialize
+      required: number
+      available: number
     }
   | { kind: 'path_not_utf8' }
 
@@ -13456,7 +13656,7 @@ export type RpcDescribeResponse =
 /**  Canonical caller-specific discovery document returned by `rpc_describe`. */
 export type RpcDescribeResponse_Deserialize = {
   protocol: number
-  server: ServerInfo
+  server: ServerInfo_Deserialize
   transport: RpcTarget
   principal: Principal
   /**  The role the caller's permissions expand from; absent for a custom permission map. */
@@ -13468,7 +13668,7 @@ export type RpcDescribeResponse_Deserialize = {
 /**  Canonical caller-specific discovery document returned by `rpc_describe`. */
 export type RpcDescribeResponse_Serialize = {
   protocol: number
-  server: ServerInfo
+  server: ServerInfo_Serialize
   transport: RpcTarget
   principal: Principal
   /**  The role the caller's permissions expand from; absent for a custom permission map. */
@@ -14361,6 +14561,12 @@ export type RuntimePipelineError =
  */
 export type SchemeRequestReceivedEvent = null
 
+/**  The light and dark schemes of a theme. */
+export type Schemes = {
+  light: ColorScheme
+  dark: ColorScheme
+}
+
 /**  Element schema for `type: "array"` script option properties. */
 export type ScriptArrayItemsSchema =
   ScriptArrayItemsSchema_Serialize | ScriptArrayItemsSchema_Deserialize
@@ -14739,10 +14945,27 @@ export type SectionOpenSettings_Serialize = {
   providers: SectionOpenOverride
 }
 
+/**  Which system the server manages, for features only some hosts have. */
+export type ServerHost =
+  | 'generic'
+  /**  An OpenWrt router: no system proxy, tray or login items, and procd owns the service. */
+  | 'openwrt'
+
 /**  Non-secret host metadata disclosed to resolved callers via `rpc_describe`. */
-export type ServerInfo = {
+export type ServerInfo = ServerInfo_Serialize | ServerInfo_Deserialize
+
+/**  Non-secret host metadata disclosed to resolved callers via `rpc_describe`. */
+export type ServerInfo_Deserialize = {
   kind: ServerKind
   version: string
+  host?: ServerHost
+}
+
+/**  Non-secret host metadata disclosed to resolved callers via `rpc_describe`. */
+export type ServerInfo_Serialize = {
+  kind: ServerKind
+  version: string
+  host: ServerHost
 }
 
 /**  Which runtime hosts the RPC endpoint. */
@@ -15204,6 +15427,16 @@ export type StateChanged =
  */
 export type StateChangedEvent = StateChanged
 
+/**  What the widget looks like. */
+export type StatisticWidgetStyle =
+  /**  The speeds and totals next to the logo. */
+  | 'numbers'
+  /**  The download speed over the curve of its last minute. */
+  | 'curve'
+  /**  The speeds on a surface colored by the proxy state. */
+  | 'tinted'
+
+/**  How much the widget shows. */
 export type StatisticWidgetVariant = 'large' | 'small'
 
 export type StatusResBody = StatusResBody_Serialize | StatusResBody_Deserialize
@@ -15904,6 +16137,29 @@ export type SyncStatus_Serialize = {
   last_changes: SyncChanges | null
 }
 
+/**  The colors code is highlighted in. */
+export type SyntaxColors = {
+  foreground: Argb
+  comment: Argb
+  keyword: Argb
+  function: Argb
+  constant: Argb
+  string: Argb
+  stringExpression: Argb
+  parameter: Argb
+  punctuation: Argb
+  link: Argb
+  inserted: Argb
+  deleted: Argb
+  changed: Argb
+}
+
+/**  The syntax colors of both modes. */
+export type SyntaxSchemes = {
+  light: SyntaxColors
+  dark: SyntaxColors
+}
+
 /**
  *  Why the system DNS cache could not be flushed. No variant is compiled out
  *  per platform, so the generated bindings do not depend on the build host.
@@ -16074,7 +16330,44 @@ export type Task_Serialize = {
   error: DiagnosticCode | null
 }
 
+/**  Every color of the application's theme. */
+export type Theme = {
+  /**  The color the theme is built from, with the default filled in. */
+  source: Argb
+  schemes: Schemes
+  syntax: SyntaxSchemes
+}
+
 export type ThemeMode = 'light' | 'dark' | 'system'
+
+/**  The settings a theme is built from. */
+export type ThemeOptions = ThemeOptions_Serialize | ThemeOptions_Deserialize
+
+/**  The settings a theme is built from. */
+export type ThemeOptions_Deserialize = {
+  /**
+   *  `None` when the settings follow the system and the host reports no
+   *  accent color; the theme then takes [`DEFAULT_SOURCE`].
+   */
+  source?: Argb | null
+  variant: ThemeVariant
+  /**  From -1 to 1, with 0 as the standard contrast. */
+  contrastLevel: number | null
+  specVersion: ThemeSpecVersion
+}
+
+/**  The settings a theme is built from. */
+export type ThemeOptions_Serialize = {
+  /**
+   *  `None` when the settings follow the system and the host reports no
+   *  accent color; the theme then takes [`DEFAULT_SOURCE`].
+   */
+  source: Argb | null
+  variant: ThemeVariant
+  /**  From -1 to 1, with 0 as the standard contrast. */
+  contrastLevel: number | null
+  specVersion: ThemeSpecVersion
+}
 
 /**  The Material color specification the application theme follows. */
 export type ThemeSpecVersion = '2025' | '2021'
@@ -16410,11 +16703,19 @@ export type TrayIcon =
 export type TrayLeftClickAction = 'open_app' | 'open_menu'
 
 /**
- *  Whether the tray menu uses the system-native menu or the WebView menu.
+ *  What draws the tray menu.
  *
  *  Platform-dependent default: `Webview` on Windows, `Native` elsewhere.
  */
-export type TrayMenuMode = 'native' | 'webview'
+export type TrayMenuMode =
+  /**  The system's own menu. */
+  | 'native'
+  | 'webview'
+  /**
+   *  The application's native windows. Wayland gives a client no way to place
+   *  them, so the system's menu stands in there.
+   */
+  | 'slint'
 
 /**
  *  Which bundled cat the tray shows while no proxy is on. A normal icon the
@@ -16809,6 +17110,18 @@ export type WifiUnavailable =
   | 'unreadable'
   /**  This host has no way to read a Wi-Fi name. */
   | 'unsupported'
+
+export type WindowBoot = WindowBoot_Serialize | WindowBoot_Deserialize
+
+export type WindowBoot_Deserialize = {
+  constants: BootConstants_Deserialize
+  state: BootState_Deserialize
+}
+
+export type WindowBoot_Serialize = {
+  constants: BootConstants_Serialize
+  state: BootState_Serialize
+}
 
 /**  What closing a window does. */
 export type WindowCloseBehavior =

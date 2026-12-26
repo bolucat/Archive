@@ -11,7 +11,12 @@ import SettingsRounded from '~icons/material-symbols/settings-rounded'
 import TerminalRounded from '~icons/material-symbols/terminal-rounded'
 import { ComponentProps, ReactElement, ReactNode, useMemo, useRef } from 'react'
 import AnimatedTabs, { AnimatedTabsItem } from '@nyanpasu/ui/animated-tabs'
+import { BadgeDot } from '@nyanpasu/ui/badge'
 import { useFloatingObstacle } from '@nyanpasu/ui/floating-inset'
+import {
+  useActivityAttention,
+  useRunningTasks,
+} from '@/components/activity/activity-entry'
 import {
   RegisterContextMenu,
   RegisterContextMenuContent,
@@ -19,9 +24,11 @@ import {
 } from '@/components/providers/context-menu-provider'
 import { useSectionWindows } from '@/components/providers/section-windows-provider'
 import { useCrumbParent } from '@/components/router/route-crumbs'
+import { useHeldTab } from '@/components/router/tab-swipe'
 import { m } from '@/paraglide/messages'
 import type { FileRoutesByTo } from '@/route-tree.gen'
 import { sectionOfPath, sectionOpenMode } from '@/utils/sections'
+import { useMatchesPlatform } from '@nyanpasu/platform/react'
 import { useClashProxies } from '@nyanpasu/query'
 import { glassSurfaceVariants } from '@nyanpasu/ui'
 import { cn } from '@nyanpasu/utils'
@@ -83,6 +90,7 @@ function NavbarButton<
   const matchRoute = useMatchRoute()
   const sectionWindows = useSectionWindows()
   const page = sectionOfPath(String(props.to))
+  const heldTab = useHeldTab()
 
   const linkProps = props as LinkComponentProps<
     'a',
@@ -99,7 +107,7 @@ function NavbarButton<
       : [section]
     : []
 
-  const isActive =
+  const matches =
     !!matchRoute({
       ...linkProps,
       fuzzy: true,
@@ -111,6 +119,8 @@ function NavbarButton<
           fuzzy: true,
         }),
     )
+  // The swipe that has brought another tab's page may still be given up.
+  const isActive = heldTab === undefined ? matches : heldTab === props.to
 
   if (page && sectionWindows?.detached.includes(page)) return null
 
@@ -192,10 +202,15 @@ const ProxiesNavbarButton = (): ReactElement => {
 }
 
 export const DefaultNavbar = () => {
+  const isMobileApp = useMatchesPlatform('mobile')
+
   return (
     <AnimatedTabs
       className={cn(
         'bg-transparent!',
+        // The app actions share this row in the mobile app, so a landscape
+        // phone only has room for the icons.
+        isMobileApp && 'max-xl:**:data-[slot=navbar-label]:sr-only',
         '**:data-[slot=animated-tabs-indicator]:bg-primary-fixed-dim',
         '**:data-[slot=animated-tabs-indicator]:dark:bg-primary-container',
       )}
@@ -251,7 +266,42 @@ export const DefaultNavbar = () => {
   )
 }
 
+// The mobile app reaches activity through the More page, so its button carries
+// the unread mark.
+const MoreNavbarButton = () => {
+  const { count, unread } = useActivityAttention()
+  const running = useRunningTasks()
+  const hasAttention = count > 0 || unread
+
+  return (
+    <NavbarButton
+      to="/main/more"
+      section={MORE_SECTIONS}
+      aria-label={m.navbar_label_more()}
+      aria-description={
+        hasAttention
+          ? m.activity_entry({ attention: count, running: running.length })
+          : undefined
+      }
+      icon={
+        <span className="relative" data-slot="navbar-more-icon">
+          <MenuRounded />
+
+          {hasAttention && (
+            <BadgeDot
+              variant="primary"
+              className="absolute -top-0.5 -right-0.5"
+            />
+          )}
+        </span>
+      }
+    />
+  )
+}
+
 export const MobileNavbar = () => {
+  const isMobileApp = useMatchesPlatform('mobile')
+
   return (
     <AnimatedTabs
       className={cn(
@@ -285,12 +335,16 @@ export const MobileNavbar = () => {
         icon={<SettingsRounded />}
       />
 
-      <NavbarButton
-        to="/main/more"
-        section={MORE_SECTIONS}
-        aria-label={m.navbar_label_more()}
-        icon={<MenuRounded />}
-      />
+      {isMobileApp ? (
+        <MoreNavbarButton />
+      ) : (
+        <NavbarButton
+          to="/main/more"
+          section={MORE_SECTIONS}
+          aria-label={m.navbar_label_more()}
+          icon={<MenuRounded />}
+        />
+      )}
     </AnimatedTabs>
   )
 }
@@ -315,11 +369,11 @@ export const MobileNavbarDock = () => {
     <div
       ref={dockRef}
       className={cn(
-        'absolute inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40',
+        'absolute inset-x-4 bottom-[calc(1rem+var(--safe-area-bottom,0px))] z-40',
         'mx-auto h-16 max-w-110 p-2',
         glassSurfaceVariants(),
         'transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none',
-        'data-hidden:translate-y-[calc(100%+1rem+env(safe-area-inset-bottom))] data-hidden:opacity-0',
+        'data-hidden:translate-y-[calc(100%+1rem+var(--safe-area-bottom,0px))] data-hidden:opacity-0',
       )}
       data-slot="app-navbar-mobile"
       // Kept mounted so it slides away and back.

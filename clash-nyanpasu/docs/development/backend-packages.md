@@ -9,6 +9,7 @@ dependency rules.
 | Package                      | Owns                                                                                                               | Must not depend on                                                                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `nyanpasu-config`            | Domain models, profile validation, pure runtime executor and its ports                                             | Tauri, egui/eframe or Slint                                                                                                                |
+| `nyanpasu-theme-wasm`        | `nyanpasu-theme` as WebAssembly, for web pages with no backend                                                     | Every workspace package, Tauri, egui/eframe or Slint                                                                                       |
 | `nyanpasu-contracts`         | Bundle/profile/network contracts, OS ports and errors, core version and staged install requests                    | Core, transform, implementation crates, `ractor`, `reqwest`, `redb`, core manager, local channel, Tauri, egui/eframe or Slint              |
 | `nyanpasu-profile-transform` | Runtime builder, builtin transforms and post-processing output types over config's executor                        | Core, contracts, implementation crates, Tauri, egui/eframe or Slint                                                                        |
 | `nyanpasu-persistence`       | Generic filesystem retry and evidence-preserving recovery                                                          | Core, contracts, transform, implementation crates, `redb`, core manager, Tauri, egui/eframe or Slint                                       |
@@ -32,9 +33,11 @@ dependency rules.
 | `nyanpasu-single-instance`   | User-private local endpoints with first-binder ownership, used before composition                                  | Every workspace package, Tauri, egui/eframe or Slint                                                                                       |
 | `nyanpasu-widget-protocol`   | Render-free statistic widget contract: variants, messages and the optional `ipc` channel                           | Tauri, egui/eframe or Slint                                                                                                                |
 | `nyanpasu-widget`            | Statistic widget process frontend, rendered with Slint                                                             | Tauri; no neutral crate may depend on it                                                                                                   |
+| `nyanpasu-shell-ui`          | Native tray menu and toast process and its channel to the application, rendered with Slint                         | Every workspace package except local-channel; Tauri; no neutral crate may depend on it                                                     |
 | `nyanpasu-diagnose`          | Host facts, diagnostic reports, redacted archives and synchronous progress protocol                                | Core, Tauri, egui/eframe or Slint                                                                                                          |
-| `nyanpasu-crash-reporter`    | Crash report window, rendered with Slint                                                                           | Tauri; no neutral crate may depend on it                                                                                                   |
+| `nyanpasu-crash-reporter`    | Crash report, startup failure, relocation and question windows, rendered with Slint                                | Tauri; no neutral crate may depend on it                                                                                                   |
 | `backend/tauri`              | Desktop composition root, GUI adapters, lifecycle, native IPC and HTTP composition                                 | No reverse dependency from neutral crates                                                                                                  |
+| `backend/mobile`             | Mobile composition root: Tauri mobile app, IPC binding, webview adapters and the Android project                   | `backend/tauri`, desktop presentation crates (egui/eframe, Slint, widget, crash reporter)                                                  |
 
 Colors and themes come from
 [nyanpasu-slint](https://github.com/libnyanpasu/nyanpasu-slint), whose crates
@@ -67,7 +70,7 @@ Names are working names until the PR that creates each crate.
 
 | Group                                      | Packages (delivered unless marked planned)                                                                                                     | Depends on                                                                                                                                              |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shells                                     | `backend/tauri` (desktop GUI, `rlib`-only), `nyanpasu-server` (headless), mobile shell (later, owns mobile `cdylib`/`staticlib`)               | Anything below; only shells construct `NyanpasuClient`                                                                                                  |
+| Shells                                     | `backend/tauri` (desktop GUI, `rlib`-only), `nyanpasu-server` (headless), `backend/mobile` (owns the mobile `cdylib`)                          | Anything below; only shells construct `NyanpasuClient`                                                                                                  |
 | CLI                                        | `nyanpasu-cli`, a client of a running shell over the local socket or HTTP                                                                      | `nyanpasu-rpc-wire`, `nyanpasu-paths`, `nyanpasu-single-instance` and HTTP/CLI libraries; not protocol or core                                          |
 | Protocol (base delivered E1a-b)            | `nyanpasu-rpc-protocol`                                                                                                                        | Approved foundation values, including the delivered runtime-values package; no GUI, CORE_FAMILY or IMPLEMENTATION                                       |
 | RPC adapter (E2b delivered; local planned) | `nyanpasu-rpc`, HTTP and local-server features                                                                                                 | Core and protocol; no GUI or IMPLEMENTATION; foundation/core/implementation crates must not depend on this adapter                                      |
@@ -108,7 +111,9 @@ core can load it. The server does not copy desktop bundled resources at startup.
 Missing geodata leaves country lookup unavailable and can cause core startup or
 configuration application to fail when the selected configuration needs those
 files; missing Wintun can prevent Windows TUN startup. These files are not required
-merely to assemble the server or bind its listeners.
+merely to assemble the server or bind its listeners. The OpenWrt package ships
+neither a core nor geodata: a core installed through the core manager brings the
+geodata it lacks.
 
 Phase D boundaries are defined in [tasks §4](../spec/2026-11-03-core-package-split/tasks.md#4-a2b-与-phase-d-的-pr-划分). `nyanpasu-state-engine` enforces the document persistence and snapshot dependency boundary, not a compile-time claim. Its only parent-workspace dependency is `nyanpasu-persistence`, with default features disabled; dependencies brought by persistence from the separate runtime workspace do not authorize new direct engine dependencies. The gate rejects every other core-family member and every other parent-workspace package. The original foundation leaves explicitly reject the new upper-foundation values package, which in turn rejects core-family/implementation/GUI/core-manager dependencies.
 
@@ -177,6 +182,43 @@ and desktop consumer checks as well: a dependency gate does not prove behavior.
 The planned E packages land only after D2 → D3 → D4 → A2b, in E1a → E2 → E3 → E1b → E4 order. The RPC adapter owns the neutral production `TracingRpcAuditSink` alongside the registry/kernel and bus. Its planned E3 local subscription adapter admits only five full-value status identities and the separate connection-detail demand stream (tasks E3b); invalidation/storage recovery is deferred to a separately reviewed card, with no new package or production edge. Shells inject host facilities and synchronous native delivery; SSE/local use bounded asynchronous receivers. Protocol local-client owns its connection through a dedicated transport task. The server installs its process panic policy before task startup; none of these ownership changes adds a dependency from lower layers to RPC.
 
 Planned E2a closes shared signatures before extraction: four response definitions follow the commands into RPC, while `TrayIcon` is a protocol value with shell asset functions. E2b unconditionally includes the existing runtime-values package in dependency policy. E4a adds default-off `nyanpasu-os/test-support` exposing only real-adapter test constructors and an intercepting runner; only the server dev-dependency enables it. Production constructors retain the OS runner. The gate resolves an independent production consumer to reject direct and transitive normal/build feature leaks, separately from test feature unification. E4b adds the `nyanpasu-server` binary beside the library, with both identities required by musl artifact collection. Package rules and static prefixes are unchanged. The executable owns the process panic boundary, local listener and optional authenticated loopback HTTP listener over the same client.
+
+## Mobile shell
+
+`backend/mobile` composes the application through `nyanpasu-server`'s library
+(`compose::Server`, the logger, the forwarders and the startup order), so the two
+shells share one graph. It adds only what its transport needs: the `call_rpc`
+binding, native event delivery, the connection-detail channel and the icon
+scheme. It advertises `CallerWebview` and no other shell capability, and composes
+no HTTP server. Commands that need another capability report `unsupported`.
+
+Each Android activity has one Tauri window. `MainActivity` shows `main` and
+`EditorActivity`, a document with its own recents card, shows `editor-<activity id>`;
+both share `ShellActivity`, which hands the page its insets, the back gesture and
+its window. Android creates the activity, and `open_window` attaches the window to
+it when Tauri reports `ActivityRequested`. Detail streams belong to the window that
+opened them. The core runs in the app's process, which ends with its last window.
+
+To build the Android app, with `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME` set:
+
+```sh
+pnpm run web:build
+pnpm run ops release android-mobile-core   # mihomo as the bundled core
+cd backend/mobile
+../../node_modules/.bin/tauri android build --apk --target aarch64
+```
+
+Without the second step the app starts and reports that no core can run. The
+release APK is unsigned; add `--debug` for one that `adb install` accepts.
+
+To work on the interface, replace the last command with
+`../../node_modules/.bin/tauri android dev`. It installs a debug build on the
+connected device and reloads the page from the local development server, which the
+device reaches through `adb reverse`. The page can be inspected at
+`chrome://inspect`.
+
+The app captures no traffic and has no service mode yet: other apps use it through
+the proxy port the core listens on.
 
 ## Phase A result
 

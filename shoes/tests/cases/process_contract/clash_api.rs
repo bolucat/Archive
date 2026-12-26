@@ -7,6 +7,7 @@ use futures::{SinkExt, StreamExt};
 use http_body_util::{BodyExt, Full};
 use hyper_util::rt::TokioIo;
 use serde_json::{Value, json};
+use shoes_test_support::HANG_LIMIT;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::time::timeout;
@@ -99,7 +100,7 @@ async fn request_io<T>(
 where
     T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Send + Unpin + 'static,
 {
-    timeout(Duration::from_secs(5), async {
+    timeout(HANG_LIMIT, async {
         let (mut sender, connection) = hyper::client::conn::http1::handshake(TokioIo::new(stream))
             .await
             .unwrap();
@@ -182,7 +183,7 @@ async fn websocket_path(
 }
 
 async fn frame(ws: &mut hyper_tungstenite::WebSocketStream<TcpStream>) -> Value {
-    let message = timeout(Duration::from_secs(3), ws.next())
+    let message = timeout(HANG_LIMIT, ws.next())
         .await
         .unwrap()
         .unwrap()
@@ -244,7 +245,7 @@ async fn flow(entry: SocketAddr, marker: u8) -> TcpStream {
 async fn check_flow(stream: &mut TcpStream, marker: u8) {
     stream.write_all(b"ping").await.unwrap();
     let mut bytes = [0; 4];
-    timeout(Duration::from_secs(3), stream.read_exact(&mut bytes))
+    timeout(HANG_LIMIT, stream.read_exact(&mut bytes))
         .await
         .unwrap()
         .unwrap();
@@ -381,7 +382,7 @@ async fn url_test_routes_without_controller_and_can_be_removed_on_reload() {
     group["timeout"] = json!(500);
     group["client_chains"][0]["chain"][0]["address"] = json!(available_address().to_string());
     let mut process = fixture.start().await;
-    timeout(Duration::from_secs(5), async {
+    timeout(HANG_LIMIT, async {
         loop {
             let result = shoes_test_support::wireguard::connect(
                 fixture.entry.port(),
@@ -728,7 +729,7 @@ async fn chain_choices_route_probe_and_restore_as_whole_paths() {
     process.signal(libc::SIGHUP);
     process.wait_for("Servers ready").await;
     let mut failed = timeout(
-        Duration::from_secs(3),
+        HANG_LIMIT,
         shoes_test_support::wireguard::connect(
             fixture.entry.port(),
             "192.0.2.100:80".parse().unwrap(),
@@ -1438,7 +1439,7 @@ async fn stalled_requests_release_shared_connection_budget() {
         Ok(Err(_))
     ));
     assert!(matches!(
-        timeout(Duration::from_secs(17), stalled[0].read_u8()).await,
+        timeout(HANG_LIMIT, stalled[0].read_u8()).await,
         Ok(Err(_))
     ));
     drop(stalled);
@@ -1451,7 +1452,7 @@ async fn stalled_requests_release_shared_connection_budget() {
     let mut body = TcpStream::connect(fixture.api).await.unwrap();
     body.write_all(format!("PUT /proxies/outbound HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer {SECRET}\r\nContent-Length: 100\r\n\r\n{{").as_bytes()).await.unwrap();
     let mut response = Vec::new();
-    timeout(Duration::from_secs(12), body.read_to_end(&mut response))
+    timeout(HANG_LIMIT, body.read_to_end(&mut response))
         .await
         .unwrap()
         .unwrap();
@@ -1476,7 +1477,7 @@ async fn websocket_ping_before_first_frame_preserves_snapshot() {
     ws.send(Message::Ping(b"before-first-frame".to_vec().into()))
         .await
         .unwrap();
-    timeout(Duration::from_secs(2), async {
+    timeout(HANG_LIMIT, async {
         let mut pong = false;
         let mut snapshot = false;
         while !pong || !snapshot {
@@ -1513,7 +1514,7 @@ async fn shared_rates_live_connection_snapshots_and_ndjson_streams() {
     let mut samples = Vec::new();
     for socket in [&mut rates, &mut other_rates] {
         samples.push(
-            timeout(Duration::from_secs(3), async {
+            timeout(HANG_LIMIT, async {
                 loop {
                     let sample = frame(socket).await;
                     if sample["upTotal"] == 8 {
@@ -1531,7 +1532,7 @@ async fn shared_rates_live_connection_snapshots_and_ndjson_streams() {
     assert!(rate["up"].as_u64().unwrap() > 0);
     assert_eq!(frame(&mut memory).await["inuse"], 0);
     assert!(frame(&mut memory).await["inuse"].as_u64().unwrap() > 0);
-    let snapshot = timeout(Duration::from_secs(3), async {
+    let snapshot = timeout(HANG_LIMIT, async {
         loop {
             let snapshot = frame(&mut connections).await;
             if snapshot["uploadTotal"] == 8 && snapshot["downloadTotal"] == 8 {
@@ -1562,7 +1563,7 @@ async fn shared_rates_live_connection_snapshots_and_ndjson_streams() {
     assert_eq!(response.status(), 200);
     let mut body = response.into_body();
     for _ in 0..2 {
-        let frame = timeout(Duration::from_secs(3), body.frame())
+        let frame = timeout(HANG_LIMIT, body.frame())
             .await
             .unwrap()
             .unwrap()
@@ -1638,6 +1639,14 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
             exercise_udp: false,
         },
         ProtocolCase {
+            name: "websocket-socks",
+            server: json!({"type":"websocket", "targets":[{"protocol":{"type":"socks"}}]}),
+            client: json!({"type":"websocket", "protocol":{"type":"socks"}}),
+            tls_alpn: None,
+            quic: false,
+            exercise_udp: false,
+        },
+        ProtocolCase {
             name: "http",
             server: json!({"type":"http"}),
             client: json!({"type":"http"}),
@@ -1685,6 +1694,14 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
             quic: false,
             exercise_udp: false,
         },
+        ProtocolCase {
+            name: "naive-override",
+            server: json!({"type":"tls", "default_tls_target":{"cert":certificate.cert.pem(), "key":certificate.signing_key.serialize_pem(), "alpn_protocols":["h2"], "override_rules":"allow-all-direct", "protocol":{"type":"naiveproxy", "users":[{"name":"test", "username":"test", "password":"test-secret"}]}}}),
+            client: json!({"type":"tls", "sni_hostname":"localhost", "verify":false, "alpn_protocols":["h2"], "protocol":{"type":"naiveproxy", "username":"test", "password":"test-secret"}}),
+            tls_alpn: None,
+            quic: false,
+            exercise_udp: false,
+        },
     ];
     for (name, exercise_udp) in [("shadowsocks", true), ("snell", true), ("trojan", false)] {
         let mut protocol = json!({"type":name, "password":"test-secret"});
@@ -1718,6 +1735,7 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
             exercise_udp: false,
         });
     }
+    let mut wrong_types = Vec::new();
     for ProtocolCase {
         name,
         mut server,
@@ -1727,6 +1745,22 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
         exercise_udp,
     } in protocols
     {
+        let expected_type = match name {
+            "socks" | "websocket-socks" => "Socks5",
+            "http" | "http2" => "HTTP",
+            "vless" | "h2mux" | "h1" | "h2" | "h3" => "VLESS",
+            "anytls" => "AnyTLS",
+            "naive" | "naive-override" => "NaiveProxy",
+            "shadowsocks" => "Shadowsocks",
+            "snell" => "Snell",
+            "trojan" => "Trojan",
+            _ => unreachable!("missing controller type for {name}"),
+        };
+        let expected_scope = match name {
+            "naive" => Some("(root):"),
+            "naive-override" => Some("(root/tls/default):"),
+            _ => None,
+        };
         if let Some(alpn) = tls_alpn {
             server = json!({"type":"tls", "default_tls_target":{"cert":certificate.cert.pem(), "key":certificate.signing_key.serialize_pem(), "alpn_protocols":[alpn], "protocol":server}});
             client = json!({"type":"tls", "sni_hostname":"localhost", "verify":false, "alpn_protocols":[alpn], "protocol":client});
@@ -1766,7 +1800,7 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
         let mut first_id = None;
         for _ in 0..2 {
             let mut stream = timeout(
-                Duration::from_secs(5),
+                HANG_LIMIT,
                 shoes_test_support::wireguard::connect(entry.port(), destination),
             )
             .await
@@ -1774,7 +1808,7 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
             .unwrap();
             stream.write_all(&payload).await.unwrap();
             let mut bytes = vec![0; payload.len()];
-            timeout(Duration::from_secs(5), stream.read_exact(&mut bytes))
+            timeout(HANG_LIMIT, stream.read_exact(&mut bytes))
                 .await
                 .unwrap()
                 .unwrap();
@@ -1784,6 +1818,21 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
                 let snapshot = api(controller, "GET", "/connections", Value::Null).await.1;
                 let connections = snapshot["connections"].as_array().unwrap();
                 assert_eq!(connections.len(), 1, "{name}: {snapshot}");
+                if let Some(expected_scope) = expected_scope {
+                    assert!(
+                        connections[0]["rulePayload"]
+                            .as_str()
+                            .unwrap()
+                            .contains(expected_scope),
+                        "{name}: expected scope {expected_scope} in {snapshot}"
+                    );
+                }
+                let actual_type = connections[0]["metadata"]["type"].as_str().unwrap();
+                if actual_type != expected_type {
+                    wrong_types.push(format!(
+                        "{name} tcp: expected {expected_type}, got {actual_type}"
+                    ));
+                }
                 first_id = Some(connections[0]["id"].as_str().unwrap().to_owned());
             }
         }
@@ -1838,7 +1887,7 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
             1,
             "{name}"
         );
-        timeout(Duration::from_secs(3), async {
+        timeout(HANG_LIMIT, async {
             streams[1].write_all(&payload).await.unwrap();
             let mut bytes = vec![0; payload.len()];
             streams[1].read_exact(&mut bytes).await.unwrap();
@@ -1878,13 +1927,10 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
             .await
             .unwrap();
             assert_eq!(
-                timeout(
-                    Duration::from_secs(5),
-                    udp.send_to(destination, b"datagram")
-                )
-                .await
-                .unwrap_or_else(|_| panic!("{name} UDP receive timed out"))
-                .unwrap(),
+                timeout(HANG_LIMIT, udp.send_to(destination, b"datagram"))
+                    .await
+                    .unwrap_or_else(|_| panic!("{name} UDP receive timed out"))
+                    .unwrap(),
                 b"datagram",
                 "{name}"
             );
@@ -1914,10 +1960,19 @@ async fn layered_and_multiplexed_tcp_counts_payload_and_cancels_only_one_stream(
                 snapshot["connections"][0]["metadata"]["sourceIP"], "127.0.0.1",
                 "{name}"
             );
+            let actual_type = snapshot["connections"][0]["metadata"]["type"]
+                .as_str()
+                .unwrap();
+            if actual_type != expected_type {
+                wrong_types.push(format!(
+                    "{name} udp: expected {expected_type}, got {actual_type}"
+                ));
+            }
         }
         client.signal(libc::SIGTERM);
         server.signal(libc::SIGTERM);
         assert!(client.exit().await.success());
         assert!(server.exit().await.success());
     }
+    assert!(wrong_types.is_empty(), "{}", wrong_types.join("\n"));
 }

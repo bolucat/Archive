@@ -34,7 +34,7 @@ import {
   useCapabilities,
 } from '@/components/auth/capabilities'
 import { m } from '@/paraglide/messages'
-import { PlatformDesktop } from '@nyanpasu/platform/react'
+import { Platform, useMatchesPlatform } from '@nyanpasu/platform/react'
 import { cn } from '@nyanpasu/utils'
 import packageJson from '@root/package.json'
 import { Link, useLinkProps } from '@tanstack/react-router'
@@ -108,6 +108,9 @@ export default function SettingsNavigate() {
   // Switching cores needs no remote version list, which a LuCI dialog lacks.
   const canOpenCoreManager =
     canCall('change_clash_core') || canCall('fetch_latest_core_versions')
+  // A router lists only the backups there; its directories are fixed.
+  const isDesktop = useMatchesPlatform('desktop')
+  const canManageStorage = isDesktop || canCall('list_config_backups')
   const canReadClashConfig = canCall('get_clash_config')
   const canReadControl = canReadClashConfig || canCall('get_clash_info')
   const canReadRuntime = canReadClashConfig && canCall('get_profiles')
@@ -123,15 +126,17 @@ export default function SettingsNavigate() {
           description={m.settings_label_proxy_description()}
         />
 
-        {canOpenService && (
-          <SettingsNavigationItem
-            to="/main/settings/system/service"
-            color="green"
-            icon={<PowerSettingsNewRounded />}
-            label={m.settings_label_service()}
-            description={m.settings_label_service_description()}
-          />
-        )}
+        <Platform unless={['mobile', 'openwrt']}>
+          {canOpenService && (
+            <SettingsNavigationItem
+              to="/main/settings/system/service"
+              color="green"
+              icon={<PowerSettingsNewRounded />}
+              label={m.settings_label_service()}
+              description={m.settings_label_service_description()}
+            />
+          )}
+        </Platform>
       </NavigationListGroup>
 
       <NavigationListGroup label={m.settings_group_clash()}>
@@ -203,29 +208,31 @@ export default function SettingsNavigate() {
           description={m.settings_label_user_interface_description()}
         />
 
-        <SettingsNavigationItem
-          to="/main/settings/nyanpasu/tray"
-          color="cyan"
-          icon={<DesktopWindowsRounded />}
-          label={m.settings_label_tray()}
-          description={m.settings_label_tray_description()}
-        />
+        <Platform unless={['mobile', 'openwrt']}>
+          <SettingsNavigationItem
+            to="/main/settings/nyanpasu/tray"
+            color="cyan"
+            icon={<DesktopWindowsRounded />}
+            label={m.settings_label_tray()}
+            description={m.settings_label_tray_description()}
+          />
 
-        <SettingsNavigationItem
-          to="/main/settings/nyanpasu/widget"
-          color="green"
-          icon={<WidgetsRounded />}
-          label={m.settings_label_widget()}
-          description={m.settings_label_widget_description()}
-        />
+          <SettingsNavigationItem
+            to="/main/settings/nyanpasu/widget"
+            color="green"
+            icon={<WidgetsRounded />}
+            label={m.settings_label_widget()}
+            description={m.settings_label_widget_description()}
+          />
 
-        <SettingsNavigationItem
-          to="/main/settings/nyanpasu/shortcuts"
-          color="neutral"
-          icon={<KeyboardRounded />}
-          label={m.settings_nyanpasu_keyboard_shortcuts()}
-          description={m.settings_label_shortcuts_description()}
-        />
+          <SettingsNavigationItem
+            to="/main/settings/nyanpasu/shortcuts"
+            color="neutral"
+            icon={<KeyboardRounded />}
+            label={m.settings_nyanpasu_keyboard_shortcuts()}
+            description={m.settings_label_shortcuts_description()}
+          />
+        </Platform>
 
         <SettingsNavigationItem
           to="/main/settings/nyanpasu/logs"
@@ -243,15 +250,17 @@ export default function SettingsNavigate() {
           description={m.settings_label_public_ip_description()}
         />
 
-        <SettingsNavigationItem
-          to="/main/settings/sync"
-          color="cyan"
-          icon={<CloudSyncRounded />}
-          label={m.settings_label_sync()}
-          description={m.settings_label_sync_description()}
-        />
+        <Platform unless="openwrt">
+          <SettingsNavigationItem
+            to="/main/settings/sync"
+            color="cyan"
+            icon={<CloudSyncRounded />}
+            label={m.settings_label_sync()}
+            description={m.settings_label_sync_description()}
+          />
+        </Platform>
 
-        <PlatformDesktop>
+        {canManageStorage && (
           <SettingsNavigationItem
             to="/main/settings/nyanpasu/storage"
             color="purple"
@@ -259,25 +268,29 @@ export default function SettingsNavigate() {
             label={m.settings_label_storage()}
             description={m.settings_label_storage_description()}
           />
-        </PlatformDesktop>
+        )}
 
-        <RequireCapability permission="remote:write">
+        <Platform unless="mobile">
+          <RequireCapability command="set_remote_access">
+            <SettingsNavigationItem
+              to="/main/settings/nyanpasu/remote-access"
+              color="green"
+              icon={<RouterRounded />}
+              label={m.settings_label_remote_access()}
+              description={m.settings_label_remote_access_description()}
+            />
+          </RequireCapability>
+        </Platform>
+
+        <Platform when={['desktop', 'browser']}>
           <SettingsNavigationItem
-            to="/main/settings/nyanpasu/remote-access"
-            color="green"
-            icon={<RouterRounded />}
-            label={m.settings_label_remote_access()}
-            description={m.settings_label_remote_access_description()}
+            to="/main/settings/nyanpasu/integrations"
+            color="blue"
+            icon={<HubRounded />}
+            label={m.settings_label_integrations()}
+            description={m.settings_label_integrations_description()}
           />
-        </RequireCapability>
-
-        <SettingsNavigationItem
-          to="/main/settings/nyanpasu/integrations"
-          color="blue"
-          icon={<HubRounded />}
-          label={m.settings_label_integrations()}
-          description={m.settings_label_integrations_description()}
-        />
+        </Platform>
       </NavigationListGroup>
 
       <NavigationListGroup label={m.settings_group_about()}>
@@ -292,13 +305,15 @@ export default function SettingsNavigate() {
           })}
         />
 
-        <SettingsNavigationItem
-          to="/main/settings/about/updates"
-          color="purple"
-          icon={<SystemUpdateAltRounded />}
-          label={m.settings_label_updates()}
-          description={m.settings_label_updates_description()}
-        />
+        <Platform unless="openwrt">
+          <SettingsNavigationItem
+            to="/main/settings/about/updates"
+            color="purple"
+            icon={<SystemUpdateAltRounded />}
+            label={m.settings_label_updates()}
+            description={m.settings_label_updates_description()}
+          />
+        </Platform>
 
         {isDebugVisible && (
           <SettingsNavigationItem

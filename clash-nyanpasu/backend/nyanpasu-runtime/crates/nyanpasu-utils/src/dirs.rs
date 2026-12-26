@@ -59,12 +59,21 @@ fn get_program_data_dir() -> Result<PathBuf, RetrieveDirError> {
 
 /// Suggest a directory for configuration files if user-spec is not allowed.
 /// * - Linux: Resolves to /etc/{placeholder}.
+/// * - Android: Resolves to /data/adb/{placeholder}/config, the root-only module storage.
 /// * - macOS: Resolves to /Library/Application Support/{placeholder}/config.
 /// * - Windows: Resolves to {FOLDERID_ProgramData}/{placehholder}/config.
 pub fn suggest_service_config_dir(placeholder: &str) -> Option<PathBuf> {
     #[cfg(target_os = "linux")]
     {
         Some(PathBuf::from("/etc").join(placeholder))
+    }
+    #[cfg(target_os = "android")]
+    {
+        Some(
+            PathBuf::from("/data/adb")
+                .join(placeholder)
+                .join("config"),
+        )
     }
     #[cfg(target_os = "macos")]
     {
@@ -88,12 +97,17 @@ pub fn suggest_service_config_dir(placeholder: &str) -> Option<PathBuf> {
 
 /// Suggest a directory for data files if user-spec is not allowed.
 /// * - Linux: Resolves to /var/lib/{placeholder}.
+/// * - Android: Resolves to /data/adb/{placeholder}/data, the root-only module storage.
 /// * - macOS: Resolves to /Library/Application Support/{placeholder}/data.
 /// * - Windows: Resolves to {FOLDERID_ProgramData}/{placehholder}/data.
 pub fn suggest_service_data_dir(placeholder: &str) -> PathBuf {
     #[cfg(target_os = "linux")]
     {
         PathBuf::from("/var/lib").join(placeholder)
+    }
+    #[cfg(target_os = "android")]
+    {
+        PathBuf::from("/data/adb").join(placeholder).join("data")
     }
     #[cfg(target_os = "macos")]
     {

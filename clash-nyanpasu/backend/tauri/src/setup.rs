@@ -30,16 +30,21 @@ use crate::{
             ChannelActionSink, PlatformAcceleratorValidator, TauriShortcutRegistrar,
             TauriWindowControl,
         },
+        hotkey_toast::HotkeyToasts,
         main_thread::TauriMainThread,
+        rpc_host::DesktopAccentColor,
         script_extensions::DesktopScriptExtensions,
+        shell_ui::{ClientTrayMenuCommands, ClientTrayMenuSource, ProcessShellUiHost},
         ui_effects::adapters::{
             RustI18nLocaleSink, TauriTrayRefresher, TauriWidgetController, TracingLoggerRefresher,
         },
+        widget_commands::ClientWidgetCommands,
     },
     desktop::{
         effects::{ports::LocaleSink, presentation::PresentationEffectExecutor},
         hotkey::{HotkeyArgs, HotkeyClient},
         main_thread::MainThreadExecutor,
+        shell_ui::{ShellUiArgs, ShellUiClient},
     },
     utils::init::logging::ReloadSignal,
 };
@@ -200,6 +205,12 @@ pub(crate) enum Error {
     BuildClient {
         source: nyanpasu_core::client::SetupError,
     },
+    #[snafu(display("failed to spawn shell UI"))]
+    SpawnShellUi {
+        source: crate::desktop::shell_ui::Error,
+    },
+    #[snafu(display("failed to register the unified RPC"))]
+    RegisterRpc { source: UnifiedRpcError },
     #[snafu(display("failed to install widget"))]
     InstallWidget {
         source: crate::adapters::ui_effects::adapters::InstallError,
@@ -360,12 +371,15 @@ pub fn setup<M: tauri::Manager<tauri::Wry>>(
     // read of the OS settings.
     let os_proxy: Arc<dyn OsProxyPort> = Arc::new(SysproxyOsProxy);
     let span = tracing::info_span!("spawn_effect_owners").entered();
+    // One reader, so a new window can be handed what the last read found.
+    let accent_color = Arc::new(DesktopAccentColor::default());
     let (effects, widget_controller) = build_application_effects(
         activity.reporter(nyanpasu_core::client::activity::Producer::Guard),
         &app_handle,
         main_thread.clone(),
         os_proxy.clone(),
         &paths,
+        accent_color.clone(),
         hotkey_tx,
         logger_reload,
         &shutdown,
@@ -618,8 +632,8 @@ pub fn setup<M: tauri::Manager<tauri::Wry>>(
         binary_installer: Arc::new(nyanpasu_os::core_install::FsBinaryInstaller::new(
             elevation_consent,
         )),
-        core_versions: Arc::new(nyanpasu_os::core_version::SidecarCoreVersionReader::new(
-            Arc::new(crate::adapters::core_version::TauriCoreVersionExecutableSource),
+        core_versions: Arc::new(nyanpasu_os::core_version::ProcessCoreVersionReader::new(
+            Arc::new(crate::adapters::core_version::TauriCoreBinarySource),
         )),
         effects,
         window: Some(Arc::new(TauriWindowControl::new(app_handle.clone()))),
@@ -660,7 +674,23 @@ pub fn setup<M: tauri::Manager<tauri::Wry>>(
         &shutdown,
         crate::desktop::logo_easter_egg::follow_days(app_handle.clone()),
     ));
-    app.manage(crate::window::WindowManager::new(app_handle.clone()));
+    app.manage(accent_color.clone());
+    // Read once before the first window asks for it.
+    #[cfg(target_os = "linux")]
+    {
+        let accent_color = accent_color.clone();
+        tauri::async_runtime::spawn(track_until_shutdown(&tasks, &shutdown, async move {
+            nyanpasu_rpc::ports::AccentColorQuery::accent_color(&*accent_color).await;
+        }));
+    }
+    // Before the window manager, so no window exists that cannot call it.
+    let desktop_rpc = register_unified_rpc(app, &client, owners).context(RegisterRpcSnafu)?;
+    app.manage(crate::window::WindowManager::new(
+        app_handle.clone(),
+        client.clone(),
+        desktop_rpc,
+        accent_color.clone(),
+    ));
     app.manage(crate::desktop::section_windows::SectionWindows::default());
     notifications.activate();
     app.manage(crate::window::kinds::TrayMenuWindowController::default());
@@ -670,17 +700,16 @@ pub fn setup<M: tauri::Manager<tauri::Wry>>(
         tauri::async_runtime::spawn(track_until_shutdown(&tasks, &shutdown, forwarder));
     }
     app.manage(crate::adapters::connection_details::ConnectionDetailSubscriptions::new());
-    tauri::async_runtime::spawn(track_until_shutdown(
-        &tasks,
-        &shutdown,
-        hotkey_action_pump(hotkey_rx, client.clone()),
-    ));
     // The widget needs the client's connection stream and the client needs the
     // widget controller, so the controller is built empty and filled here, in
     // the one place that has both. Its desired configuration arrives with the
     // startup effect reconcile like every other effect.
     let span = tracing::info_span!("setup_widget").entered();
     let widget_manager = tauri::async_runtime::block_on(crate::widget::setup(
+        Arc::new(ClientWidgetCommands::new(
+            client.clone(),
+            app_handle.clone(),
+        )),
         client.subscribe_clash_connections(),
         shutdown.child_token(),
         &tasks,
@@ -688,7 +717,41 @@ pub fn setup<M: tauri::Manager<tauri::Wry>>(
     widget_controller
         .install(Arc::new(widget_manager))
         .context(InstallWidgetSnafu)?;
+    tauri::async_runtime::spawn(track_until_shutdown(&tasks, &shutdown, async move {
+        widget_controller.follow_accent().await;
+    }));
     drop(span);
+    // The tray opens it, and nothing builds the tray before this function ends.
+    let span = tracing::info_span!("spawn_shell_ui").entered();
+    let shell_ui = tauri::async_runtime::block_on(ShellUiClient::spawn(ShellUiArgs {
+        host: Arc::new(ProcessShellUiHost),
+        source: Arc::new(ClientTrayMenuSource::new(client.clone(), accent_color)),
+        commands: Arc::new(ClientTrayMenuCommands::new(
+            client.clone(),
+            app_handle.clone(),
+        )),
+        shutdown: shutdown.child_token(),
+        tasks: tasks.clone(),
+    }))
+    .context(SpawnShellUiSnafu)?;
+    let toasts = Arc::new(HotkeyToasts::new(
+        client.clone(),
+        app_handle.clone(),
+        shell_ui.clone(),
+    ));
+    app.manage(shell_ui);
+    drop(span);
+    tauri::async_runtime::spawn(track_until_shutdown(
+        &tasks,
+        &shutdown,
+        hotkey_action_pump(
+            hotkey_rx,
+            client.clone(),
+            toasts,
+            tasks.clone(),
+            shutdown.clone(),
+        ),
+    ));
     app.manage(client);
 
     Ok(())
@@ -765,26 +828,25 @@ pub(crate) enum UnifiedRpcError {
     RegisterState,
 }
 
-/// Registers the unified RPC command table after `resolve_setup` has managed
-/// storage and the other Tauri state dependencies.
-pub(crate) fn setup_unified_rpc<M: tauri::Manager<tauri::Wry>>(
+/// Registers the unified RPC command table and the routes the remote-access
+/// listeners serve. Listens on nothing: see [`start_remote_access`].
+fn register_unified_rpc<M: tauri::Manager<tauri::Wry>>(
     app: &M,
+    client: &NyanpasuClient,
     owners: &StartupOwners,
-) -> Result<(), UnifiedRpcError> {
+) -> Result<crate::unified_rpc::native::DesktopRpc, UnifiedRpcError> {
     let dependencies = nyanpasu_rpc::registry::RpcDependencies {
         icon_files: Some(Arc::new(crate::adapters::rpc_host::DesktopIconFiles)),
         core_directory: Some(Arc::new(crate::adapters::rpc_host::DesktopCoreDirectory)),
         service_prompt: Some(Arc::new(crate::adapters::rpc_host::OsServiceInstallPrompt)),
-        accent_color: Some(Arc::new(
-            crate::adapters::rpc_host::DesktopAccentColor::default(),
-        )),
+        accent_color: Some(app.state::<Arc<DesktopAccentColor>>().inner().clone()),
         host_environment: nyanpasu_rpc::ports::HostEnvironment {
             is_appimage: *crate::consts::IS_APPIMAGE,
         },
         audit: nyanpasu_rpc::audit::RpcAudit::new(Arc::new(
             nyanpasu_rpc::audit::TracingRpcAuditSink,
         )),
-        client: (*app.state::<NyanpasuClient>()).clone(),
+        client: client.clone(),
         storage: (*app.state::<nyanpasu_core::storage::Storage>()).clone(),
         paths: (*app.state::<PathResolver>()).clone(),
         events: (*app.state::<nyanpasu_rpc::events::EventBus>()).clone(),
@@ -814,9 +876,22 @@ pub(crate) fn setup_unified_rpc<M: tauri::Manager<tauri::Wry>>(
     app.state::<Arc<nyanpasu_rpc::local::control::RpcLocalRoutes>>()
         .install(&rpc)
         .context(InstallLocalRoutesSnafu)?;
-    // The routes exist now, so both listeners can follow the persisted remote-access settings.
-    // A listener that cannot start degrades the feature, never the application's startup.
-    match tauri::async_runtime::block_on(app.state::<NyanpasuClient>().reconcile_remote_access()) {
+    let desktop = crate::unified_rpc::native::DesktopRpc::new(
+        rpc,
+        owners.tasks.clone(),
+        owners.shutdown.clone(),
+    )
+    .context(BuildRpcSnafu)?;
+    snafu::ensure!(app.manage(desktop.clone()), RegisterStateSnafu);
+    Ok(desktop)
+}
+
+/// Lets both listeners follow the persisted remote-access settings. It reads
+/// certificates and binds ports, so the first window does not wait for it. A
+/// listener that cannot start degrades the feature, never the application's
+/// startup.
+pub(crate) fn start_remote_access(client: &NyanpasuClient) {
+    match tauri::async_runtime::block_on(client.reconcile_remote_access()) {
         Ok(outcome) => {
             for degradation in outcome.degradations() {
                 tracing::warn!(message = %degradation.message, "remote-access listener startup degraded");
@@ -824,14 +899,6 @@ pub(crate) fn setup_unified_rpc<M: tauri::Manager<tauri::Wry>>(
         }
         Err(error) => tracing::warn!(%error, "remote-access listener startup failed"),
     }
-    let desktop = crate::unified_rpc::native::DesktopRpc::new(
-        rpc,
-        owners.tasks.clone(),
-        owners.shutdown.clone(),
-    )
-    .context(BuildRpcSnafu)?;
-    snafu::ensure!(app.manage(desktop), RegisterStateSnafu);
-    Ok(())
 }
 
 /// Facilities supplied by the desktop composition, not per-call authorization.
@@ -940,11 +1007,22 @@ fn open_traffic_store(paths: &PathResolver) -> Option<Arc<dyn TrafficOwnerFactor
 async fn hotkey_action_pump(
     mut actions: tokio::sync::mpsc::UnboundedReceiver<HotkeyAction>,
     client: NyanpasuClient,
+    toasts: Arc<HotkeyToasts>,
+    tasks: TaskTracker,
+    shutdown: CancellationToken,
 ) {
     while let Some(action) = actions.recv().await {
-        if let Err(error) = client.dispatch_hotkey_action(action).await {
-            tracing::warn!(%error, %action, "hotkey action failed");
-        }
+        let committed = client
+            .dispatch_hotkey_action(action)
+            .await
+            .inspect_err(|error| tracing::warn!(%error, %action, "hotkey action failed"))
+            .ok();
+        // Its outcome can take a while, which the next shortcut does not wait
+        // for.
+        let toasts = toasts.clone();
+        tauri::async_runtime::spawn(track_until_shutdown(&tasks, &shutdown, async move {
+            toasts.report(action, committed).await;
+        }));
     }
 }
 
@@ -960,6 +1038,7 @@ fn build_application_effects(
     main_thread: Arc<dyn MainThreadExecutor>,
     os_proxy: Arc<dyn OsProxyPort>,
     paths: &PathResolver,
+    accent_color: Arc<DesktopAccentColor>,
     hotkey_tx: tokio::sync::mpsc::UnboundedSender<HotkeyAction>,
     logger_reload: std::sync::mpsc::Sender<ReloadSignal>,
     shutdown: &CancellationToken,
@@ -1010,7 +1089,7 @@ fn build_application_effects(
     ))
     .context(SpawnHotkeysSnafu)?;
 
-    let widget = Arc::new(TauriWidgetController::new(paths.clone()));
+    let widget = Arc::new(TauriWidgetController::new(paths.clone(), accent_color));
     let presentation = Arc::new(PresentationEffectExecutor::new(
         hotkeys,
         Arc::new(PlatformAcceleratorValidator),

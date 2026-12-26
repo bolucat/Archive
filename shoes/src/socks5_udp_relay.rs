@@ -320,6 +320,35 @@ impl Drop for Socks5UdpRelayStream {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use shoes_test_support::HANG_LIMIT;
+
+    #[tokio::test]
+    async fn survives_port_unreachable() {
+        use crate::socket_util::tests::{send_to_closed_port, udp_listener};
+
+        let mut relay = Socks5UdpRelayStream::new(udp_listener().unwrap());
+        let peer = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        send_to_closed_port(&relay.socket).await;
+        let target = NetLocation::from_str("127.0.0.1:53", None).unwrap();
+        let mut packet = Vec::new();
+        encode_socks5_udp_packet(&target, b"ok", &mut packet);
+        peer.send_to(&packet, relay.socket.local_addr().unwrap())
+            .await
+            .unwrap();
+        let mut buf = [0; 8];
+        let mut output = ReadBuf::new(&mut buf);
+        let read = std::future::poll_fn(|cx| {
+            Pin::new(&mut relay).poll_read_targeted_message(cx, &mut output)
+        });
+        assert_eq!(
+            tokio::time::timeout(HANG_LIMIT, read)
+                .await
+                .unwrap()
+                .unwrap(),
+            target
+        );
+        assert_eq!(output.filled(), b"ok");
+    }
 
     #[tokio::test]
     async fn only_a_valid_nonempty_packet_can_claim_an_association() {
@@ -386,7 +415,7 @@ mod tests {
         let reader = relay.reader_task.as_ref().unwrap().abort_handle();
         tokio::task::yield_now().await;
         drop(relay);
-        tokio::time::timeout(std::time::Duration::from_secs(1), async {
+        tokio::time::timeout(HANG_LIMIT, async {
             while !reader.is_finished() {
                 tokio::task::yield_now().await;
             }

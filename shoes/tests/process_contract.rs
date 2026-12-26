@@ -4,6 +4,7 @@ use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::Duration;
 
+use shoes_test_support::HANG_LIMIT;
 #[cfg(unix)]
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 #[cfg(unix)]
@@ -213,9 +214,7 @@ async fn wireguard_watched_reload_preserves_direct_tcp_and_udp() -> io::Result<(
     let replacement = directory.path().join("replacement.yaml");
     std::fs::write(&replacement, serde_json::to_vec(&client_config).unwrap())?;
     std::fs::rename(replacement, &client_path)?;
-    client
-        .wait_for_timeout("Servers ready", Duration::from_secs(15))
-        .await;
+    client.wait_for("Servers ready").await;
     roundtrip(&mut tcp).await;
     assert_eq!(udp.send_to(echo.udp(), b"after").await?, b"after");
     echo.check(entry, None).await?;
@@ -349,15 +348,9 @@ async fn wireguard_reload(detour: bool) {
     std::fs::write(&server_path, serde_yaml::to_string(&servers).unwrap()).unwrap();
     server.signal(libc::SIGHUP);
     server.wait_for("Servers ready").await;
-    assert!(
-        udp.send_to_with_timeout(
-            shoes_test_support::socks5::SocksDestination::Ip(echo.udp()),
-            b"revoked key",
-            Duration::from_secs(2),
-        )
+    udp.expect_no_reply(echo.udp(), b"revoked key", Duration::from_secs(2))
         .await
-        .is_err()
-    );
+        .unwrap();
     let old_flow = async {
         old_stream.write_all(b"revoked key").await?;
         old_stream.read_exact(&mut [0; 11]).await
@@ -372,18 +365,10 @@ async fn wireguard_reload(detour: bool) {
     let revoked = shoes_test_support::socks5::Socks5UdpAssociation::connect("127.0.0.1", entry)
         .await
         .unwrap();
-    assert_eq!(
-        revoked
-            .send_to_with_timeout(
-                shoes_test_support::socks5::SocksDestination::Ip(echo.udp()),
-                b"fresh revoked key",
-                Duration::from_secs(3),
-            )
-            .await
-            .unwrap_err()
-            .kind(),
-        io::ErrorKind::TimedOut
-    );
+    revoked
+        .expect_no_reply(echo.udp(), b"fresh revoked key", Duration::from_secs(3))
+        .await
+        .unwrap();
     assert!(!matches!(
         timeout(
             Duration::from_secs(3),
@@ -707,7 +692,7 @@ impl Process {
     }
 
     async fn wait_for(&mut self, marker: &str) {
-        self.wait_for_timeout(marker, Duration::from_secs(8)).await;
+        self.wait_for_timeout(marker, HANG_LIMIT).await;
     }
 
     async fn wait_for_timeout(&mut self, marker: &str, duration: Duration) {
@@ -727,7 +712,7 @@ impl Process {
     }
 
     async fn exit(&mut self) -> ExitStatus {
-        timeout(Duration::from_secs(8), async {
+        timeout(HANG_LIMIT, async {
             loop {
                 if let Some(status) = self.child.try_wait().unwrap() {
                     return status;
@@ -863,7 +848,7 @@ fn forward(address: SocketAddr, target: SocketAddr) -> String {
 
 #[cfg(unix)]
 async fn roundtrip(stream: &mut (impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin)) {
-    timeout(Duration::from_secs(2), async {
+    timeout(HANG_LIMIT, async {
         stream.write_all(b"still serving").await.unwrap();
         let mut response = [0; 13];
         stream.read_exact(&mut response).await.unwrap();
@@ -1345,9 +1330,7 @@ async fn connection_budget_changes_only_with_accepted_reloads_and_counts_drainin
     async fn assert_rejected(address: SocketAddr) {
         let mut stream = TcpStream::connect(address).await.unwrap();
         let _ = stream.write_all(b"over budget").await;
-        let result = timeout(Duration::from_secs(5), stream.read_u8())
-            .await
-            .unwrap();
+        let result = timeout(HANG_LIMIT, stream.read_u8()).await.unwrap();
         assert!(result.is_err(), "an over-budget connection was served");
     }
 
@@ -1405,7 +1388,7 @@ async fn connection_budget_changes_only_with_accepted_reloads_and_counts_drainin
 
     // Closing the draining flow returns its permit.
     drop(draining);
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    let deadline = tokio::time::Instant::now() + HANG_LIMIT;
     loop {
         let mut stream = TcpStream::connect(address).await.unwrap();
         stream.write_all(b"still serving").await.unwrap();
@@ -1720,17 +1703,14 @@ async fn quic_reload_readiness_excludes_retired_sockets() {
     let connect = || async {
         let mut endpoint = quinn::Endpoint::client("0.0.0.0:0".parse().unwrap()).unwrap();
         endpoint.set_default_client_config(config.clone());
-        let connection = timeout(
-            Duration::from_secs(2),
-            endpoint.connect(address, "localhost").unwrap(),
-        )
-        .await
-        .unwrap()
-        .unwrap();
+        let connection = timeout(HANG_LIMIT, endpoint.connect(address, "localhost").unwrap())
+            .await
+            .unwrap()
+            .unwrap();
         let (mut send, mut recv) = connection.open_bi().await.unwrap();
         send.write_all(b"ping").await.unwrap();
         let mut response = [0; 4];
-        timeout(Duration::from_secs(2), recv.read_exact(&mut response))
+        timeout(HANG_LIMIT, recv.read_exact(&mut response))
             .await
             .unwrap()
             .unwrap();
@@ -1861,7 +1841,7 @@ async fn shutdown_interrupts_dns_preparation_without_retiring_listeners() {
     child.wait_for("Servers ready").await;
     std::fs::write(&path, format!("{valid}\n- dns_group: pending\n  dns_servers:\n    - url: https://pending.test/dns-query\n      bootstrap_url: udp://{}\n", blackhole.local_addr().unwrap())).unwrap();
     child.signal(libc::SIGHUP);
-    timeout(Duration::from_secs(3), blackhole.recv(&mut [0; 512]))
+    timeout(HANG_LIMIT, blackhole.recv(&mut [0; 512]))
         .await
         .unwrap()
         .unwrap();

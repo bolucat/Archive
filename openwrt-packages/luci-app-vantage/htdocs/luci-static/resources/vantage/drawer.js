@@ -57,6 +57,9 @@ var METHODS = {
 	openDrawer: function(kind, id) {
 		var el = this.el, switching = this.ui.drawer && !el.drawer.hidden;
 		if (this.drawerHide) { window.clearTimeout(this.drawerHide); this.drawerHide = null; }
+		/* the walk test reads only while it is shown */
+		if (kind !== 'walk' || (this.ui.drawer && this.ui.drawer.id !== id)) this.walkPause();
+		this.walkKey = null;
 		this.ui.drawer = { kind: kind, id: id };
 		this.ui.editing = null;
 		/* the address names what is shown, also when the open drawer
@@ -87,6 +90,7 @@ var METHODS = {
 		var el = this.el, self = this;
 		if (el.drawer.hidden || !this.ui.drawer) return;
 		if (this.drawerFrame) { window.cancelAnimationFrame(this.drawerFrame); this.drawerFrame = null; }
+		this.walkPause();
 		this.ui.drawer = null;
 		this.ui.editing = null;
 		el.root.classList.remove('vt-drawer-open');
@@ -102,26 +106,26 @@ var METHODS = {
 		if (back) back.focus();
 	},
 
-	/* A deep link names an existing thing or nothing: a client by a
-	   station MAC, a radio this device reports, a line to the internet by
+	/* A deep link names an existing thing or nothing: a client (or the
+	   walk test with it) by a station MAC, a radio this device reports, a line to the internet by
 	   its interface (#uplink alone: the main one, whichever it is), a
 	   port this device has or a wired host was learned on; the device
 	   takes no id. Anything else is dropped from the address bar,
 	   so a crafted link cannot put its own text in the drawer title. */
 	openFromHash: function() {
-		var hash = location.hash || '', m = /^#(client|radio|uplink|device|port)=(.{1,128})$/.exec(hash), id = null;
+		var hash = location.hash || '', m = /^#(client|walk|radio|uplink|device|port)=(.{1,128})$/.exec(hash), id = null;
 		if (hash === '#uplink') { this.openDrawer('uplink', ''); return; }
 		if (m) {
 			try { id = decodeURIComponent(m[2]); } catch (e) { id = null; }
 			if (id == null) { /* malformed escape */ }
-			else if (m[1] === 'client') id = names.normMac(id);
+			else if (m[1] === 'client' || m[1] === 'walk') id = names.normMac(id);
 			else if (m[1] === 'radio') id = this.m && this.m.radios.some(function(r) { return r.id === id; }) ? id : null;
 			else if (m[1] === 'uplink') id = ((this.m && this.m.uplinks) || []).some(function(x) { return x.iface === id; }) ? id : '';
 			else if (m[1] === 'port') id = this.portKnown(id) ? id : null;
 			else id = m[1];
 		}
 		if (id != null) { this.openDrawer(m[1], id); return; }
-		if (/^#(client|radio|uplink|device|port)=/.test(hash)) {
+		if (/^#(client|walk|radio|uplink|device|port)=/.test(hash)) {
 			try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 		}
 	},
@@ -133,6 +137,7 @@ var METHODS = {
 		/* nor a text someone selected in the details, to copy by hand */
 		var body = el.drawerBody, sel = body.contains && window.getSelection ? window.getSelection() : null;
 		if (sel && !sel.isCollapsed && sel.anchorNode && body.contains(sel.anchorNode)) return;
+		if (d.kind === 'walk') { this.paintWalk(); return; }
 		var content;
 		if (d.kind === 'client') content = this.drawerClient(d.id);
 		else if (d.kind === 'radio') content = this.drawerRadio(d.id);
@@ -243,6 +248,16 @@ var METHODS = {
 		this.m.clients.forEach(function(x) { if (x.mac === mac) c = x; });
 		/* on a cable now: that, not the Wi-Fi it left a moment ago */
 		if (!c) (this.m.wiredHosts || []).forEach(function(x) { if (x.mac === mac) c = x; });
+		/* Unnamed devices have no history. Keep just the open drawer's
+		   source so a missing AP report cannot look like a departure. */
+		var d = this.ui && this.ui.drawer, partial = this.m.clientsPartial;
+		if (d && d.kind === 'client' && d.id === mac) {
+			if (c) {
+				var sample = c.ap && st.apSamples && st.apSamples[c.ap.id];
+				d.lastAp = c.ap ? { ap: c.ap.id, at: sample ? sample.time : null, wired: typeof c.port === 'string' } : null;
+			}
+			else if (d.lastAp && !model.apObservedAfter(this.m.accessPoints, st.apSamples, d.lastAp)) partial = true;
+		}
 		if (!c) st.gone.forEach(function(g) { if (g.client.mac === mac) gone = g; });
 		if (!c && gone) c = Object.assign({}, gone.client, { gone: true, goneAt: gone.at });
 		if (c && typeof c.port === 'string') return this.drawerWired(c);
@@ -250,7 +265,9 @@ var METHODS = {
 		if (c && c.offline) return this.drawerOffline(c);
 		if (!c) return {
 			title: [ E('span', { 'class': 'vt-drawer-name' + (names.normMac(mac) ? ' vt-sens' : '') }, [ names.normMac(mac) ? fmt.mac(mac) : _('Unknown device', 'vantage') ]) ],
-			body: [ E('div', { 'class': 'vt-empty' }, [ icon('wifi'), E('p', { 'class': 'vt-empty-title' }, [ _('Not connected') ]), E('p', {}, [ _('This station is not associated right now.') ]) ]) ]
+			body: [ E('div', { 'class': 'vt-empty' }, [ icon('wifi'),
+				E('p', { 'class': 'vt-empty-title' }, [ partial ? _('Client list incomplete') : _('Not connected') ]),
+				E('p', {}, [ partial ? _('Some devices may be missing') : _('This station is not associated right now.') ]) ]) ]
 		};
 
 		var r = c.gone ? null : st.staRates[c.mac], hist = st.clientHist[c.mac] || [];
@@ -280,7 +297,7 @@ var METHODS = {
 			c.gone ? E('div', { 'class': 'vt-banner vt-banner-muted' }, [ icon('info'), E('span', {}, [ _('Disconnected %s; shown from the last sample.').format(fmt.ago(Date.now() - c.goneAt)) ]) ]) : ''
 		].concat(c.ap && !c.gone ? [ E('div', { 'class': 'vt-banner vt-banner-muted' }, [ icon('info'), E('span', {}, [].concat(sensFmt(_('Connected to %s, a paired access point: signal, link rates and traffic as it reports them.'), [ sens(c.ap.name) ]))) ]) ] : [], [
 			/* no link to the access point's own LuCI: its address is text only */
-			E('div', { 'class': 'vt-dactions' }, [ rename, c.ap ? '' : this.pageLink(insight.PAGES.wireless, _('Wireless settings')) ]),
+			E('div', { 'class': 'vt-dactions' }, [ rename, c.gone ? '' : this.walkButton(c), c.ap ? '' : this.pageLink(insight.PAGES.wireless, _('Wireless settings')) ]),
 			this.el.renameSlot = E('div', { 'class': 'vt-rename-slot' }),
 			quietRow,
 			c.gone ? '' : E('div', { 'class': 'vt-expcard vt-expcard-' + exp.level }, [
@@ -709,6 +726,11 @@ var METHODS = {
 		var up = id ? lines.filter(function(x) { return x.iface === id; })[0] : m.uplink;
 		var r = up && up === m.uplink ? st.uplinkRate : model.lineRate(up, st.devRates);
 		var hist = up ? st.hist.net[lineKey(up)] : null, several = lines.length > 1;
+		var families = up && up.families || [];
+		var gates = families.length > 1 ? families.map(function(f) { return f.gateway; }).filter(Boolean) : up && up.gateway ? [ up.gateway ] : [];
+		var metrics = families.length > 1 ? families.map(function(f) {
+			return (f.family === 6 ? _('IPv6') : _('IPv4')) + ' ' + f.metric;
+		}).join(' · ') : up && up.metric != null ? String(up.metric) : fmt.DASH;
 		var tunR = up && up.tunnel ? st.devRates[up.tunnel.dev] || null : null;
 		function errors(n) { return fmt.N_(n, '%s error', '%s errors').format(fmt.count(n)); }
 		if (id && !up) return {
@@ -727,16 +749,18 @@ var METHODS = {
 		var nat = model.lineNat(up);
 		var natText = nat === 'private' ? sensFmt(_('This line has a private address (%s): another router, or the provider, translates addresses in front of this one (double NAT). Port forwards can be reached from the internet only where that one passes them on.'), [ sens(lineAddr(up)) ])
 			: nat === 'shared' ? sensFmt(_('This line has a shared address (%s): the provider translates addresses for many customers (carrier-grade NAT). Port forwards cannot be reached from the internet over IPv4.'), [ sens(lineAddr(up)) ]) : null;
+		var viaParent = !!(up.vlanParent && up.statsDev === up.vlanParent);
+		var countDev = viaParent ? up.statsDev : up.dev;
 		return {
 			title: [ E('span', { 'class': 'vt-drawer-ico' }, [ icon('globe') ]), E('div', { 'class': 'vt-drawer-titles' }, [
 				E('div', { 'class': 'vt-drawer-name' }, [ _('Uplink · %s').format(up.iface) ]),
-				E('div', { 'class': 'vt-drawer-sub vt-mono' }, [ up.l3dev + (up.dev !== up.l3dev ? ' → ' + up.dev : '') ])
+				E('div', { 'class': 'vt-drawer-sub vt-mono' }, [ up.l3dev + (up.dev !== up.l3dev ? ' → ' + up.dev : (viaParent && up.statsDev !== up.l3dev ? ' → ' + up.statsDev : '')) ])
 			]) ],
 			body: [
 				E('div', { 'class': 'vt-dactions' }, [ this.pageLink(insight.PAGES.network, _('Interfaces')), this.pageLink(insight.PAGES.realtime, _('Realtime graphs')) ]),
 				E('div', { 'class': 'vt-dgrid' }, [
-					E('div', { 'class': 'vt-dcard' }, [ E('div', { 'class': 'vt-dcard-label' }, [ _('From network') ]), E('div', { 'class': 'vt-dcard-value' }, [ r ? fmt.bits(r.rx) : fmt.DASH ]), E('div', { 'class': 'vt-dcard-sub' }, [ _('received on %s').format(up.dev) ]) ]),
-					E('div', { 'class': 'vt-dcard' }, [ E('div', { 'class': 'vt-dcard-label' }, [ _('To network') ]), E('div', { 'class': 'vt-dcard-value' }, [ r ? fmt.bits(r.tx) : fmt.DASH ]), E('div', { 'class': 'vt-dcard-sub' }, [ _('sent on %s').format(up.dev) ]) ])
+					E('div', { 'class': 'vt-dcard' }, [ E('div', { 'class': 'vt-dcard-label' }, [ _('From network') ]), E('div', { 'class': 'vt-dcard-value' }, [ r ? fmt.bits(r.rx) : fmt.DASH ]), E('div', { 'class': 'vt-dcard-sub' }, [ _('received on %s').format(countDev) ]) ]),
+					E('div', { 'class': 'vt-dcard' }, [ E('div', { 'class': 'vt-dcard-label' }, [ _('To network') ]), E('div', { 'class': 'vt-dcard-value' }, [ r ? fmt.bits(r.tx) : fmt.DASH ]), E('div', { 'class': 'vt-dcard-sub' }, [ _('sent on %s').format(countDev) ]) ])
 				]),
 				E('div', { 'class': 'vt-dspark' }, [ sparkline(hist || [], [ 1, 2 ], 0, 'vt-spark-up', { min: 1000, scale: bitsLabel, ceil: rateCeil }) ]),
 				natText ? E('ul', { 'class': 'vt-notes' }, [ E('li', { 'class': 'vt-note vt-note-info' }, [ icon('info', 'vt-ico-sm'), E('span', {}, [].concat(natText)) ]) ]) : '',
@@ -754,9 +778,9 @@ var METHODS = {
 					kv(_('IPv6'), up.ipv6.length ? up.ipv6.map(this.addrLine, this) : fmt.DASH, true),
 					/* the prefix the provider delegated, where there is one */
 					up.prefix6 && up.prefix6.length ? kv(_('IPv6 prefix'), sens(up.prefix6.join('\n')), true) : '',
-					kv(_('Gateway'), up.gateway ? this.addrLine(up.gateway) : fmt.DASH, true),
+					kv(_('Gateway'), gates.length ? gates.map(this.addrLine, this) : fmt.DASH, true),
 					/* beside other lines, the metric says which one the kernel takes */
-					several ? kv(_('Route metric'), up.metric != null ? String(up.metric) : fmt.DASH, true) : '',
+					several ? kv(_('Route metric'), metrics, true) : '',
 					kv(_('DNS'), up.dns.length ? up.dns.map(this.addrLine, this) : fmt.DASH, true)
 				]) ]),
 				this.section(_('Counters since boot'), [ E('dl', { 'class': 'vt-kvs' }, [

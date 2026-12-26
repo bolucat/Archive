@@ -18,9 +18,9 @@ use specta::Type;
 use super::{
     ClashCore, CoreLogSettings, CoreRunIntent, I18nLanguage, IpLookupProvider, LoggingLevel,
     NetworkStatisticWidgetConfig, NetworkStatisticWidgetLogo, NyanpasuAppConfig,
-    ProxiesSelectorMode, ReleaseChannel, RemoteAccessConfig, SectionOpenSettings, StunServer,
-    ThemeMode, TrafficRetention, TrayLeftClickAction, TrayMenuMode, TrayNormalIconTone,
-    UpdateSource, WindowCloseSettings,
+    ProxiesSelectorMode, ReleaseChannel, RemoteAccessConfig, SectionOpenSettings,
+    StatisticWidgetStyle, StunServer, ThemeMode, TrafficRetention, TrayLeftClickAction,
+    TrayMenuMode, TrayNormalIconTone, UpdateSource, WindowCloseSettings,
 };
 
 /// The secret-free view of [`NyanpasuAppConfig`].
@@ -53,6 +53,7 @@ pub struct ApplicationSettings {
     pub core: ClashCore,
     pub core_run_intent: CoreRunIntent,
     pub hotkeys: Vec<String>,
+    pub hotkey_toast: bool,
     /// Whether a default latency test URL is set. The URL itself is only in the full config; a
     /// probe that omits its URL uses it on the backend.
     pub latency_test_configured: bool,
@@ -73,6 +74,7 @@ pub struct ApplicationSettings {
     pub window_close: WindowCloseSettings,
     pub section_open: SectionOpenSettings,
     pub network_statistic_widget: NetworkStatisticWidgetConfig,
+    pub network_statistic_widget_style: StatisticWidgetStyle,
     pub network_statistic_widget_logo: NetworkStatisticWidgetLogo,
     pub traffic_retention: TrafficRetention,
     pub remote_access: RemoteAccessConfig,
@@ -118,6 +120,7 @@ impl From<&NyanpasuAppConfig> for ApplicationSettings {
             core,
             core_run_intent,
             hotkeys,
+            hotkey_toast,
             default_latency_test,
             default_latency_timeout_ms,
             enable_builtin_enhanced,
@@ -136,6 +139,7 @@ impl From<&NyanpasuAppConfig> for ApplicationSettings {
             window_close,
             section_open,
             network_statistic_widget,
+            network_statistic_widget_style,
             network_statistic_widget_logo,
             traffic_retention,
             remote_access,
@@ -174,6 +178,7 @@ impl From<&NyanpasuAppConfig> for ApplicationSettings {
             core: *core,
             core_run_intent: *core_run_intent,
             hotkeys: hotkeys.clone(),
+            hotkey_toast: *hotkey_toast,
             latency_test_configured: !default_latency_test.is_empty(),
             default_latency_timeout_ms: *default_latency_timeout_ms,
             enable_builtin_enhanced: *enable_builtin_enhanced,
@@ -192,6 +197,7 @@ impl From<&NyanpasuAppConfig> for ApplicationSettings {
             window_close: window_close.clone(),
             section_open: section_open.clone(),
             network_statistic_widget: *network_statistic_widget,
+            network_statistic_widget_style: *network_statistic_widget_style,
             network_statistic_widget_logo: *network_statistic_widget_logo,
             traffic_retention: *traffic_retention,
             remote_access: remote_access.clone(),

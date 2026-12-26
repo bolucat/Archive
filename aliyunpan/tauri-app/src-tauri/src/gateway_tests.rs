@@ -19,6 +19,7 @@ async fn emby_user_agent_is_applied_to_matching_hops_without_leaking_on_redirect
         .route("/final", get(|headers: HeaderMap| async move {
             assert_ne!(headers.get("user-agent").and_then(|value| value.to_str().ok()), Some("senplayer"));
             assert!(headers.get("x-emby-token").is_none());
+            assert!(headers.get("x-mediabrowser-token").is_none());
             StatusCode::OK
         }));
     let task = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
@@ -28,8 +29,8 @@ async fn emby_user_agent_is_applied_to_matching_hops_without_leaking_on_redirect
     let gateway = Gateway::new(Arc::new(|media| Box::pin(async move { Ok(media) }))).unwrap();
     let url = format!("http://emby.younoyes.com:{}/initial", address.port());
     let headers = Headers::from([
-        ("user-agent".into(), "BoxPlayer".into()),
         ("X-Emby-Token".into(), "synthetic-token".into()),
+        ("X-MediaBrowser-Token".into(), "synthetic-token".into()),
     ]);
     let response = gateway.send(&client, Method::GET, url, headers, None, true).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
@@ -39,9 +40,12 @@ async fn emby_user_agent_is_applied_to_matching_hops_without_leaking_on_redirect
 #[test]
 fn server_media_user_agent_matches_ios_host_policy() {
     for host in ["emby.younoyes.com", "onatoshi.example", "drivemby.com", "a.drivemby.com"] {
-        let mut headers = Headers::from([("user-agent".into(), "BoxPlayer".into())]);
+        let mut headers = Headers::new();
         apply_server_media_user_agent(&format!("https://{host}/Items/1/Download"), &mut headers);
         assert_eq!(headers, Headers::from([("User-Agent".into(), "senplayer".into())]));
+        let mut explicit = Headers::from([("user-agent".into(), "BoxPlayer".into())]);
+        apply_server_media_user_agent(&format!("https://{host}/Items/1/Download"), &mut explicit);
+        assert_eq!(explicit["user-agent"], "BoxPlayer");
     }
     for url in ["https://drivemby.com.example/", "https://unrelated.test/younoyes"] {
         let mut headers = Headers::new();
@@ -542,6 +546,7 @@ async fn proxy_refreshes_expired_url_preserves_range_and_subtitle_identity() {
     assert_eq!(response.status(), 206);
     assert_eq!(response.bytes().await.unwrap().as_ref(), &SAMPLE[10..30]);
     assert_eq!(f.refreshes.load(Ordering::SeqCst), 1);
+    assert_eq!(g.last_diagnostic_snapshot(&stream).await.unwrap().last_auth_refresh, Some("url_changed"));
     let mut subtitle = media(&f.base, "/subtitle");
     subtitle.file_id = "subtitle".into();
     subtitle
@@ -1164,6 +1169,17 @@ async fn gateway_records_terminal_403_reason_for_player_errors() {
         gateway.last_failure_reason(&url).await.as_deref(),
         Some("媒体源拒绝访问（HTTP 403），可能是登录态失效、链接过期或触发风控")
     );
+    let diag = gateway.last_diagnostic_snapshot(&url).await.unwrap();
+    assert_eq!(diag.last_auth_refresh, Some("unchanged"));
+    assert_eq!(diag.http_status, Some(403));
+    let mut public = media(&base, "/forbidden");
+    public.account_id = "public".into();
+    public.source_id = "public".into();
+    public.headers.clear();
+    let plain = gateway.register_public(public).await.unwrap();
+    assert_eq!(Client::new().get(&plain).send().await.unwrap().status(), StatusCode::FORBIDDEN);
+    assert_eq!(gateway.last_diagnostic_snapshot(&plain).await.unwrap().last_auth_refresh, Some("disabled"));
+    gateway.revoke(&plain).await;
     gateway.revoke(&url).await;
     server.abort();
 }
@@ -1184,6 +1200,8 @@ async fn emby_stream_without_emby_path_or_legacy_headers_retries_403_with_senpla
                     .unwrap_or("");
                 if ua == "senplayer" {
                     (StatusCode::OK, "ok-stream")
+                } else if ua == "Allowed/2" {
+                    (StatusCode::FORBIDDEN, "custom")
                 } else {
                     (StatusCode::FORBIDDEN, "blocked")
                 }
@@ -1209,6 +1227,7 @@ async fn emby_stream_without_emby_path_or_legacy_headers_retries_403_with_senpla
     gateway.mark_emby_account("emby-1");
     let mut emby_media = media(&base, "/videos/123/stream.mp4");
     emby_media.account_id = "emby-1".into();
+    emby_media.headers.remove("user-agent"); // Auto mode, as in a server account without an override.
     emby_media.headers.insert("Authorization".into(), "MediaBrowser Token=\"tok\"".into());
     let emby_url = gateway.register_test(emby_media).await.unwrap();
     let resp1 = Client::new().get(&emby_url).send().await.unwrap();
@@ -1221,6 +1240,17 @@ async fn emby_stream_without_emby_path_or_legacy_headers_retries_403_with_senpla
     assert_eq!(resp2.status(), StatusCode::OK);
     assert_eq!(calls.load(Ordering::SeqCst), 4);
 
+    // A hand-configured account on the same host never inherits the cached UA.
+    let mut explicit = media(&base, "/videos/123/stream.mp4");
+    explicit.account_id = "emby-2".into();
+    gateway.mark_emby_account("emby-2");
+    explicit.headers.insert("user-agent".into(), "Allowed/2".into());
+    let explicit_url = gateway.register_test(explicit).await.unwrap();
+    let denied = Client::new().get(&explicit_url).send().await.unwrap();
+    assert_eq!(denied.status(), StatusCode::FORBIDDEN);
+    assert_eq!(denied.text().await.unwrap(), "custom");
+    assert_eq!(calls.load(Ordering::SeqCst), 5);
+    gateway.revoke(&explicit_url).await;
     gateway.revoke(&non_emby_url).await;
     gateway.revoke(&emby_url).await;
     server.abort();
@@ -1380,6 +1410,8 @@ async fn concurrent_range_body_reassembles_in_parallel_and_records_etag_mismatch
         refresh_lock: AsyncMutex::new(()),
         last_failure: Mutex::new(None),
         last_response: Mutex::new(None),
+        opening_body: Default::default(),
+        last_auth_refresh: Default::default(),
         cancel: CancellationToken::new(),
     });
     let client = Client::new();
@@ -1422,4 +1454,116 @@ async fn concurrent_range_body_reassembles_in_parallel_and_records_etag_mismatch
     let recorded = resource.last_failure.lock().unwrap().clone();
     assert!(matches!(recorded, Some(ProxyFailure::Error { code: "RANGE_CHANGED", .. })));
     server.abort();
+}
+
+#[test]
+fn redirect_handles_utf8_filenames_without_rewriting_signatures() {
+    use reqwest::header::HeaderValue;
+    let base = Url::parse("https://media.example/folder/start").unwrap();
+    let value = HeaderValue::from_bytes("影片 1.mkv?sig=ab%2Bcd+ef&v=2".as_bytes()).unwrap();
+    let target = redirect_target(&base, Some(&value)).unwrap();
+    assert_eq!(target.as_str(), "https://media.example/folder/%E5%BD%B1%E7%89%87%201.mkv?sig=ab%2Bcd+ef&v=2");
+    for raw in ["", "  ", "file:///tmp/file", "https://user:password@media.example/"] {
+        assert!(redirect_target(&base, Some(&HeaderValue::from_str(raw).unwrap())).is_err());
+    }
+    let invalid = HeaderValue::from_bytes(&[0xff]).unwrap();
+    assert_eq!(redirect_target(&base, Some(&invalid)).unwrap_err().code, "REDIRECT_INVALID");
+    assert!(redirect_target(&base, None).is_err());
+}
+
+#[tokio::test]
+async fn opening_shape_ignores_seeks_and_detects_html_behind_video_mime() {
+    const BODY: &str = " <!DOCTYPE html><html>private login</html>";
+    let app = Router::new().route("/movie", get(|headers: HeaderMap| async move {
+        if headers.contains_key("range") {
+            (StatusCode::PARTIAL_CONTENT, [("content-range", "bytes 10-11/100")], "{}").into_response()
+        } else {
+            ([("content-type", "video/mp4")], BODY).into_response()
+        }
+    }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let gateway = Gateway::new(Arc::new(|m| Box::pin(async move { Ok(m) }))).unwrap();
+    let url = gateway.register(media(&base, "/movie")).await.unwrap();
+    let client = Client::new();
+    let seek = client.get(&url).header("range", "bytes=10-11").send().await.unwrap();
+    assert_eq!(seek.text().await.unwrap(), "{}");
+    assert!(gateway.last_diagnostic_snapshot(&url).await.unwrap().opening_body.is_none());
+    let response = client.get(&url).send().await.unwrap();
+    assert_eq!(response.text().await.unwrap(), BODY);
+    let diag = gateway.last_diagnostic_snapshot(&url).await.unwrap();
+    assert_eq!(diag.opening_body, Some("html"));
+    assert_eq!(diag.response.unwrap().content_category, Some("video"));
+    gateway.revoke(&url).await;
+    server.abort();
+}
+
+#[test]
+fn opening_shape_only_returns_bounded_categories() {
+    assert_eq!(opening_shape(b"\xef\xbb\xbf { \"key\":\"private\"}"), "json_object");
+    assert_eq!(opening_shape(b"  []"), "json_array");
+    assert_eq!(opening_shape(b"#EXTM3U\n"), "playlist");
+    assert_eq!(opening_shape(b"\0\0\0\x18ftyp"), "mp4");
+    assert_eq!(opening_shape(&[26, 69, 223, 163]), "ebml");
+    assert_eq!(opening_shape(b""), "empty");
+    assert_eq!(opening_shape(&[0xff]), "other");
+}
+
+#[tokio::test]
+async fn range_diagnostics_distinguish_rejected_valid_requests_and_eof() {
+    let app = Router::new().route("/movie", get(|| async {
+        (StatusCode::RANGE_NOT_SATISFIABLE, [("content-range", "bytes */100")])
+    }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let gateway = Gateway::new(Arc::new(|m| Box::pin(async move { Ok(m) }))).unwrap();
+    let url = gateway.register(media(&base, "/movie")).await.unwrap();
+    for (range, expected) in [("bytes=0-", "in_bounds_rejected"), ("bytes=100-", "past_end")] {
+        let response = Client::new().get(&url).header("range", range).send().await.unwrap();
+        assert_eq!(response.status(), StatusCode::RANGE_NOT_SATISFIABLE);
+        let diag = gateway.last_diagnostic_snapshot(&url).await.unwrap();
+        assert_eq!(diag.response.unwrap().range_result, Some(expected));
+    }
+    gateway.revoke(&url).await;
+    server.abort();
+}
+
+#[test]
+fn range_shape_does_not_infer_a_failure_from_a_full_response() {
+    let partial = StatusCode::PARTIAL_CONTENT;
+    let bad = StatusCode::RANGE_NOT_SATISFIABLE;
+    assert_eq!(range_result(Some("bytes=5-"), partial, Some("bytes 0-9/10")), Some("wrong_start"));
+    assert_eq!(range_result(Some("bytes=5-"), partial, Some("bytes 5-9/10")), Some("seek_partial"));
+    assert_eq!(range_result(None, bad, None), Some("no_range"));
+    assert_eq!(range_result(Some("bytes=0-"), bad, Some("bytes */0")), Some("empty_resource"));
+    assert_eq!(range_result(Some("bytes=5-3"), bad, None), Some("malformed"));
+    assert_eq!(range_result(Some("bytes=0-"), StatusCode::OK, None), Some("initial_full"));
+    assert_eq!(range_result(None, StatusCode::OK, None), None);
+}
+
+#[tokio::test]
+async fn network_timeout_preserves_public_errors_and_clears_on_success() {
+    // Keep the listener open without serving a response.
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let client = Client::builder().no_proxy().timeout(Duration::from_millis(500)).build().unwrap();
+    let gateway = Gateway::new(Arc::new(|m| Box::pin(async move { Ok(m) }))).unwrap();
+    let url = gateway.register_test(media(&base, "/movie")).await.unwrap();
+    let resource = gateway.resource_for_url(&url).await.unwrap();
+    let error = gateway.send(&client, Method::GET, format!("{base}/?token=private"), Headers::new(), None, false)
+        .await.unwrap_err();
+    assert_eq!(error.code, "HTTP_NETWORK");
+    assert!(error.retryable);
+    let public = serde_json::to_string(&error).unwrap();
+    assert!(!public.contains("private"));
+    assert!(!public.contains("request_timeout"));
+    record_proxy_outcome(&resource, &Err(error));
+    let diag = gateway.last_diagnostic_snapshot(&url).await.unwrap();
+    assert_eq!(diag.gateway_error.as_deref(), Some("HTTP_NETWORK"));
+    assert_eq!(diag.network_failure, Some(NetworkFailure::RequestTimeout));
+    record_proxy_outcome(&resource, &Ok(Response::new(Body::empty())));
+    assert!(gateway.last_diagnostic_snapshot(&url).await.is_none());
+    gateway.revoke(&url).await;
 }

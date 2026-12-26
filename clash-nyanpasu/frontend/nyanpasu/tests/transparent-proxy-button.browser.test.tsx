@@ -1,20 +1,19 @@
 import '@/assets/styles/index.css'
 import '@/assets/styles/tailwind.css'
 import '@nyanpasu/theme/styles/theme.css'
-import { useState, type PropsWithChildren } from 'react'
+import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { CapabilitiesProvider } from '@/components/auth/capabilities'
 import { TransparentProxyButton as WidgetTransparentProxyButton } from '@/components/settings/system-proxy'
 import { m } from '@/paraglide/messages'
 import CaptureTileGrid from '../src/pages/(main)/main/settings/system/proxy/_modules/capture-tile-grid'
 import SystemProxyTile from '../src/pages/(main)/main/settings/system/proxy/_modules/system-proxy-tile'
 import TransparentProxyTile from '../src/pages/(main)/main/settings/system/proxy/_modules/transparent-proxy-tile'
 import TunModeTile from '../src/pages/(main)/main/settings/system/proxy/_modules/tun-mode-tile'
-import { AllPermissions } from './all-permissions'
-import { DEFAULT_TEST_CAPABILITIES } from './query-provider'
+import { AllPermissions, withPermissions } from './all-permissions'
 
 const backend = vi.hoisted(() => ({
+  mobile: false,
   values: {} as Record<string, unknown>,
   supported: true,
   actualActive: false,
@@ -26,7 +25,10 @@ const backend = vi.hoisted(() => ({
 }))
 
 vi.mock('@nyanpasu/platform/react', () => ({
-  useMatchesPlatform: (condition: unknown) => condition !== 'browser',
+  useMatchesPlatform: (condition: unknown) =>
+    condition === 'mobile'
+      ? backend.mobile
+      : condition !== 'browser' && !backend.mobile,
 }))
 vi.mock('@nyanpasu/query', () => ({
   useSetting: (key: string) => ({ value: backend.values[key] }),
@@ -101,29 +103,6 @@ vi.mock('@/components/providers/block-task-provider', () => ({
 }))
 vi.mock('@/utils/clipboard', () => ({ writeClipboardText: vi.fn() }))
 vi.mock('@/utils/notification', () => ({ message: vi.fn() }))
-
-/** The default test commands are the HTTP ones, which lack `get_sysproxy`. */
-function withSysProxy({ children }: PropsWithChildren) {
-  return (
-    <CapabilitiesProvider
-      snapshot={{
-        ...DEFAULT_TEST_CAPABILITIES,
-        commands: [
-          ...DEFAULT_TEST_CAPABILITIES.commands,
-          {
-            name: 'get_sysproxy',
-            effect: 'query',
-            permission: { resource: 'system', access: 'read' },
-            sensitive: true,
-            allowed: true,
-          },
-        ],
-      }}
-    >
-      {children}
-    </CapabilitiesProvider>
-  )
-}
 
 async function setup(
   onTestFinished: (fn: () => Promise<void>) => void,
@@ -404,8 +383,8 @@ test('shows the server address only to a caller that may read it', async ({
     server: '',
   }
   const tile = <SystemProxyTile />
-  const view = await render(tile, { wrapper: withSysProxy })
-  const denied = await render(tile, { wrapper: AllPermissions })
+  const view = await render(tile, { wrapper: AllPermissions })
+  const denied = await render(tile, { wrapper: withPermissions({}) })
   onTestFinished(async () => {
     await view.unmount()
     await denied.unmount()
@@ -506,4 +485,48 @@ test('the dashboard shortcut uses the same capture action', async ({
       tproxy_port: { kind: 'fixed', start_port: 7894 },
     })
   await expect.element(button).toHaveAttribute('aria-checked', 'true')
+})
+
+test('a phone cannot turn TUN on, only a saved one off', async ({
+  onTestFinished,
+}) => {
+  backend.mobile = true
+  backend.values = {
+    enable_tun_mode: false,
+    transparent_proxy: { mode: 'disabled' },
+  }
+  const view = await render(<TunModeTile />, { wrapper: AllPermissions })
+  onTestFinished(async () => {
+    await view.unmount()
+    backend.mobile = false
+    vi.clearAllMocks()
+  })
+  const button = view.getByRole('button', {
+    name: m.settings_system_proxy_tun_mode_label(),
+  })
+  await expect.element(button).toBeDisabled()
+  await expect
+    .element(button)
+    .toHaveAccessibleDescription(m.settings_system_proxy_tun_mode_unsupported())
+
+  backend.values = { ...backend.values, enable_tun_mode: true }
+  await view.rerender(<TunModeTile />)
+  await expect.element(button).toBeEnabled()
+})
+
+test('a phone offers no system proxy control', async ({ onTestFinished }) => {
+  backend.mobile = true
+  backend.values = { enable_system_proxy: false }
+  const view = await render(
+    <CaptureTileGrid>
+      <SystemProxyTile />
+    </CaptureTileGrid>,
+    { wrapper: AllPermissions },
+  )
+  onTestFinished(async () => {
+    await view.unmount()
+    backend.mobile = false
+    vi.clearAllMocks()
+  })
+  expect(view.container.querySelector('[data-slot="capture-tile"]')).toBeNull()
 })

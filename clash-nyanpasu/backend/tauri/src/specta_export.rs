@@ -101,7 +101,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             commands::system::core::fetch_latest_core_versions,
             commands::system::core::inspect_updater,
             commands::system::core::inspect_updater_summary,
-            ipc::system::core::get_core_version,
+            commands::system::core::get_core_version,
             ipc::system::app_dirs::get_storage_locations,
             ipc::system::app_dirs::measure_storage_usage,
             ipc::system::app_dirs::get_storage_relocation,
@@ -163,6 +163,9 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             commands::system::update::get_app_update_changelog,
             ipc::settings::app::get_release_channel,
             ipc::system::logo::get_logo_easter_egg,
+            commands::settings::theme::generate_themes,
+            commands::settings::theme::get_hct_color,
+            commands::settings::theme::get_colors_from_hct,
             commands::system::os::get_system_accent_color,
             commands::system::proxy::get_transparent_proxy_status,
             commands::system::proxy::get_transparent_proxy_status_summary,
@@ -247,7 +250,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
             commands::proxy::inspect::run_proxy_node_probe,
             commands::profile::providers::clash_api_update_providers_rules,
             ipc::system::os::invoke_uwp_tool,
-            ipc::system::core::update_core,
+            commands::system::core::update_core,
             ipc::system::os::collect_logs,
             ipc::system::os::report_issue,
             commands::system::icons::set_tray_icon_from_bytes,
@@ -354,6 +357,7 @@ pub(crate) fn build_specta_builder() -> (String, tauri_specta::Builder<tauri::Wr
     // PR-3 T01: profile domain types, add-only. Commands referencing them
     // arrive with T08; explicit registration keeps them exported (and the
     // specta nested-tagged-enum risk probed) before any command exists.
+    .typ::<crate::window::boot::WindowBoot>()
     .typ::<nyanpasu_config::profile::Profiles>()
     .typ::<nyanpasu_rpc::icons::IconRequest>()
     .typ::<nyanpasu_config::profile::FileConfig>()

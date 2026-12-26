@@ -57,6 +57,43 @@
     "tun_mode": "TUN 模式",
     "transparent_proxy": "透明代理"
   },
+  "tray_menu": {
+    "copy_env": "複製環境變數",
+    "shell": "Shell",
+    "cmd": "Cmd",
+    "pwsh": "PowerShell",
+    "restart": "重新啟動",
+    "test_latency": "測試延遲",
+    "timeout": "逾時",
+    "direct_note": "直連模式不使用 Proxy 節點",
+    "failed": {
+      "transparent_proxy": "透明代理未切換成功",
+      "select_node": "無法選取該節點",
+      "clear_fixed": "無法還原自動選擇",
+      "test_latency": "延遲測試失敗",
+      "copy_env": "無法複製環境變數",
+      "open_dir": "無法開啟目錄",
+      "restart_core": "無法重新啟動核心",
+      "menu": "無法顯示系統匣選單"
+    }
+  },
+  "widget": {
+    "rule": "規則",
+    "global": "全域",
+    "direct": "直連",
+    "switch_to_small": "切換為簡潔",
+    "switch_to_large": "切換為詳細",
+    "settings": "懸浮窗設定",
+    "hide": "隱藏懸浮窗",
+    "view_reason": "點擊檢視原因",
+    "failed": {
+      "system_proxy": "系統 Proxy 未切換成功",
+      "tun_mode": "TUN 模式未切換成功",
+      "mode": "模式未切換成功",
+      "widget": "無法變更懸浮窗",
+      "window": "無法開啟視窗"
+    }
+  },
   "dialog": {
     "crash_reporter": {
       "heading": "Clash Nyanpasu 發生問題並已關閉",
@@ -162,6 +199,7 @@
       }
     },
     "storage_location": {
+      "heading": "儲存位置無法使用",
       "config_dir": "設定目錄",
       "data_dir": "資料目錄",
       "unavailable": "%{dir} %{path} 無法使用。它由 %{file} 指定。\n\n如果它在可移除式磁碟上，請連接磁碟後選擇「重試」。Clash Nyanpasu 不會以空目錄代替它啟動。",

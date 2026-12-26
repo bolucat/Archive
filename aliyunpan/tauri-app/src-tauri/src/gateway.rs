@@ -1,4 +1,4 @@
-use crate::settings::AppError;
+use crate::settings::{AppError, NetworkFailure};
 use axum::{
     body::Body,
     extract::{Path, State},
@@ -97,8 +97,8 @@ fn uses_emby_compat_user_agent(url: &Url) -> bool {
 }
 
 pub(crate) fn apply_server_media_user_agent(url: &str, headers: &mut Headers) {
-    if Url::parse(url).is_ok_and(|url| uses_emby_compat_user_agent(&url)) {
-        headers.retain(|name, _| !name.eq_ignore_ascii_case("user-agent"));
+    if !headers.keys().any(|k| k.eq_ignore_ascii_case("user-agent"))
+        && Url::parse(url).is_ok_and(|url| uses_emby_compat_user_agent(&url)) {
         headers.insert("User-Agent".into(), EMBY_COMPAT_USER_AGENT.into());
     }
 }
@@ -149,7 +149,7 @@ pub type IdentityHook = Arc<dyn Fn(&ResolvedMedia) -> Result<ResolvedMedia, AppE
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum ProxyFailure {
     HttpStatus(u16),
-    Error { code: &'static str, message: String },
+    Error { code: &'static str, message: String, network_failure: Option<NetworkFailure> },
 }
 
 impl ProxyFailure {
@@ -184,6 +184,7 @@ pub(crate) struct ProxyResponseMeta {
     pub redirect_count: u8,
     pub response_ms: u32,
     pub range_supported: Option<bool>,
+    pub range_result: Option<&'static str>,
     pub is_hls: bool,
 }
 
@@ -191,7 +192,10 @@ pub(crate) struct ProxyResponseMeta {
 pub(crate) struct GatewayDiagnostic {
     pub http_status: Option<u16>,
     pub gateway_error: Option<String>,
+    pub network_failure: Option<NetworkFailure>,
     pub response: Option<ProxyResponseMeta>,
+    pub opening_body: Option<&'static str>,
+    pub last_auth_refresh: Option<&'static str>,
 }
 
 pub(crate) fn content_category(content_type: Option<&str>) -> Option<&'static str> {
@@ -217,6 +221,35 @@ pub(crate) fn content_category(content_type: Option<&str>) -> Option<&'static st
     }
 }
 
+// Inspect only the first bytes already being delivered for the root resource.
+// The proxy retains a fixed label, never bytes, response text or URLs.
+fn opening_shape(bytes: &[u8]) -> &'static str {
+    if bytes.is_empty() {
+        return "empty";
+    }
+    let prefix = &bytes[..bytes.len().min(64)];
+    if prefix.get(4..8) == Some(b"ftyp") {
+        return "mp4";
+    }
+    if prefix.starts_with(&[0x1a, 0x45, 0xdf, 0xa3]) {
+        return "ebml";
+    }
+    let text = prefix.strip_prefix(b"\xef\xbb\xbf").unwrap_or(prefix).trim_ascii_start();
+    if text.get(..5).is_some_and(|p| p.eq_ignore_ascii_case(b"<html"))
+        || text.get(..14).is_some_and(|p| p.eq_ignore_ascii_case(b"<!doctype html"))
+    {
+        "html"
+    } else if text.starts_with(b"{") {
+        "json_object"
+    } else if text.starts_with(b"[") {
+        "json_array"
+    } else if text.starts_with(b"#EXTM3U") {
+        "playlist"
+    } else {
+        "other"
+    }
+}
+
 fn hls_url(url: &str) -> bool {
     let lower = url.to_ascii_lowercase();
     lower.contains(".m3u8") || lower.contains("type=hls") || lower.contains("format=hls")
@@ -234,6 +267,8 @@ struct Resource {
     refresh_lock: AsyncMutex<()>,
     last_failure: Mutex<Option<ProxyFailure>>,
     last_response: Mutex<Option<ProxyResponseMeta>>,
+    opening_body: std::sync::OnceLock<&'static str>,
+    last_auth_refresh: Mutex<Option<&'static str>>,
     cancel: CancellationToken,
 }
 struct RequestCancellation {
@@ -309,6 +344,45 @@ pub struct Gateway {
 fn failure(code: &'static str, message: &'static str) -> AppError {
     AppError::new(code, message, true)
 }
+// Classify before discarding reqwest's source chain. Never format errors, which
+// can contain the signed URL, an address or proxy configuration.
+fn request_failure(error: reqwest::Error) -> AppError {
+    use std::error::Error;
+    use std::io::ErrorKind;
+    let mut result = failure("HTTP_NETWORK", if error.is_timeout() {
+        "网络请求超时，请检查代理设置"
+    } else if error.is_connect() {
+        "无法连接服务器，请检查网络与代理设置"
+    } else {
+        "网络请求失败，请检查代理设置"
+    });
+    let mut source = error.source();
+    let mut category = match (error.is_connect(), error.is_timeout()) {
+        (true, true) => NetworkFailure::ConnectTimeout,
+        (false, true) => NetworkFailure::RequestTimeout,
+        (true, false) => NetworkFailure::Connect,
+        (false, false) => NetworkFailure::Request,
+    };
+    while let Some(cause) = source {
+        source = cause.source();
+        let Some(io) = cause.downcast_ref::<std::io::Error>() else { continue };
+        category = match io.kind() {
+            ErrorKind::ConnectionRefused => NetworkFailure::ConnectionRefused,
+            ErrorKind::ConnectionReset => NetworkFailure::ConnectionReset,
+            ErrorKind::ConnectionAborted => NetworkFailure::ConnectionAborted,
+            ErrorKind::NetworkUnreachable | ErrorKind::HostUnreachable => NetworkFailure::Unreachable,
+            ErrorKind::BrokenPipe => NetworkFailure::BrokenPipe,
+            ErrorKind::UnexpectedEof => NetworkFailure::UnexpectedEof,
+            ErrorKind::TimedOut if error.is_connect() => NetworkFailure::ConnectTimeout,
+            ErrorKind::TimedOut => NetworkFailure::RequestTimeout,
+            _ => continue,
+        };
+        break;
+    }
+    result.network_failure = Some(category);
+    result
+}
+
 fn parsed_url(value: &str) -> Result<Url, AppError> {
     let u = Url::parse(value).map_err(|_| failure("URL_INVALID", "Invalid HTTP URL"))?;
     if !matches!(u.scheme(), "http" | "https") || !u.username().is_empty() || u.password().is_some()
@@ -320,6 +394,20 @@ fn parsed_url(value: &str) -> Result<Url, AppError> {
     }
     Ok(u)
 }
+fn redirect_target(base: &Url, location: Option<&reqwest::header::HeaderValue>) -> Result<Url, AppError> {
+    // Media servers sometimes return an unescaped UTF-8 file name. HeaderValue::to_str
+    // rejects it. Let Url encode the path without decoding signed query parameters.
+    let value = location
+        .and_then(|header| std::str::from_utf8(header.as_bytes()).ok())
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && !value.chars().any(char::is_control))
+        .ok_or_else(|| failure("REDIRECT_INVALID", "Missing or invalid redirect location"))?;
+    let next = base
+        .join(value)
+        .map_err(|_| failure("REDIRECT_INVALID", "Invalid redirect location"))?;
+    parsed_url(next.as_str())
+}
+
 fn same_origin(a: &Url, b: &Url) -> bool {
     a.scheme() == b.scheme()
         && a.host_str() == b.host_str()
@@ -335,6 +423,7 @@ fn strip_credentials(headers: &mut Headers) {
                 | "x-api-key"
                 | "x-emby-token"
                 | "x-emby-authorization"
+                | "x-mediabrowser-token"
                 | "x-plex-token"
                 | "sessionkey"
                 | "signature"
@@ -627,6 +716,8 @@ impl Gateway {
                 refresh_lock: AsyncMutex::new(()),
                 last_failure: Mutex::new(None),
                 last_response: Mutex::new(None),
+                opening_body: Default::default(),
+                last_auth_refresh: Default::default(),
                 cancel,
             }),
         );
@@ -663,10 +754,10 @@ impl Gateway {
     pub(crate) async fn last_diagnostic_snapshot(&self, url: &str) -> Option<GatewayDiagnostic> {
         let resource = self.resource_for_url(url).await?;
         let failure = resource.last_failure.lock().unwrap().clone();
-        let (http_status, gateway_error) = match failure {
-            Some(ProxyFailure::HttpStatus(status)) => (Some(status), None),
-            Some(ProxyFailure::Error { code, .. }) => (None, Some(code.to_owned())),
-            None => (None, None),
+        let (http_status, gateway_error, network_failure) = match failure {
+            Some(ProxyFailure::HttpStatus(status)) => (Some(status), None, None),
+            Some(ProxyFailure::Error { code, network_failure, .. }) => (None, Some(code.to_owned()), network_failure),
+            None => (None, None, None),
         };
         let mut response = resource.last_response.lock().unwrap().clone();
         if let Some(meta) = &mut response {
@@ -677,10 +768,14 @@ impl Gateway {
         if http_status.is_none() && gateway_error.is_none() && response.is_none() {
             return None;
         }
+        let last_auth_refresh = *resource.last_auth_refresh.lock().unwrap();
         Some(GatewayDiagnostic {
             http_status,
             gateway_error,
+            network_failure,
             response,
+            opening_body: resource.opening_body.get().copied(),
+            last_auth_refresh,
         })
     }
     pub async fn revoke(&self, url: &str) {
@@ -997,6 +1092,9 @@ impl Gateway {
         emby_report_phase: Option<&str>,
         response_meta: Option<&Mutex<Option<ProxyResponseMeta>>>,
     ) -> Result<reqwest::Response, AppError> {
+        // Explicit headers take precedence over host rules, cached hints and 403 retries.
+        let has_agent = headers.keys().any(|k| k.eq_ignore_ascii_case("user-agent"));
+        let emby_compat = emby_compat && !has_agent;
         let initial_compat = emby_compat
             && (Url::parse(&url)
                 .ok()
@@ -1034,7 +1132,9 @@ impl Gateway {
                 false,
             )
             .await?;
-        record_response_meta(response_meta, &response, initial_hops, started.elapsed());
+        let requested_range = headers.iter().find(|(name, _)| name.eq_ignore_ascii_case("range"))
+            .map(|(_, value)| value.as_str());
+        record_response_meta(response_meta, &response, initial_hops, started.elapsed(), requested_range);
         let status = response.status().as_u16();
         let initial_server_header = crate::network_diagnostics::extract_server_header_map(response.headers());
         let initial_ct = response
@@ -1042,14 +1142,14 @@ impl Gateway {
             .get(reqwest::header::CONTENT_TYPE)
             .and_then(|v| v.to_str().ok())
             .map(str::to_owned);
-        if emby_report_phase.is_some() && !initial_compat && status == 403 && flow.is_none() {
+        if emby_report_phase.is_some() && !has_agent && !initial_compat && status == 403 && flow.is_none() {
             let retry_started = Instant::now();
             let (retry, retry_hops) = self
                 .send_controlled_once_with_hops(
                     client,
                     method.clone(),
                     url.clone(),
-                    headers,
+                    headers.clone(),
                     body,
                     None,
                     emby_compat,
@@ -1057,7 +1157,7 @@ impl Gateway {
                     true,
                 )
                 .await?;
-            record_response_meta(response_meta, &retry, retry_hops, retry_started.elapsed());
+            record_response_meta(response_meta, &retry, retry_hops, retry_started.elapsed(), requested_range);
             let retry_status = retry.status().as_u16();
             if (200..300).contains(&retry_status) {
                 self.remember_senplayer_host(&url);
@@ -1179,7 +1279,7 @@ impl Gateway {
             let response = builder
                 .send()
                 .await
-                .map_err(|error| failure("HTTP_NETWORK",if error.is_timeout(){"网络请求超时，请检查代理设置"}else if error.is_connect(){"无法连接服务器，请检查网络与代理设置"}else{"网络请求失败，请检查代理设置"}))?;
+                .map_err(request_failure)?;
             // Google resumable upload uses 308 as a range acknowledgement, without Location.
             if flow.is_some()&&response.status().as_u16()==308&&response.headers().get("location").is_none(){return Ok((response, hop as u8))}
             if !matches!(response.status().as_u16(), 301 | 302 | 303 | 307 | 308) {
@@ -1197,15 +1297,7 @@ impl Gateway {
             if hop == 5 {
                 return Err(failure("REDIRECT_LIMIT", "Too many HTTP redirects"));
             }
-            let location = response
-                .headers()
-                .get("location")
-                .and_then(|v| v.to_str().ok())
-                .ok_or_else(|| failure("REDIRECT_INVALID", "Missing redirect location"))?;
-            let next = url
-                .join(location)
-                .map_err(|_| failure("REDIRECT_INVALID", "Invalid redirect location"))?;
-            parsed_url(next.as_str())?;
+            let next = redirect_target(&url, response.headers().get("location"))?;
             if !same_origin(&url, &next) {
                 strip_credentials(&mut headers);
                 if matches!(response.status().as_u16(), 307 | 308) && body.is_some() {
@@ -1284,23 +1376,39 @@ impl Gateway {
                 (!child).then_some(&resource.last_response),
             )
             .await?;
-        if resource.refresh_allowed
+        let auth_denied = matches!(response.status(), StatusCode::FORBIDDEN | StatusCode::UNAUTHORIZED);
+        if !child && auth_denied && !resource.refresh_allowed {
+            *resource.last_auth_refresh.lock().unwrap() = Some("disabled");
+        }
+        if resource.refresh_allowed && auth_denied
             && (!child || same_origin(&parsed_url(&root_media.url)?, &parsed_url(&original.url)?))
-            && matches!(
-                response.status(),
-                StatusCode::FORBIDDEN | StatusCode::UNAUTHORIZED
-            )
         {
             let _refresh = resource.refresh_lock.lock().await;
             let mut refreshed = resource.media.lock().await.clone();
             if refreshed.url == root_media.url && refreshed.headers == root_media.headers {
-                refreshed = self.resolve_media(root_media.clone(), resource.variant_refresh.as_ref().unwrap_or(&self.refresh)).await?;
+                refreshed = self.resolve_media(root_media.clone(), resource.variant_refresh.as_ref().unwrap_or(&self.refresh))
+                    .await.inspect_err(|_| {
+                        if !child {
+                            *resource.last_auth_refresh.lock().unwrap() = Some("resolve_failed");
+                        }
+                    })?;
                 parsed_url(&refreshed.url)?;
                 let mut current = resource.media.lock().await;
                 if refreshed.url != root_media.url {
                     resource.hls.invalidate_session();
                 }
                 *current = refreshed.clone();
+            }
+            // Only classify the root retry. Never retain links, headers or account data.
+            if !child {
+                let outcome = if refreshed.url != root_media.url {
+                    "url_changed"
+                } else if refreshed.headers != root_media.headers {
+                    "headers_changed"
+                } else {
+                    "unchanged"
+                };
+                *resource.last_auth_refresh.lock().unwrap() = Some(outcome);
             }
             // Existing sealed child links belong to this exact HLS session. A new
             // root may use different segment timestamps/keys; never guess paths.
@@ -1336,6 +1444,14 @@ impl Gateway {
                 )
                 .await?;
         }
+        // A seek into an arbitrary part of a file cannot identify its prefix.
+        let opening = !child && method == Method::GET
+            && (response.status() == StatusCode::OK
+                || (response.status() == StatusCode::PARTIAL_CONTENT
+                    && MediaByteRange::from_response(&response).is_some_and(|r| r.start == 0)));
+        if opening && response.content_length() == Some(0) {
+            resource.opening_body.get_or_init(|| "empty");
+        }
         let manifest = response.status().is_success()
             && method != Method::HEAD
             && (response.url().path().to_ascii_lowercase().ends_with(".m3u8")
@@ -1363,6 +1479,9 @@ impl Gateway {
                     .get()
                     .ok_or_else(|| failure("PROXY_RESPONSE", "Media proxy unavailable"))?
             );
+            if opening {
+                resource.opening_body.get_or_init(|| opening_shape(&bytes));
+            }
             let rewritten = resource
                 .hls
                 .rewrite_at(&bytes, &upstream, &base, generation)?;
@@ -1426,6 +1545,9 @@ impl Gateway {
                 'transfer: while offset <= range.end {
                     match upstream.next().await {
                         Some(Ok(chunk)) if chunk.len() as u64 <= range.end - offset + 1 => {
+                            if offset == 0 && !chunk.is_empty() {
+                                resource.opening_body.get_or_init(|| opening_shape(&chunk));
+                            }
                             offset += chunk.len() as u64;
                             yield Ok(chunk);
                             continue;
@@ -1508,9 +1630,16 @@ impl Gateway {
         } else {
             let stream = async_stream::stream! {
                 let mut upstream = response.bytes_stream();
+                let mut inspect = opening;
                 while let Some(item) = upstream.next().await {
                     match item {
-                        Ok(chunk) => yield Ok(chunk),
+                        Ok(chunk) => {
+                            if inspect && !chunk.is_empty() {
+                                resource.opening_body.get_or_init(|| opening_shape(&chunk));
+                                inspect = false;
+                            }
+                            yield Ok(chunk);
+                        }
                         Err(err) => {
                             let is_timeout = err.is_timeout();
                             let code = if is_timeout { "TIMEOUT" } else { "STREAM_INTERRUPTED" };
@@ -1641,11 +1770,49 @@ async fn proxy_hls(
     }
 }
 
+// Classify only the observed root request. Never store offsets, sizes or URLs.
+fn range_result(request: Option<&str>, status: StatusCode, content_range: Option<&str>) -> Option<&'static str> {
+    let Some(request) = request else {
+        return (status == StatusCode::RANGE_NOT_SATISFIABLE).then_some("no_range");
+    };
+    let Some(bounds) = request.trim().strip_prefix("bytes=") else { return Some("other"); };
+    if bounds.contains(',') { return Some("multiple"); }
+    let Some((start, end)) = bounds.split_once('-') else { return Some("malformed"); };
+    if start.is_empty() {
+        return Some(if end.parse::<u64>().is_ok_and(|v| v > 0) { "suffix" } else { "malformed" });
+    }
+    let Ok(start) = start.parse::<u64>() else { return Some("malformed"); };
+    if !end.is_empty() && !end.parse::<u64>().is_ok_and(|v| v >= start) { return Some("malformed"); }
+    let origin = start == 0;
+    Some(match status {
+        StatusCode::RANGE_NOT_SATISFIABLE => match content_range
+            .and_then(|v| v.strip_prefix("bytes */")).and_then(|v| v.parse::<u64>().ok()) {
+            Some(0) => "empty_resource",
+            Some(total) if start >= total => "past_end",
+            Some(_) => "in_bounds_rejected",
+            None if origin => "initial_rejected",
+            None => "seek_rejected",
+        },
+        StatusCode::OK if origin => "initial_full",
+        StatusCode::OK => "seek_full",
+        StatusCode::PARTIAL_CONTENT => match content_range.and_then(|v| v.strip_prefix("bytes "))
+            .and_then(|v| v.split_once('-')).and_then(|(v, _)| v.parse::<u64>().ok()) {
+            Some(actual) if actual != start => "wrong_start",
+            Some(_) if origin => "initial_partial",
+            Some(_) => "seek_partial",
+            None => "missing_start",
+        },
+        _ if origin => "initial",
+        _ => "seek",
+    })
+}
+
 fn record_response_meta(
     slot: Option<&Mutex<Option<ProxyResponseMeta>>>,
     response: &reqwest::Response,
     hops: u8,
     elapsed: Duration,
+    requested_range: Option<&str>,
 ) {
     let Some(slot) = slot else { return };
     let ct = response
@@ -1666,6 +1833,8 @@ fn record_response_meta(
         redirect_count: hops,
         response_ms: elapsed.as_millis().min(u32::MAX as u128) as u32,
         range_supported,
+        range_result: range_result(requested_range, response.status(),
+            response.headers().get("content-range").and_then(|v| v.to_str().ok())),
         is_hls,
     };
     *slot.lock().unwrap() = Some(meta);
@@ -1681,6 +1850,7 @@ fn record_proxy_outcome(resource: &Resource, result: &Result<Response, AppError>
             *guard = Some(ProxyFailure::Error {
                 code: error.code,
                 message: error.message.clone(),
+                network_failure: error.network_failure,
             })
         }
     }
@@ -1914,6 +2084,9 @@ fn concurrent_range_body(
             while offset <= chunk0_end {
                 match upstream.next().await {
                     Some(Ok(chunk)) => {
+                        if offset == 0 && !chunk.is_empty() {
+                            ctx.resource.opening_body.get_or_init(|| opening_shape(&chunk));
+                        }
                         let remaining = chunk0_end - offset + 1;
                         let part_end = chunk.len() as u64;
                         if part_end <= remaining {
@@ -1989,6 +2162,7 @@ fn record_body_failure(resource: &Resource, code: &'static str, message: &'stati
     *guard = Some(ProxyFailure::Error {
         code,
         message: message.into(),
+        network_failure: None,
     });
 }
 

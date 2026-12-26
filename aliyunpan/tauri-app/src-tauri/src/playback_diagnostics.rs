@@ -345,9 +345,17 @@ struct Event {
     #[serde(skip_serializing_if = "Option::is_none")]
     last_http_status: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    last_range_result: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     gateway_error: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    network_failure: Option<crate::settings::NetworkFailure>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     content_category: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    opening_body: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    last_auth_refresh: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     redirect_count: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1094,21 +1102,8 @@ fn failure_priority(row: &Event) -> u8 {
     }
 }
 
-fn envelope(rows: &[Event], verification: bool) -> Option<String> {
-    use serde_json::json;
-    let end = rows.last()?;
-    let id = uuid::Uuid::parse_str(&end.diagnostic_id).ok()?;
-    if end.event != "failed" && !(end.event == "recovered" && id.as_bytes()[0] < 13) {
-        return None;
-    }
-    let mut root: Option<&Event> = None;
-    for row in rows.iter().filter(|row| row.event == "failure") {
-        if root.is_none_or(|best| failure_priority(row) > failure_priority(best)) {
-            root = Some(row);
-        }
-    }
-    let root = root?;
-    let cause = if let Some(status) = root.http_status {
+fn failure_cause(root: &Event) -> String {
+    if let Some(status) = root.http_status {
         format!("http_{status}")
     } else if let Some(err) = &root.gateway_error {
         err.clone()
@@ -1123,13 +1118,49 @@ fn envelope(rows: &[Event], verification: bool) -> Option<String> {
             Some(code) => format!("mpv_{code}"),
             None => "unknown".into(),
         }
-    };
+    }
+}
+
+fn envelope(rows: &[Event], verification: bool) -> Option<String> {
+    use serde_json::json;
+    let end = rows.last()?;
+    let id = uuid::Uuid::parse_str(&end.diagnostic_id).ok()?;
+    if end.event != "failed" && !(end.event == "recovered" && id.as_bytes()[0] < 13) {
+        return None;
+    }
+    let mut root: Option<&Event> = None;
+    for row in rows.iter().filter(|row| row.event == "failure") {
+        if root.is_none_or(|best| failure_priority(row) > failure_priority(best)) {
+            root = Some(row);
+        }
+    }
+    let root = root?;
+    let cause = failure_cause(root);
     let crumbs: Vec<_> = rows.iter().map(|row| json!({
         "category":"playback","message":row.event,"timestamp":row.occurred_at_ms as f64/1000.0,"data":row
     })).collect();
     let id = id.simple().to_string();
     let mut tags = json!({"engine":root.engine,"device":root.device,"stage":root.stage,"source":root.source,
         "result":end.event,"cause":cause});
+    let mut failures = rows.iter().filter(|row| row.event == "failure");
+    tags["failure_count"] = json!(failures.clone().count().to_string());
+    tags["fallback_used"] = json!(rows.iter().any(|row| row.event == "fallback_started").to_string());
+    if let Some(last) = failures.next_back() {
+        tags["last_failure_engine"] = json!(last.engine);
+        tags["last_failure_cause"] = json!(failure_cause(last));
+    }
+    if let Some(kind) = root.network_failure {
+        tags["network_failure"] = json!(kind);
+    }
+    if let Some(range) = &root.last_range_result {
+        tags["last_range_result"] = json!(range);
+    }
+    if let Some(outcome) = &root.last_auth_refresh {
+        tags["last_auth_refresh"] = json!(outcome);
+    }
+    if let Some(shape) = &root.opening_body {
+        tags["opening_body"] = json!(shape);
+    }
     if let Some(provider) = &root.provider {
         tags["provider"] = json!(provider);
     }
@@ -1246,8 +1277,12 @@ pub fn resolve_error_code(code: &str) -> String {
 pub struct FailureContext {
     pub http_status: Option<u16>,
     pub last_http_status: Option<u16>,
+    pub last_range_result: Option<String>,
     pub gateway_error: Option<String>,
+    pub network_failure: Option<crate::settings::NetworkFailure>,
     pub content_category: Option<String>,
+    pub opening_body: Option<String>,
+    pub last_auth_refresh: Option<String>,
     pub redirect_count: Option<u8>,
     pub response_ms: Option<u32>,
     pub range_supported: Option<bool>,
@@ -1267,8 +1302,12 @@ impl FailureContext {
         if let Some(diag) = diag {
             ctx.http_status = diag.http_status;
             ctx.gateway_error = diag.gateway_error;
+            ctx.network_failure = diag.network_failure;
+            ctx.opening_body = diag.opening_body.map(str::to_owned);
+            ctx.last_auth_refresh = diag.last_auth_refresh.map(str::to_owned);
             if let Some(resp) = diag.response {
                 ctx.last_http_status = Some(resp.status);
+                ctx.last_range_result = resp.range_result.map(str::to_owned);
                 ctx.content_category = resp.content_category.map(str::to_owned);
                 ctx.redirect_count = Some(resp.redirect_count);
                 ctx.response_ms = Some(resp.response_ms);
@@ -1284,6 +1323,10 @@ impl FailureContext {
 fn worker_cause(code: &str) -> &'static str {
     match code {
         "MPV_RUNTIME" => "mpv_runtime",
+        "MPV_LIBRARY_MISSING" => "mpv_library_missing",
+        "MPV_RENDERER_MISSING" => "mpv_renderer_missing",
+        "MPV_RUNTIME_INACCESSIBLE" => "mpv_runtime_inaccessible",
+        "MPV_RUNTIME_LOAD_FAILED" => "mpv_runtime_load_failed",
         "RENDER_PLATFORM" => "render_platform",
         "MPV_INPUT" => "mpv_input",
         "MPV_ERROR" => "mpv_error",
@@ -1517,8 +1560,12 @@ impl Incident {
                 what: code,
                 http_status: ctx.http_status,
                 last_http_status: ctx.last_http_status,
+                last_range_result: ctx.last_range_result,
                 gateway_error: ctx.gateway_error,
+                network_failure: ctx.network_failure,
                 content_category: ctx.content_category,
+                opening_body: ctx.opening_body,
+                last_auth_refresh: ctx.last_auth_refresh,
                 redirect_count: ctx.redirect_count,
                 response_ms: ctx.response_ms,
                 range_supported: ctx.range_supported,
@@ -1642,6 +1689,10 @@ mod tests {
     #[test]
     fn worker_errors_are_bounded_and_grouped_without_fake_mpv_codes() {
         for (code, expected) in [("RENDER_PLATFORM", "render_platform"), ("MPV_RUNTIME", "mpv_runtime"),
+                                 ("MPV_LIBRARY_MISSING", "mpv_library_missing"),
+                                 ("MPV_RENDERER_MISSING", "mpv_renderer_missing"),
+                                 ("MPV_RUNTIME_INACCESSIBLE", "mpv_runtime_inaccessible"),
+                                 ("MPV_RUNTIME_LOAD_FAILED", "mpv_runtime_load_failed"),
                                  ("private", "worker_failed")] {
             let mut row = Event {
                 diagnostic_id: uuid::Uuid::new_v4().to_string(),
@@ -1764,18 +1815,43 @@ mod tests {
     }
 
     #[test]
+    fn network_failure_keeps_the_existing_issue_fingerprint() {
+        let failure = Event {
+            diagnostic_id: uuid::Uuid::new_v4().to_string(),
+            event: "failure".into(),
+            engine: "mpv".into(),
+            stage: "open_input".into(),
+            gateway_error: Some("HTTP_NETWORK".into()),
+            network_failure: Some(crate::settings::NetworkFailure::ConnectionRefused),
+            ..Default::default()
+        };
+        let mut terminal = failure.clone();
+        terminal.event = "failed".into();
+        terminal.network_failure = None;
+        let payload = envelope(&[failure, terminal], true).unwrap();
+        let event: serde_json::Value = serde_json::from_str(payload.lines().nth(2).unwrap()).unwrap();
+        assert_eq!(event["tags"]["network_failure"], "connection_refused");
+        assert_eq!(event["tags"]["cause"], "HTTP_NETWORK");
+        assert_eq!(event["fingerprint"].as_array().unwrap().last().unwrap(), "HTTP_NETWORK");
+    }
+
+    #[test]
     fn encodes_response_metadata_play_method_and_resolve_error_code() {
         let id = uuid::Uuid::new_v4().to_string();
         let ctx = FailureContext::from_gateway(
             Some(crate::gateway::GatewayDiagnostic {
                 http_status: None,
                 gateway_error: Some("STREAM_INTERRUPTED".into()),
+                network_failure: None,
+                opening_body: Some("mp4"),
+                last_auth_refresh: Some("headers_changed"),
                 response: Some(crate::gateway::ProxyResponseMeta {
                     status: 206,
                     content_category: Some("video"),
                     redirect_count: 1,
                     response_ms: 420,
                     range_supported: Some(true),
+                    range_result: Some("seek_partial"),
                     is_hls: false,
                 }),
             }),
@@ -1795,8 +1871,11 @@ mod tests {
             "what": -13,
             "http_status": ctx.http_status,
             "last_http_status": ctx.last_http_status,
+            "last_range_result": ctx.last_range_result,
             "gateway_error": ctx.gateway_error,
             "content_category": ctx.content_category,
+            "opening_body": ctx.opening_body,
+            "last_auth_refresh": ctx.last_auth_refresh,
             "redirect_count": ctx.redirect_count,
             "response_ms": ctx.response_ms,
             "range_supported": ctx.range_supported,
@@ -1811,6 +1890,10 @@ mod tests {
         let payload = envelope(&[failure, terminal], true).unwrap();
         assert!(payload.contains("\"cause\":\"STREAM_INTERRUPTED\""));
         assert!(payload.contains("\"last_http_status\":206"));
+        assert!(payload.contains("\"last_range_result\":\"seek_partial\""));
+        assert!(payload.contains("\"opening_body\":\"mp4\""));
+        assert!(payload.contains("\"last_auth_refresh\":\"headers_changed\""));
+        assert!(payload.contains("\"last_failure_cause\":\"STREAM_INTERRUPTED\""));
         assert!(payload.contains("\"content_category\":\"video\""));
         assert!(payload.contains("\"redirect_count\":1"));
         assert!(payload.contains("\"response_ms\":420"));

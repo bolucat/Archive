@@ -193,12 +193,13 @@ const inbound_type = [
 	['mixed', _('Mixed') + ' - ' + _('TCP/UDP')],
 	['shadowsocks', _('Shadowsocks') + ' - ' + _('TCP/UDP')],
 	['mieru', _('Mieru') + ' - ' + _('TCP/UDP')],
-	['sudoku', _('Sudoku') + ' - ' + _('TCP')],
+	['sudoku', _('Sudoku') + ' - ' + _('TCP/UDP')],
 	['snell', _('Snell') + ' - ' + _('TCP')],
 	['vmess', _('VMess') + ' - ' + _('TCP')],
 	['vless', _('VLESS') + ' - ' + _('TCP')],
 	['trojan', _('Trojan') + ' - ' + _('TCP')],
 	['anytls', _('AnyTLS') + ' - ' + _('TCP')],
+	['naive', _('Naïve') + ' - ' + _('TCP/UDP')],
 	['tuic', _('TUIC') + ' - ' + _('UDP')],
 	['hysteria2', _('Hysteria2') + ' - ' + _('UDP')],
 	['hysteria2-realm', _('Hysteria2 Realm Server') + ' - ' + _('TCP/UDP')],
@@ -230,12 +231,13 @@ const outbound_type = [
 	['ss', _('Shadowsocks') + ' - ' + _('TCP/UDP')],
 	//['ssr', _('ShadowsocksR')], // Deprecated
 	['mieru', _('Mieru') + ' - ' + _('TCP/UDP')],
-	['sudoku', _('Sudoku') + ' - ' + _('TCP')],
+	['sudoku', _('Sudoku') + ' - ' + _('TCP/UDP')],
 	['snell', _('Snell') + ' - ' + _('TCP')],
 	['vmess', _('VMess') + ' - ' + _('TCP')],
 	['vless', _('VLESS') + ' - ' + _('TCP')],
 	['trojan', _('Trojan') + ' - ' + _('TCP')],
 	['anytls', _('AnyTLS') + ' - ' + _('TCP')],
+	['naive', _('Naïve') + ' - ' + _('TCP/UDP')],
 	['tuic', _('TUIC') + ' - ' + _('UDP')],
 	//['hysteria', _('Hysteria') + ' - ' + _('UDP')],
 	['hysteria2', _('Hysteria2') + ' - ' + _('UDP')],
@@ -656,7 +658,10 @@ const CBIGroupDynamicList = (less_25_12 ? CBIDynamicList : form.DynamicList).ext
 		Object.keys(this.grplist).forEach((label) => {
 			const groupLi = E('li', {
 				class: "group-title",
-				style: "font-weight: bold; pointer-events: none;"
+				style: "font-weight: bold; pointer-events: none;",
+				//tabindex: -1,
+				//inert: "",
+				"aria-disabled": "true"
 			}, [label]);
 			for (const optLi of optLis)
 				if (this.grplist[label].includes(optLi.getAttribute('data-value'))) {
@@ -666,6 +671,14 @@ const CBIGroupDynamicList = (less_25_12 ? CBIDynamicList : form.DynamicList).ext
 			const firstLi = select.querySelector(`li[data-value="${this.grplist[label][0]}"]`);
 			select.insertBefore(groupLi, firstLi);
 		});
+
+		node.addEventListener('keydown', (ev) => {
+			if ((ev.keyCode === 13 || ev.keyCode === 32) &&
+			    ev.target.closest?.('li.group-title')) {
+				ev.preventDefault();
+				ev.stopImmediatePropagation();
+			}
+		}, true);
 
 		return node;
 	},

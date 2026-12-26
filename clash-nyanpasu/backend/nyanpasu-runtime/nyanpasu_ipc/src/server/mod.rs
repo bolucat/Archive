@@ -100,6 +100,8 @@ pub async fn create_server(
     let name = name_str.as_str().to_fs_name::<GenericFilePath>()?;
     #[cfg(unix)]
     {
+        #[cfg(target_os = "android")]
+        crate::utils::os::prepare_socket_dir()?;
         crate::utils::remove_socket_if_exists(placeholder).await?;
     }
     tracing::debug!("socket name: {:?}", name);
@@ -123,7 +125,9 @@ pub async fn create_server(
 
     let listener = options.create_tokio()?;
     let listener = InterProcessListener(listener, name_str);
-    #[cfg(unix)]
+    #[cfg(target_os = "android")]
+    crate::utils::os::grant_socket_to_app(placeholder, socket_owner_uid)?;
+    #[cfg(all(unix, not(target_os = "android")))]
     {
         // The desktop owner may have been added to the IPC group after its GUI
         // process started, so relying only on supplementary groups can leave a

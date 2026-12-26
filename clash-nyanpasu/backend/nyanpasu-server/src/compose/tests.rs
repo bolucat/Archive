@@ -414,6 +414,10 @@ async fn server_composes_without_presentation_capabilities() {
         executable: std::env::current_exe().unwrap(),
         logger: Arc::new(MockLoggerRefresher::new()),
         jobs_capture: nyanpasu_core::client::jobs::capture(),
+        events: nyanpasu_rpc::events::EventBus::new(),
+        server_info: nyanpasu_rpc_protocol::ServerInfo::headless(env!("CARGO_PKG_VERSION")),
+        shell_capabilities: Vec::new(),
+        enable_http_server: true,
         frontend: None,
         traffic_db: super::TrafficDbMode::Memory,
         min_tls_clock_unix_ms: None,
@@ -591,6 +595,11 @@ async fn openwrt_host_profile_cold_boots_and_enforces_http_allowlist() {
         executable: std::env::current_exe().unwrap(),
         logger: Arc::new(MockLoggerRefresher::new()),
         jobs_capture: nyanpasu_core::client::jobs::capture(),
+        events: nyanpasu_rpc::events::EventBus::new(),
+        server_info: nyanpasu_rpc_protocol::ServerInfo::headless(env!("CARGO_PKG_VERSION"))
+            .with_host(super::HostProfile::OpenWrt.into()),
+        shell_capabilities: Vec::new(),
+        enable_http_server: true,
         frontend: None,
         traffic_db: super::TrafficDbMode::Off,
         min_tls_clock_unix_ms: Some(
@@ -741,6 +750,10 @@ async fn openwrt_host_profile_cold_boots_and_enforces_http_allowlist() {
             .find(|c| c.name == name)
             .is_some_and(|c| c.allowed)
     };
+    assert_eq!(
+        http_desc.server.host,
+        nyanpasu_rpc_protocol::ServerHost::OpenWrt
+    );
     assert!(http_allowed("get_proxies"));
     assert!(http_allowed("get_app_settings"));
     for denied in [
@@ -786,6 +799,11 @@ async fn openwrt_host_profile_cold_boots_and_enforces_http_allowlist() {
         executable: std::env::current_exe().unwrap(),
         logger: Arc::new(MockLoggerRefresher::new()),
         jobs_capture: nyanpasu_core::client::jobs::capture(),
+        events: nyanpasu_rpc::events::EventBus::new(),
+        server_info: nyanpasu_rpc_protocol::ServerInfo::headless(env!("CARGO_PKG_VERSION"))
+            .with_host(super::HostProfile::OpenWrt.into()),
+        shell_capabilities: Vec::new(),
+        enable_http_server: true,
         frontend: None,
         traffic_db: super::TrafficDbMode::Off,
         min_tls_clock_unix_ms: Some(

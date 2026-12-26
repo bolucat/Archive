@@ -57,6 +57,43 @@
     "tun_mode": "TUN Mode",
     "transparent_proxy": "Transparent Proxy"
   },
+  "tray_menu": {
+    "copy_env": "Copy Env",
+    "shell": "Shell",
+    "cmd": "Cmd",
+    "pwsh": "Pwsh",
+    "restart": "Restart",
+    "test_latency": "Test latency",
+    "timeout": "Timeout",
+    "direct_note": "Direct mode does not use proxies",
+    "failed": {
+      "transparent_proxy": "Transparent proxy did not switch",
+      "select_node": "Could not select the node",
+      "clear_fixed": "Could not restore automatic selection",
+      "test_latency": "The latency test failed",
+      "copy_env": "Could not copy the environment variables",
+      "open_dir": "Could not open the directory",
+      "restart_core": "Could not restart the core",
+      "menu": "Could not show the tray menu"
+    }
+  },
+  "widget": {
+    "rule": "Rule",
+    "global": "Global",
+    "direct": "Direct",
+    "switch_to_small": "Switch to Compact",
+    "switch_to_large": "Switch to Detailed",
+    "settings": "Widget Settings",
+    "hide": "Hide Widget",
+    "view_reason": "Click for details",
+    "failed": {
+      "system_proxy": "System proxy did not switch",
+      "tun_mode": "TUN mode did not switch",
+      "mode": "Mode did not change",
+      "widget": "Could not change the widget",
+      "window": "Could not open the window"
+    }
+  },
   "dialog": {
     "crash_reporter": {
       "heading": "Clash Nyanpasu ran into a problem and closed",
@@ -162,6 +199,7 @@
       }
     },
     "storage_location": {
+      "heading": "Storage Location Unavailable",
       "config_dir": "config directory",
       "data_dir": "data directory",
       "unavailable": "The %{dir} %{path} is not available. It was set in %{file}.\n\nIf it is on a removable drive, connect the drive and choose Retry. Clash Nyanpasu does not start with an empty directory in its place.",

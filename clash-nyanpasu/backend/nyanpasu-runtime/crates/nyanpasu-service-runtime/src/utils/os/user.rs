@@ -1,11 +1,11 @@
 #![allow(dead_code)]
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "android")))]
 use nyanpasu_ipc::utils::os::NYANPASU_USER_GROUP;
 use tracing_attributes::instrument;
 
 #[instrument]
 pub fn is_nyanpasu_group_exists() -> bool {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "android"))]
     {
         false
     }
@@ -36,7 +36,7 @@ pub fn is_nyanpasu_group_exists() -> bool {
 
 #[instrument]
 pub fn create_nyanpasu_group() -> Result<(), anyhow::Error> {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "android"))]
     {
         Ok(())
     }
@@ -72,7 +72,7 @@ pub fn create_nyanpasu_group() -> Result<(), anyhow::Error> {
 
 #[instrument]
 pub fn is_user_in_nyanpasu_group(username: &str) -> bool {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "android"))]
     {
         false
     }
@@ -110,7 +110,7 @@ pub fn is_user_in_nyanpasu_group(username: &str) -> bool {
 
 #[instrument]
 pub fn add_user_to_nyanpasu_group(username: &str) -> Result<(), anyhow::Error> {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "android"))]
     {
         Ok(())
     }

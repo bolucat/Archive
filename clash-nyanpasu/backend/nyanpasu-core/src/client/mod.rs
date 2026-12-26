@@ -72,15 +72,11 @@ pub mod sync;
 pub mod system_proxy;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
+mod theme;
 mod traffic;
 pub(crate) mod traffic_frames;
 mod transparent_proxy;
 
-pub use self::remote_access::{
-    Error as RemoteAccessSpawnError, LaunchUrlError, MAX_SECRET_RECORD_BYTES,
-    RemoteAccessAuthClient, RemoteAccessAuthPorts, RemoteAccessCertificateError, RemoteAuthError,
-    SetRemoteAccessError,
-};
 use self::{
     application::ApplicationClient,
     clash_config::ClashConfigClient,
@@ -89,6 +85,14 @@ use self::{
     local_socket::{LocalSocketControlError, LocalSocketStatus},
     remote_access::{RemoteAccessArgs, RemoteAccessClient},
     session_state::SessionStateClient,
+};
+pub use self::{
+    remote_access::{
+        Error as RemoteAccessSpawnError, LaunchUrlError, MAX_SECRET_RECORD_BYTES,
+        RemoteAccessAuthClient, RemoteAccessAuthPorts, RemoteAccessCertificateError,
+        RemoteAuthError, SetRemoteAccessError,
+    },
+    theme::theme_options,
 };
 use crate::{
     actor_v2::{
@@ -1769,6 +1773,21 @@ impl NyanpasuClient {
 
     pub fn retry_effect_now(&self, kind: EffectKind) -> std::result::Result<(), EffectsError> {
         self.inner.effects.retry_now(kind)
+    }
+
+    /// Waits until `kind` has caught up with what is committed so far, and
+    /// returns why it could not.
+    pub async fn settled_effect_failure(
+        &self,
+        kind: EffectKind,
+    ) -> std::result::Result<Option<String>, EffectsError> {
+        use effects::status::EffectHealth;
+
+        Ok(match self.inner.effects.settled(kind).await? {
+            EffectHealth::Degraded { message, .. } => Some(message),
+            EffectHealth::Unsupported { code } => Some(format!("{code:?}")),
+            EffectHealth::Healthy | EffectHealth::Superseded | EffectHealth::Pending => None,
+        })
     }
 
     pub fn request_tray_refresh(&self) -> std::result::Result<(), EffectsError> {

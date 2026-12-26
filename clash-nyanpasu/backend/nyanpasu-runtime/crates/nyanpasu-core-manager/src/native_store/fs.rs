@@ -61,7 +61,7 @@ impl StoreOwner {
                 let permissions =
                     std::fs::Permissions::from_mode(if _directory { 0o700 } else { 0o600 });
                 if let Err(error) = _file.set_permissions(permissions.clone()) {
-                    #[cfg(target_os = "linux")]
+                    #[cfg(any(target_os = "linux", target_os = "android"))]
                     if error.raw_os_error() == Some(libc::EBADF) {
                         // O_PATH pins even a mode-000 inode. This is the kernel's
                         // descriptor link, not an attacker-controlled pathname.
@@ -643,7 +643,7 @@ impl Directory {
             Ok(file)
         }
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     fn permission_handle(&self, name: &str) -> Result<File, StoreError> {
         use std::os::{
             fd::{AsRawFd, FromRawFd},
@@ -672,7 +672,7 @@ impl Directory {
         // Repair a readable but unwritable inode through its handle first.
         match self.read(name) {
             Ok(file) => owner.authorize(&file, &self.path.join(name), false)?,
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             Err(StoreError::Access(e)) if e.kind() == std::io::ErrorKind::PermissionDenied => {
                 owner.authorize(&self.permission_handle(name)?, &self.path.join(name), false)?;
             }
