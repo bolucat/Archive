@@ -16,6 +16,27 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, ReadBuf};
 use super::TransportErrors;
 use crate::async_stream::{AsyncPing, AsyncStream};
 
+/// Keeps the connection busy, then brackets the receive-idle and PONG deadlines on a paused clock.
+pub(crate) async fn check_receive_idle(
+    mut peer: tokio::io::DuplexStream,
+    ready: impl Fn() -> bool,
+) {
+    use std::time::Duration;
+    use tokio::io::AsyncWriteExt;
+
+    const SETTINGS: &[u8] = &[0, 0, 0, 4, 0, 0, 0, 0, 0];
+    const WINDOW_UPDATE: &[u8] = &[0, 0, 4, 8, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+    peer.write_all(SETTINGS).await.unwrap();
+    for _ in 0..30 {
+        tokio::time::sleep(Duration::from_secs(10)).await;
+        peer.write_all(WINDOW_UPDATE).await.unwrap();
+    }
+    tokio::time::sleep(Duration::from_secs(44)).await;
+    assert!(ready());
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    assert!(!ready());
+}
+
 struct ErrorIo {
     error: fn() -> io::Error,
     calls: Vec<&'static str>,
@@ -457,9 +478,10 @@ async fn established_streams_share_transport_cause_but_not_remote_resets() {
     tokio::time::timeout(HANG_LIMIT, async {
         for (make_error, local) in cases() {
             let (client, fault, mut sends, driver) = peer(make_error);
-            let mut session = crate::http2::client::H2ClientSession::new(Box::new(client))
-                .await
-                .unwrap();
+            let mut session =
+                crate::http2::client::H2ClientSession::new(Box::new(client), Some(16 * 1024), 100)
+                    .await
+                    .unwrap();
             let mut streams = Vec::new();
             let mut peers = Vec::new();
             for _ in 0..3 {

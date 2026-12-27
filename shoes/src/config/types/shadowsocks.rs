@@ -3,6 +3,7 @@
 use base64::engine::{Engine as _, general_purpose::STANDARD as BASE64};
 use serde::Deserialize;
 
+use super::client::H2MuxConfig;
 use crate::shadowsocks::ShadowsocksCipher;
 
 #[derive(Deserialize)]
@@ -15,19 +16,32 @@ struct Fields {
     udp_enabled: bool,
 }
 
+/// Adds h2mux for Shadowsocks clients only; Fields stays shared by Snell and Shadowsocks servers.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ClientFields {
+    cipher: String,
+    #[serde(deserialize_with = "crate::option_util::deserialize_credential")]
+    password: String,
+    #[serde(default = "super::common::default_true")]
+    udp_enabled: bool,
+    #[serde(default, deserialize_with = "super::client::deserialize_h2mux")]
+    h2mux: Option<H2MuxConfig>,
+}
+
 pub(super) fn deserialize_shadowsocks_client<'de, D>(
     deserializer: D,
-) -> Result<(ShadowsocksConfig, bool), D::Error>
+) -> Result<(ShadowsocksConfig, bool, Option<H2MuxConfig>), D::Error>
 where
     D: serde::Deserializer<'de>,
 {
     use serde::de::Error;
 
-    let temp = Fields::deserialize(deserializer)?;
+    let temp = ClientFields::deserialize(deserializer)?;
     let config = ShadowsocksConfig::from_client_fields(&temp.cipher, &temp.password)
         .map_err(Error::custom)?;
 
-    Ok((config, temp.udp_enabled))
+    Ok((config, temp.udp_enabled, temp.h2mux))
 }
 
 pub(super) fn deserialize_shared<'de, D>(
@@ -184,36 +198,6 @@ impl ShadowsocksConfig {
         }
         Ok(())
     }
-
-    /// Serialize cipher and password fields to a SerializeStruct.
-    /// Used by custom serializers to flatten ShadowsocksConfig fields.
-    pub fn serialize_fields<S: serde::ser::SerializeStruct>(
-        &self,
-        state: &mut S,
-    ) -> Result<(), S::Error> {
-        match self {
-            ShadowsocksConfig::Legacy { cipher, password } => {
-                state.serialize_field("cipher", cipher.name())?;
-                state.serialize_field("password", password)?;
-            }
-            ShadowsocksConfig::Aead2022 {
-                cipher,
-                key_bytes,
-                identity_keys,
-            } => {
-                let cipher_name = format!("2022-blake3-{}", cipher.name());
-                state.serialize_field("cipher", &cipher_name)?;
-                let password = identity_keys
-                    .iter()
-                    .chain(std::iter::once(key_bytes))
-                    .map(|key| BASE64.encode(key))
-                    .collect::<Vec<_>>()
-                    .join(":");
-                state.serialize_field("password", &password)?;
-            }
-        }
-        Ok(())
-    }
 }
 
 impl<'de> serde::de::Deserialize<'de> for ShadowsocksConfig {
@@ -248,7 +232,27 @@ impl serde::ser::Serialize for ShadowsocksConfig {
         use serde::ser::SerializeStruct;
 
         let mut state = serializer.serialize_struct("ShadowsocksConfig", 2)?;
-        self.serialize_fields(&mut state)?;
+        match self {
+            ShadowsocksConfig::Legacy { cipher, password } => {
+                state.serialize_field("cipher", cipher.name())?;
+                state.serialize_field("password", password)?;
+            }
+            ShadowsocksConfig::Aead2022 {
+                cipher,
+                key_bytes,
+                identity_keys,
+            } => {
+                let cipher_name = format!("2022-blake3-{}", cipher.name());
+                state.serialize_field("cipher", &cipher_name)?;
+                let password = identity_keys
+                    .iter()
+                    .chain(std::iter::once(key_bytes))
+                    .map(|key| BASE64.encode(key))
+                    .collect::<Vec<_>>()
+                    .join(":");
+                state.serialize_field("password", &password)?;
+            }
+        }
         state.end()
     }
 }
@@ -303,6 +307,27 @@ mod tests {
                     assert!(!debug.contains(&format!("{key:?}")));
                 }
             }
+        }
+    }
+
+    #[test]
+    fn h2mux_is_limited_to_shadowsocks_clients() {
+        let block = |kind: &str| {
+            serde_json::json!({
+                "type": kind, "cipher": "aes-128-gcm", "password": "secret", "h2mux": true
+            })
+        };
+        let trojan = serde_json::json!({
+            "type": "trojan", "password": "secret",
+            "shadowsocks": {"cipher": "aes-128-gcm", "password": "secret", "h2mux": true}
+        });
+        for error in [
+            serde_json::from_value::<ClientProxyConfig>(block("snell")).err(),
+            serde_json::from_value::<ServerProxyConfig>(block("shadowsocks")).err(),
+            serde_json::from_value::<ClientProxyConfig>(trojan).err(),
+        ] {
+            let error = error.unwrap().to_string();
+            assert!(error.contains("unknown field `h2mux`"), "{error}");
         }
     }
 

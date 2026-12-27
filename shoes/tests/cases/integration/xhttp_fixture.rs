@@ -1,17 +1,20 @@
 use std::{
     io,
-    net::{SocketAddr, TcpListener, UdpSocket},
+    net::{SocketAddr, TcpListener},
     path::PathBuf,
     time::Duration,
 };
 
 use serde_json::{Value, json};
 use shoes_test_support::{
+    free_port,
     process::{ProcessGuard, start_mihomo_server_with_env},
     test_fixture::{generate_reality_keypair, start_shoes_server},
     xray,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+use crate::connection_relay::Relay;
 
 pub const UUID: &str = "550e8400-e29b-41d4-a716-446655440000";
 pub const POST_BYTES: usize = 32 * 1024;
@@ -47,38 +50,6 @@ impl Case<'_> {
             Peer::Mihomo => "/tunnel",
             Peer::Shoes | Peer::Xray => "/tunnel%2Freserved?test=a%2Bb",
         }
-    }
-}
-
-pub fn port() -> u16 {
-    PortReservation::new().unwrap().port()
-}
-
-struct PortReservation {
-    tcp: TcpListener,
-    _udp: UdpSocket,
-}
-
-impl PortReservation {
-    fn new() -> io::Result<Self> {
-        static USED: std::sync::LazyLock<std::sync::Mutex<std::collections::HashSet<u16>>> =
-            std::sync::LazyLock::new(Default::default);
-        loop {
-            let tcp = TcpListener::bind("0.0.0.0:0")?;
-            let port = tcp.local_addr()?.port();
-            let udp = match UdpSocket::bind(("0.0.0.0", port)) {
-                Ok(udp) => udp,
-                Err(error) if error.kind() == io::ErrorKind::AddrInUse => continue,
-                Err(error) => return Err(error),
-            };
-            if USED.lock().unwrap().insert(port) {
-                return Ok(Self { tcp, _udp: udp });
-            }
-        }
-    }
-
-    fn port(&self) -> u16 {
-        self.tcp.local_addr().unwrap().port()
     }
 }
 
@@ -134,7 +105,7 @@ pub struct Pair {
     _xray: Option<xray::Peer>,
     _mihomo: Option<(ProcessGuard, tempfile::NamedTempFile)>,
     _reference: Option<xray::Peer>,
-    _relay: Option<LatencyRelay>,
+    _relay: Option<Relay>,
 }
 
 impl Pair {
@@ -147,84 +118,23 @@ impl Pair {
             .chain(self._mihomo.iter().map(|process| process.0.id()))
             .collect()
     }
-}
-
-struct LatencyRelay(tokio::task::JoinHandle<()>);
-
-impl Drop for LatencyRelay {
-    fn drop(&mut self) {
-        self.0.abort();
+    pub fn xhttp_connections(&self) -> Option<usize> {
+        self._relay
+            .as_ref()
+            .map(|relay| relay.connections.load(std::sync::atomic::Ordering::Relaxed))
     }
-}
-
-impl LatencyRelay {
-    async fn start(remote: u16, latency_ms: u64) -> io::Result<(u16, Option<Self>)> {
-        if latency_ms == 0 {
-            return Ok((remote, None));
-        }
-        let listener = tokio::net::TcpListener::bind("0.0.0.0:0").await?;
-        let port = listener.local_addr()?.port();
-        let delay = std::time::Duration::from_micros(latency_ms * 500);
-        let task = tokio::spawn(async move {
-            let mut connections = tokio::task::JoinSet::new();
-            loop {
-                let accepted = tokio::select! {
-                    accepted = listener.accept() => accepted,
-                    _ = connections.join_next(), if !connections.is_empty() => continue,
-                };
-                let Ok((incoming, _)) = accepted else { break };
-                connections.spawn(async move {
-                    let outgoing =
-                        tokio::net::TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, remote))
-                            .await?;
-                    let (read_client, write_client) = incoming.into_split();
-                    let (read_server, write_server) = outgoing.into_split();
-                    tokio::try_join!(
-                        delayed_copy(read_client, write_server, delay),
-                        delayed_copy(read_server, write_client, delay),
-                    )?;
-                    Ok::<_, io::Error>(())
-                });
-            }
-        });
-        Ok((port, Some(Self(task))))
-    }
-}
-
-async fn delayed_copy(
-    mut read: tokio::net::tcp::OwnedReadHalf,
-    mut write: tokio::net::tcp::OwnedWriteHalf,
-    delay: std::time::Duration,
-) -> io::Result<()> {
-    let (send, mut receive) = tokio::sync::mpsc::channel::<(tokio::time::Instant, Vec<u8>)>(512);
-    tokio::try_join!(
-        async {
-            loop {
-                let mut data = vec![0; 16384];
-                let size = read.read(&mut data).await?;
-                if size == 0 {
-                    break;
-                }
-                data.truncate(size);
-                send.send((tokio::time::Instant::now() + delay, data))
-                    .await
-                    .map_err(|_| io::ErrorKind::BrokenPipe)?;
-            }
-            drop(send);
-            Ok::<_, io::Error>(())
-        },
-        async {
-            while let Some((ready, data)) = receive.recv().await {
-                tokio::time::sleep_until(ready).await;
-                write.write_all(&data).await?;
-            }
-            write.shutdown().await
-        }
-    )?;
-    Ok(())
 }
 
 impl Fixture {
+    async fn start_relay(&self, remote: u16) -> io::Result<(u16, Option<Relay>)> {
+        if self.latency_ms == 0 {
+            return Ok((remote, None));
+        }
+        let delay = Duration::from_micros(self.latency_ms * 500);
+        let relay = Relay::start(remote, delay).await?;
+        Ok((relay.port, Some(relay)))
+    }
+
     pub async fn new(peer: Peer) -> Result<Self> {
         // REALITY's combined-flight mimicry needs an encrypted flight over 512 bytes.
         let names: Vec<String> = std::iter::once("localhost".into())
@@ -242,10 +152,7 @@ impl Fixture {
         std::fs::write(&cert, certificate.cert.pem())?;
         std::fs::write(&key, certificate.signing_key.serialize_pem())?;
         let (private_key, public_key) = generate_reality_keypair();
-        let destination_reservation = PortReservation::new()?;
-        let readiness_reservation = PortReservation::new()?;
-        let destination = destination_reservation.port();
-        let destination_ready = readiness_reservation.port();
+        let [destination, destination_ready] = [(); 2].map(|_| free_port());
         let groups = if peer == Peer::Mihomo {
             vec!["X25519MLKEM768", "X25519"]
         } else {
@@ -258,9 +165,6 @@ impl Fixture {
             }}},
             {"address":format!("0.0.0.0:{destination_ready}"),"protocol":{"type":"socks"}}
         ]))?;
-        // Keep ports reserved through config construction; callers may bind new
-        // destinations as soon as this constructor returns.
-        drop((destination_reservation, readiness_reservation));
         let mut server = start_shoes_server(&config)?;
         wait_shoes_ready(&mut server.0, destination_ready).await?;
         Ok(Self {
@@ -545,9 +449,7 @@ impl Fixture {
         xray::wait_socks(([127, 0, 0, 1], self.destination_ready).into()).await?;
         assert!(peer != Peer::Mihomo || protocol == "vless");
         assert!(peer != Peer::Mihomo || !shoes_client || version != "h3");
-        let remote_reservation = PortReservation::new()?;
-        let remote = remote_reservation.port();
-        let mut remote_reservation = Some(remote_reservation);
+        let [remote, socks_port, readiness] = [(); 3].map(|_| free_port());
         assert!(
             version != "h3" || self.latency_ms == 0,
             "latency relay is TCP-only"
@@ -556,12 +458,7 @@ impl Fixture {
             peer != Peer::Shoes || self.latency_ms == 0,
             "latency qualification requires a separate peer process"
         );
-        let (client_remote, relay) = LatencyRelay::start(remote, self.latency_ms).await?;
-        let socks_reservation = PortReservation::new()?;
-        let socks_port = socks_reservation.port();
-        let mut socks_reservation = Some(socks_reservation);
-        let readiness_reservation = PortReservation::new()?;
-        let readiness = readiness_reservation.port();
+        let (client_remote, relay) = self.start_relay(remote).await?;
         let socks = ([127, 0, 0, 1], socks_port).into();
         let mut shoes_config = self.shoes_config(
             &case,
@@ -595,13 +492,6 @@ impl Fixture {
             );
         }
         let shoes_config = serde_yaml::to_string(&shoes_config)?;
-        if !shoes_client || peer == Peer::Shoes {
-            drop(remote_reservation.take());
-        }
-        if shoes_client {
-            drop(socks_reservation.take());
-        }
-        drop(readiness_reservation);
         let mut shoes = start_shoes_server(&shoes_config)?;
         wait_shoes_ready(
             &mut shoes.0,
@@ -616,7 +506,6 @@ impl Fixture {
             _reference: None,
             _relay: relay,
         };
-        drop((remote_reservation, socks_reservation));
         match peer {
             Peer::Shoes => {}
             Peer::Xray => pair._xray = Some(xray::start(peer_config).await?),
@@ -639,11 +528,8 @@ impl Fixture {
     }
 
     pub async fn start_xray_reference(&self) -> Result<Pair> {
-        let remote_reservation = PortReservation::new()?;
-        let remote = remote_reservation.port();
-        let socks_reservation = PortReservation::new()?;
-        let socks_port = socks_reservation.port();
-        let (client_remote, relay) = LatencyRelay::start(remote, self.latency_ms).await?;
+        let [remote, socks_port] = [(); 2].map(|_| free_port());
+        let (client_remote, relay) = self.start_relay(remote).await?;
         let mut case = Case {
             peer: Peer::Xray,
             shoes_client: true,
@@ -652,11 +538,9 @@ impl Fixture {
             mode: "packet-up",
         };
         let server_config = self.xray_config(&case, remote, socks_port);
-        drop(remote_reservation);
         let server = xray::start(server_config).await?;
         case.shoes_client = false;
         let client_config = self.xray_config(&case, client_remote, socks_port);
-        drop(socks_reservation);
         let client = xray::start(client_config).await?;
         let socks = ([127, 0, 0, 1], socks_port).into();
         xray::wait_socks(socks).await?;
@@ -685,24 +569,6 @@ mod startup_tests {
     use super::*;
     use shoes_test_support::HANG_LIMIT;
 
-    #[test]
-    fn reservation_holds_both_transports_until_handoff() -> Result {
-        let reserved = PortReservation::new()?;
-        let address = ("0.0.0.0", reserved.port());
-        assert_eq!(
-            TcpListener::bind(address).unwrap_err().kind(),
-            io::ErrorKind::AddrInUse
-        );
-        assert_eq!(
-            UdpSocket::bind(address).unwrap_err().kind(),
-            io::ErrorKind::AddrInUse
-        );
-        drop(reserved);
-        let _tcp = TcpListener::bind(address)?;
-        let _udp = UdpSocket::bind(address)?;
-        Ok(())
-    }
-
     #[tokio::test]
     async fn constructor_returns_with_destination_listeners_ready() -> Result {
         let fixture = Fixture::new(Peer::Shoes).await?;
@@ -719,10 +585,7 @@ mod startup_tests {
 
     #[tokio::test]
     async fn occupied_port_reports_child_exit_before_readiness_timeout() -> Result {
-        let candidate = PortReservation::new()?;
-        let port = candidate.port();
-        drop(candidate);
-        // Deterministically take the released port before the child can bind it.
+        let port = free_port();
         let _occupied = TcpListener::bind(("0.0.0.0", port))?;
         let config = serde_yaml::to_string(&json!([
             {"address":format!("0.0.0.0:{port}"),"protocol":{"type":"socks"}}

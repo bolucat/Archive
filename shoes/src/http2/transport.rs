@@ -16,6 +16,8 @@ use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 #[path = "transport_tests.rs"]
 pub(crate) mod tests;
 
+pub(crate) const DIAL_TIMEOUT: Duration = Duration::from_secs(15);
+
 /// h2 copies transport errors as kind and text, discarding errno and typed causes.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct TransportErrors(Arc<State>);
@@ -27,20 +29,19 @@ struct State {
     terminal: OnceLock<Option<Arc<io::Error>>>,
 }
 
-#[derive(Debug)]
-struct TerminalError(Arc<io::Error>);
-
-impl fmt::Display for TerminalError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.fmt(f)
-    }
-}
-
-impl Error for TerminalError {
-    fn source(&self) -> Option<&(dyn Error + 'static)> {
-        // Arc<io::Error>::source skips the io::Error and can lose its errno.
-        Some(self.0.as_ref())
-    }
+/// Bounds the shared setup attempt and retains the same failure for all waiters.
+pub(crate) async fn shared_dial<T>(
+    dial: impl Future<Output = io::Result<T>>,
+) -> Result<T, Arc<io::Error>> {
+    tokio::time::timeout(DIAL_TIMEOUT, dial)
+        .await
+        .unwrap_or_else(|_| {
+            Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "HTTP/2 connection setup timed out",
+            ))
+        })
+        .map_err(Arc::new)
 }
 
 impl TransportErrors {
@@ -69,7 +70,7 @@ impl TransportErrors {
 
     pub(crate) fn terminal_error(&self) -> io::Error {
         match self.0.terminal.get() {
-            Some(Some(error)) => io::Error::new(error.kind(), TerminalError(error.clone())),
+            Some(Some(error)) => crate::util::shared_error(error.clone()),
             _ => io::ErrorKind::ConnectionAborted.into(),
         }
     }
@@ -93,7 +94,7 @@ impl TransportErrors {
         }
     }
 
-    pub(crate) fn cause(&self, error: &h2::Error) -> Option<Arc<io::Error>> {
+    fn cause(&self, error: &h2::Error) -> Option<Arc<io::Error>> {
         let reported = error.get_io()?;
         let original = self.0.terminal.get()?.as_ref()?;
         let text = match original.get_ref() {
@@ -114,12 +115,7 @@ impl TransportErrors {
         if self.0.forced.load(Ordering::Acquire) && !error.is_reset() {
             return self.terminal_error();
         }
-        let cause = self.cause(&error);
-        Self::map_captured(error, cause)
-    }
-
-    pub(crate) fn map_captured(error: h2::Error, cause: Option<Arc<io::Error>>) -> io::Error {
-        match cause {
+        match self.cause(&error) {
             Some(cause) => io::Error::other(RecoveredError {
                 error,
                 cause: Some(cause),

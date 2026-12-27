@@ -98,7 +98,18 @@ fn bind_socket_interface(
 
     #[cfg(any(target_os = "android", target_os = "fuchsia", target_os = "linux"))]
     {
-        socket.bind_device(Some(interface.as_bytes()))
+        socket
+            .bind_device(Some(interface.as_bytes()))
+            .map_err(|error| {
+                if error.raw_os_error() == Some(libc::ENODEV) {
+                    std::io::Error::new(
+                        std::io::ErrorKind::InvalidInput,
+                        format!("interface not found: {interface}"),
+                    )
+                } else {
+                    error
+                }
+            })
     }
 
     #[cfg(target_os = "macos")]
@@ -114,7 +125,7 @@ fn bind_socket_interface(
             let error = std::io::Error::last_os_error();
             if error.raw_os_error() == Some(libc::ENXIO) {
                 return Err(std::io::Error::new(
-                    std::io::ErrorKind::NotFound,
+                    std::io::ErrorKind::InvalidInput,
                     format!("interface not found: {interface}"),
                 ));
             }
@@ -467,10 +478,7 @@ pub(crate) mod tests {
     pub(crate) async fn send_to_closed_port(socket: &tokio::net::UdpSocket) {
         #[cfg(windows)]
         let control = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
-        let closed = std::net::UdpSocket::bind("127.0.0.1:0")
-            .unwrap()
-            .local_addr()
-            .unwrap();
+        let closed = shoes_test_support::free_address();
         socket.send_to(b"probe", closed).await.unwrap();
         #[cfg(windows)]
         wait_for_port_unreachable(control, closed).await;
@@ -752,7 +760,7 @@ pub(crate) mod tests {
         async fn interface_binding_rejects_unknown_and_nul_names() {
             let missing = "shoes-missing-interface";
             let error = new_hostname_udp_socket(Some(missing.into())).err().unwrap();
-            assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+            assert_eq!(error.kind(), std::io::ErrorKind::InvalidInput);
             assert!(error.to_string().contains(missing));
 
             let error = new_tcp_socket(Some("lo0\0invalid".into()), false)

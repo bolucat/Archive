@@ -118,3 +118,21 @@ it('uses late queue data without rolling back playback or borrowing another queu
     window.unmount()
   }
 })
+
+it('keeps playback errors actionable without querying or offering diagnostic IDs', async () => {
+  vi.mocked(native.nativeCall).mockClear()
+  vi.mocked(native.playerState).mockResolvedValue({ ...loading, state: 'error', error: 'failure', queueRecoverable: true })
+  const player = mount(Player, { global: { plugins: [createPinia()] } })
+  try {
+    await flushPromises()
+    const failure = player.get('.soia-playback-failure')
+    expect(failure.get('[role="alert"]').text()).toBe('failure')
+    expect(failure.findAll('button')).toHaveLength(2)
+    expect(failure.find('.soia-retry-btn').exists()).toBe(true)
+    expect(failure.find('.soia-open-another').exists()).toBe(true)
+    expect(failure.text()).not.toMatch(/诊断|上报|diagnostic|report/i)
+    expect(vi.mocked(native.nativeCall).mock.calls.map(([command]) => command)).not.toContain('playback_diagnostics_settings')
+  } finally {
+    player.unmount()
+  }
+})

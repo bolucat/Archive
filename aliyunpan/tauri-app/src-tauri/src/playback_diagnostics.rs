@@ -320,10 +320,39 @@ impl MediaFormat {
     }
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum LinkRefreshResult {
+    Disabled,
+    ResolveFailed,
+    OriginChanged,
+    UrlChanged,
+    HeadersChanged,
+    Unchanged,
+    #[serde(other)]
+    Unknown,
+}
+
 #[derive(Clone, Default, Deserialize, Serialize)]
 #[serde(default)]
 struct Event {
     diagnostic_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    playback_session_id: Option<uuid::Uuid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    output_dropped_frames: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    decoder_dropped_frames: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    av_sync_ms: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cache_duration_ms: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    timing: Option<PlaybackTiming>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    root_request: Option<crate::gateway::RootRequestTrace>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    retry_kind: Option<String>,
     step: u8,
     occurred_at_ms: u64,
     event: String,
@@ -343,6 +372,12 @@ struct Event {
     #[serde(skip_serializing_if = "Option::is_none")]
     http_status: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    http_status_source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    first_upstream_status: Option<u16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    first_upstream_role: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     last_http_status: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
     last_range_result: Option<String>,
@@ -355,7 +390,8 @@ struct Event {
     #[serde(skip_serializing_if = "Option::is_none")]
     opening_body: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    last_auth_refresh: Option<String>,
+    #[serde(alias = "last_auth_refresh")]
+    link_refresh_result: Option<LinkRefreshResult>,
     #[serde(skip_serializing_if = "Option::is_none")]
     redirect_count: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -428,14 +464,12 @@ struct Event {
 #[serde(default)]
 struct Stored {
     enabled: bool,
-    last_id: Option<String>,
     events: Vec<Event>,
 }
 impl Default for Stored {
     fn default() -> Self {
         Self {
             enabled: true,
-            last_id: None,
             events: Vec::new(),
         }
     }
@@ -445,7 +479,6 @@ impl Default for Stored {
 #[serde(rename_all = "camelCase")]
 pub struct DiagnosticSettings {
     pub enabled: bool,
-    last_id: Option<String>,
 }
 
 struct Inner {
@@ -464,11 +497,21 @@ pub struct Diagnostics {
 
 impl Diagnostics {
     pub fn open(path: PathBuf, version: String) -> Arc<Self> {
-        let stored = fs::read(&path)
+        let (stored, migrate) = fs::read(&path)
             .ok()
-            .and_then(|value| serde_json::from_slice::<Stored>(&value).ok())
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .and_then(|data| {
+                // Older clients kept display history even after upload. Drop it on
+                // open without waiting for another playback or touching pending events.
+                let legacy = data.get("recent_failures").is_some() || data.get("last_id").is_some();
+                if data["enabled"] == false {
+                    let pending = data["events"].as_array().is_some_and(|rows| !rows.is_empty());
+                    return Some((Stored { enabled: false, events: Vec::new() }, legacy || pending));
+                }
+                serde_json::from_value::<Stored>(data).ok().map(|stored| (stored, legacy))
+            })
             .unwrap_or_default();
-        Arc::new(Self {
+        let diagnostics = Arc::new(Self {
             path,
             version,
             http: reqwest::Client::builder()
@@ -482,7 +525,12 @@ impl Diagnostics {
                 last_sent: None,
                 generation: 0,
             }),
-        })
+        });
+        if migrate {
+            let state = diagnostics.inner.lock().unwrap();
+            let _ = diagnostics.persist(&state.stored);
+        }
+        diagnostics
     }
 
     fn persist(&self, data: &Stored) -> Result<(), AppError> {
@@ -512,7 +560,6 @@ impl Diagnostics {
         let state = self.inner.lock().unwrap();
         DiagnosticSettings {
             enabled: state.stored.enabled,
-            last_id: state.stored.last_id.clone(),
         }
     }
 
@@ -522,7 +569,6 @@ impl Diagnostics {
             if state.stored.enabled != enabled {
                 let updated = Stored {
                     enabled,
-                    last_id: None,
                     events: Vec::new(),
                 };
                 self.persist(&updated)?;
@@ -543,15 +589,15 @@ impl Diagnostics {
             if !state.stored.enabled || epoch != state.generation {
                 return;
             }
+            if state.stored.events.iter().any(|e| e.diagnostic_id == row.diagnostic_id && e.step == row.step) {
+                return;
+            }
             while state.stored.events.len() >= LIMIT {
                 let oldest = state.stored.events[0].diagnostic_id.clone();
                 state
                     .stored
                     .events
                     .retain(|event| event.diagnostic_id != oldest);
-            }
-            if row.step == 1 {
-                state.stored.last_id = Some(row.diagnostic_id.clone());
             }
             state.stored.events.push(row);
             let _ = self.persist(&state.stored);
@@ -654,6 +700,10 @@ fn sanitize_token(raw: &str, max_len: usize) -> Option<String> {
 
 pub fn file_extension(name_or_url: &str) -> Option<String> {
     let clean = name_or_url.trim().split(['?', '#']).next()?;
+    let authority = clean.split_once("://").map(|(_, rest)| rest).or_else(|| clean.strip_prefix("//"));
+    if authority.is_some_and(|rest| !rest.contains('/')) {
+        return None;
+    }
     let tail = clean.rsplit(['/', '\\']).next()?;
     let (_, ext) = tail.rsplit_once('.')?;
     let ext = ext.to_ascii_lowercase();
@@ -1074,6 +1124,17 @@ pub fn capture_mpv_format(mpv: &crate::player::ffi::Mpv, snapshot: &Snapshot) ->
     fmt
 }
 
+// libmpv reports both "mpv 0.41.0" and "mpv v0.41.0". Discard build
+// suffixes and never include the raw version string in diagnostics.
+fn normalized_engine_version(raw: &str) -> Option<String> {
+    let version = raw.strip_prefix("mpv ").unwrap_or(raw);
+    let version = version.strip_prefix('v').unwrap_or(version).split('-').next()?;
+    (version.len() <= 24
+        && version.contains('.')
+        && version.split('.').all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit())))
+        .then(|| version.to_owned())
+}
+
 fn codec(snapshot: Option<&Snapshot>, kind: &str) -> Option<String> {
     let tracks = &snapshot?.tracks;
     let track = tracks
@@ -1121,6 +1182,88 @@ fn failure_cause(root: &Event) -> String {
     }
 }
 
+fn failure_step(row: &Event) -> &'static str {
+    if row.stage == "resolve_source" { return "resolve_source"; }
+    if row.error_domain.as_deref() == Some("player_worker") {
+        return match row.worker_error.as_deref() {
+            Some("mpv_library_missing" | "mpv_renderer_missing" | "mpv_runtime" | "mpv_runtime_inaccessible"
+                 | "mpv_runtime_load_failed") => "load_runtime",
+            Some("render_platform") => "render_host",
+            _ => "worker",
+        };
+    }
+    if row.http_status.is_some() {
+        return match row.http_status_source.as_deref() {
+            Some("hls_playlist") => "hls_playlist",
+            Some("hls_key") => "hls_key",
+            Some("hls_segment") => "hls_segment",
+            Some("hls_init") => "hls_init",
+            Some("hls_child") => "hls_child",
+            Some("gateway_root") if row.root_request.as_ref().and_then(|r| r.link_refresh.as_ref())
+                .is_some_and(|r| Some(r.retry_status) == row.http_status) => "refreshed_stream",
+            Some("gateway_root") => "root_stream",
+            Some("mpv_log") => "mpv_http",
+            _ => "unknown",
+        };
+    }
+    if row.gateway_error.as_deref() == Some("HTTP_NETWORK") {
+        use crate::settings::NetworkFailure::*;
+        return match row.network_failure {
+            Some(Connect | ConnectionRefused | ConnectTimeout | Unreachable) => "network_connect",
+            Some(RequestTimeout) => "network_timeout",
+            _ => "network_request",
+        };
+    }
+    if matches!(row.gateway_error.as_deref(), Some("STREAM_INTERRUPTED" | "RANGE_CHANGED")) {
+        return "read_stream";
+    }
+    match row.what {
+        Some(-17 | -13) if row.opening_body.as_deref() == Some("html") => "html_body",
+        Some(-17 | -13) if row.opening_body.as_deref() == Some("empty") => "empty_body",
+        Some(-17) => "probe_format",
+        Some(-14) => "audio_output",
+        Some(-15) => "video_output",
+        Some(-13) if row.stage == "open_input" => "open_input",
+        _ => "unknown",
+    }
+}
+
+fn breadcrumbs(rows: &[Event]) -> Vec<serde_json::Value> {
+    use serde_json::json;
+    let mut crumbs = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut push = |at: u64, message: &str, data: serde_json::Value| {
+        if seen.insert((at, message.to_owned(), data["step"].as_u64())) {
+            crumbs.push((at, json!({"category":"playback","message":message,
+                "timestamp":at as f64 / 1000.0,"data":data})));
+        }
+    };
+    for row in rows {
+        if let Some(timing) = &row.timing {
+            push(timing.resolve_at_ms, "resolve_source", json!({}));
+            if let Some(at) = timing.open_at_ms { push(at, "open_input", json!({})); }
+            if let Some(at) = timing.restart_at_ms { push(at, "playback_restart", json!({})); }
+        }
+        if let Some(retry) = row.root_request.as_ref().and_then(|r| r.link_refresh.as_ref()) {
+            push(retry.denied_at_ms, "access_denied", json!({"status":retry.denied_status,
+                "route":retry.denied_route,"signed_expiry":retry.denied_expiry}));
+            push(retry.retry_at_ms, "link_refresh", json!({"target_route":retry.target_route,
+                "signed_expiry":retry.target_expiry,"link_refresh_result":row.link_refresh_result,"retry_status":retry.retry_status}));
+        }
+        let mut data = json!(row);
+        if row.event == "failure" { data["failure_step"] = json!(failure_step(row)); }
+        push(row.occurred_at_ms, &row.event, data);
+    }
+    crumbs.sort_by_key(|(at, _)| *at);
+    crumbs.into_iter().map(|(_, value)| value).collect()
+}
+
+fn root_failure<'a>(rows: impl Iterator<Item = &'a Event>) -> Option<&'a Event> {
+    // Keep the first failure at equal evidence priority, including after retry.
+    rows.filter(|row| row.event == "failure")
+        .min_by_key(|row| std::cmp::Reverse(failure_priority(row)))
+}
+
 fn envelope(rows: &[Event], verification: bool) -> Option<String> {
     use serde_json::json;
     let end = rows.last()?;
@@ -1128,20 +1271,14 @@ fn envelope(rows: &[Event], verification: bool) -> Option<String> {
     if end.event != "failed" && !(end.event == "recovered" && id.as_bytes()[0] < 13) {
         return None;
     }
-    let mut root: Option<&Event> = None;
-    for row in rows.iter().filter(|row| row.event == "failure") {
-        if root.is_none_or(|best| failure_priority(row) > failure_priority(best)) {
-            root = Some(row);
-        }
-    }
-    let root = root?;
+    let root = root_failure(rows.iter())?;
     let cause = failure_cause(root);
-    let crumbs: Vec<_> = rows.iter().map(|row| json!({
-        "category":"playback","message":row.event,"timestamp":row.occurred_at_ms as f64/1000.0,"data":row
-    })).collect();
+    let step = failure_step(root);
+    let crumbs = breadcrumbs(rows);
+    let provider = root.provider.as_deref().filter(|p| crate::accounts::PROVIDERS.contains(p));
     let id = id.simple().to_string();
     let mut tags = json!({"engine":root.engine,"device":root.device,"stage":root.stage,"source":root.source,
-        "result":end.event,"cause":cause});
+        "result":end.event,"cause":cause,"playback_schema":"2","failure_step":step});
     let mut failures = rows.iter().filter(|row| row.event == "failure");
     tags["failure_count"] = json!(failures.clone().count().to_string());
     tags["fallback_used"] = json!(rows.iter().any(|row| row.event == "fallback_started").to_string());
@@ -1149,19 +1286,27 @@ fn envelope(rows: &[Event], verification: bool) -> Option<String> {
         tags["last_failure_engine"] = json!(last.engine);
         tags["last_failure_cause"] = json!(failure_cause(last));
     }
+    if let Some(source) = &root.http_status_source {
+        tags["http_status_source"] = json!(source);
+    }
+    if let (Some(status), Some(role)) = (root.first_upstream_status, &root.first_upstream_role) {
+        tags["first_upstream_status"] = json!(status.to_string());
+        tags["first_upstream_role"] = json!(role);
+    }
     if let Some(kind) = root.network_failure {
         tags["network_failure"] = json!(kind);
     }
     if let Some(range) = &root.last_range_result {
         tags["last_range_result"] = json!(range);
     }
-    if let Some(outcome) = &root.last_auth_refresh {
+    if let Some(outcome) = root.link_refresh_result {
+        tags["link_refresh_result"] = json!(outcome);
         tags["last_auth_refresh"] = json!(outcome);
     }
     if let Some(shape) = &root.opening_body {
         tags["opening_body"] = json!(shape);
     }
-    if let Some(provider) = &root.provider {
+    if let Some(provider) = provider {
         tags["provider"] = json!(provider);
     }
     if let Some(video_codec) = &root.video_codec {
@@ -1192,7 +1337,8 @@ fn envelope(rows: &[Event], verification: bool) -> Option<String> {
         "level":if end.event=="failed" {"error"} else {"info"},
         "release":format!("boxplayer-{}@{}",end.device,end.app_version),
         "message":format!("Playback {} at {}: {}",end.event,root.stage,cause),
-        "fingerprint":["playback",end.device,end.event,root.engine,root.stage,cause],
+        "fingerprint":[if verification { "playback-verification" } else { "playback" },
+            "v2",end.device,end.event,root.source,provider.unwrap_or("none"),root.engine,root.stage,step,cause],
         "tags":tags,
         "contexts":{"playback":root},"breadcrumbs":{"values":crumbs}
     });
@@ -1204,7 +1350,7 @@ fn envelope(rows: &[Event], verification: bool) -> Option<String> {
     ))
 }
 
-fn now_ms() -> u64 {
+pub(crate) fn now_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
@@ -1243,7 +1389,42 @@ pub fn url_length_bucket(url: &str) -> Option<String> {
     }.into())
 }
 
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub(crate) struct PlaybackTiming {
+    pub resolve_at_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub open_at_ms: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub restart_at_ms: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_wait_count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub longest_cache_wait_ms: Option<u32>,
+    #[serde(skip)]
+    waiting_since: Option<Instant>,
+}
+
+impl PlaybackTiming {
+    pub(crate) fn started(resolve_at_ms: u64) -> Self {
+        Self { resolve_at_ms, ..Default::default() }
+    }
+
+    // Reuse the existing paused-for-cache observation. It is not a decoder hang.
+    pub(crate) fn observe_wait(&mut self, waiting: bool, now: Instant) {
+        if !waiting {
+            self.waiting_since = None;
+        } else if let Some(start) = self.waiting_since {
+            let ms = now.saturating_duration_since(start).as_millis().min(u32::MAX as u128) as u32;
+            self.longest_cache_wait_ms = Some(self.longest_cache_wait_ms.unwrap_or(0).max(ms));
+        } else {
+            self.waiting_since = Some(now);
+            self.cache_wait_count = Some(self.cache_wait_count.unwrap_or(0).saturating_add(1));
+        }
+    }
+}
+
 pub struct Incident {
+    session: Option<uuid::Uuid>,
     diagnostics: Arc<Diagnostics>,
     generation: u64,
     id: String,
@@ -1275,14 +1456,22 @@ pub fn resolve_error_code(code: &str) -> String {
 
 #[derive(Clone, Debug, Default)]
 pub struct FailureContext {
+    pub(crate) root_request: Option<crate::gateway::RootRequestTrace>,
+    pub(crate) retry_kind: Option<&'static str>,
+    pub(crate) output_dropped_frames: Option<u64>,
+    pub(crate) decoder_dropped_frames: Option<u64>,
+    pub(crate) av_sync_ms: Option<i32>,
+    pub(crate) cache_duration_ms: Option<u32>,
     pub http_status: Option<u16>,
+    pub http_status_source: Option<&'static str>,
+    pub first_upstream_failure: Option<(u16, &'static str)>,
     pub last_http_status: Option<u16>,
     pub last_range_result: Option<String>,
     pub gateway_error: Option<String>,
     pub network_failure: Option<crate::settings::NetworkFailure>,
     pub content_category: Option<String>,
     pub opening_body: Option<String>,
-    pub last_auth_refresh: Option<String>,
+    pub(crate) link_refresh_result: Option<LinkRefreshResult>,
     pub redirect_count: Option<u8>,
     pub response_ms: Option<u32>,
     pub range_supported: Option<bool>,
@@ -1291,6 +1480,25 @@ pub struct FailureContext {
 }
 
 impl FailureContext {
+    pub(crate) fn capture_output(&mut self, mpv: &crate::player::ffi::Mpv) {
+        self.output_dropped_frames = mpv.json("frame-drop-count").and_then(|n| n.as_u64());
+        self.decoder_dropped_frames = mpv.json("decoder-frame-drop-count").and_then(|n| n.as_u64());
+        self.av_sync_ms = mpv.number("avsync").filter(|v| v.is_finite()).map(|v| (v * 1000.0).round() as i32);
+        self.cache_duration_ms = mpv.number("demuxer-cache-duration")
+            .filter(|v| v.is_finite() && *v >= 0.0).map(|v| (v * 1000.0).round() as u32);
+    }
+
+    pub(crate) fn supplement_mpv_error(&mut self, class: Option<&'static str>) {
+        let Some(class) = class else { return };
+        if self.gateway_error.is_some() || self.http_status.is_some() { return; }
+        if let Some(status) = class.strip_prefix("http_").and_then(|s| s.parse::<u16>().ok()) {
+            self.http_status = Some(status);
+            self.http_status_source = Some("mpv_log");
+        } else {
+            self.gateway_error = Some(class.to_owned());
+        }
+    }
+
     pub fn from_gateway(
         diag: Option<crate::gateway::GatewayDiagnostic>,
         elapsed_ms: Option<u32>,
@@ -1301,11 +1509,22 @@ impl FailureContext {
         };
         if let Some(diag) = diag {
             ctx.http_status = diag.http_status;
+            ctx.http_status_source = diag.http_status_source;
+            ctx.first_upstream_failure = diag.first_upstream_failure;
             ctx.gateway_error = diag.gateway_error;
             ctx.network_failure = diag.network_failure;
             ctx.opening_body = diag.opening_body.map(str::to_owned);
-            ctx.last_auth_refresh = diag.last_auth_refresh.map(str::to_owned);
+            ctx.link_refresh_result = diag.last_auth_refresh.map(|label| match label {
+                "disabled" => LinkRefreshResult::Disabled,
+                "resolve_failed" => LinkRefreshResult::ResolveFailed,
+                "origin_changed" => LinkRefreshResult::OriginChanged,
+                "url_changed" => LinkRefreshResult::UrlChanged,
+                "headers_changed" => LinkRefreshResult::HeadersChanged,
+                "unchanged" => LinkRefreshResult::Unchanged,
+                _ => LinkRefreshResult::Unknown,
+            });
             if let Some(resp) = diag.response {
+                ctx.root_request = resp.request;
                 ctx.last_http_status = Some(resp.status);
                 ctx.last_range_result = resp.range_result.map(str::to_owned);
                 ctx.content_category = resp.content_category.map(str::to_owned);
@@ -1418,6 +1637,17 @@ impl Incident {
         worker_error: Option<&'static str>,
     ) -> Option<Self> {
         let diagnostics = app.try_state::<Arc<Diagnostics>>()?.inner().clone();
+        let mut incident = Self::for_snapshot(diagnostics, snapshot, media_url, worker_error)?;
+        incident.record_detailed("failure", stage, code, Some(snapshot), ctx);
+        Some(incident)
+    }
+
+    fn for_snapshot(
+        diagnostics: Arc<Diagnostics>,
+        snapshot: &Snapshot,
+        media_url: &str,
+        worker_error: Option<&'static str>,
+    ) -> Option<Self> {
         let generation = {
             let state = diagnostics.inner.lock().unwrap();
             if !state.stored.enabled {
@@ -1425,43 +1655,19 @@ impl Incident {
             }
             state.generation
         };
-        let provider = if !snapshot.source_id.is_empty() {
-            app.try_state::<crate::commands::Backend>()
-                .and_then(|backend| backend.accounts.list().ok())
-                .and_then(|accounts| {
-                    accounts
-                        .into_iter()
-                        .find(|a| a.id == snapshot.source_id)
-                        .map(|a| a.provider_id)
-                })
-        } else {
-            None
+        use crate::player::PlaybackSource;
+        let provider = snapshot.diagnostic_provider.clone();
+        let source = match snapshot.playback_source {
+            PlaybackSource::MediaServer => "media_server",
+            PlaybackSource::Web => "web",
+            PlaybackSource::Local => "local",
+            PlaybackSource::Cloud => "cloud",
+            PlaybackSource::Nas => "nas",
+            PlaybackSource::Unknown if snapshot.server_playback.is_some() => "media_server",
+            PlaybackSource::Unknown => "unknown",
         };
-        let source = if snapshot.server_playback.is_some()
-            || matches!(provider.as_deref(), Some("emby" | "jellyfin" | "plex"))
-        {
-            "media_server"
-        } else if matches!(
-            provider.as_deref(),
-            Some("smb" | "nfs" | "ftp" | "webdav" | "alist" | "openlist")
-        ) || media_url.starts_with("smb://")
-            || media_url.starts_with("nfs://")
-            || media_url.starts_with("ftp://")
-            || media_url.starts_with("webdav://")
-            || media_url.starts_with("dav://")
-            || media_url.starts_with("davs://")
-        {
-            "nas"
-        } else if provider.is_some() {
-            "cloud"
-        } else if media_url.starts_with("file://") {
-            "local"
-        } else if media_url.starts_with("https://") || media_url.starts_with("http://") {
-            "web"
-        } else {
-            "unknown"
-        };
-        let mut incident = Self {
+        Some(Self {
+            session: uuid::Uuid::parse_str(&snapshot.session_id).ok(),
             diagnostics,
             generation,
             id: uuid::Uuid::new_v4().to_string(),
@@ -1476,9 +1682,7 @@ impl Incident {
             terminal: false,
             last_position: None,
             progress: 0.0,
-        };
-        incident.record_detailed("failure", stage, code, Some(snapshot), ctx);
-        Some(incident)
+        })
     }
 
     fn record(&mut self, event: &str, stage: &str, code: Option<i32>, snapshot: Option<&Snapshot>) {
@@ -1545,6 +1749,14 @@ impl Incident {
             self.generation,
             Event {
                 diagnostic_id: self.id.clone(),
+                playback_session_id: self.session,
+                output_dropped_frames: ctx.output_dropped_frames,
+                decoder_dropped_frames: ctx.decoder_dropped_frames,
+                av_sync_ms: ctx.av_sync_ms,
+                cache_duration_ms: ctx.cache_duration_ms,
+                timing: snapshot.map(|s| s.timing.clone()).filter(|timing| timing.resolve_at_ms > 0),
+                root_request: ctx.root_request,
+                retry_kind: ctx.retry_kind.map(str::to_owned),
                 step: self.step,
                 occurred_at_ms: now_ms(),
                 event: event.into(),
@@ -1559,13 +1771,16 @@ impl Incident {
                     .or_else(|| code.map(|_| "mpv".to_owned())),
                 what: code,
                 http_status: ctx.http_status,
+                http_status_source: ctx.http_status_source.map(str::to_owned),
+                first_upstream_status: ctx.first_upstream_failure.map(|(status, _)| status),
+                first_upstream_role: ctx.first_upstream_failure.map(|(_, role)| role.to_owned()),
                 last_http_status: ctx.last_http_status,
                 last_range_result: ctx.last_range_result,
                 gateway_error: ctx.gateway_error,
                 network_failure: ctx.network_failure,
                 content_category: ctx.content_category,
                 opening_body: ctx.opening_body,
-                last_auth_refresh: ctx.last_auth_refresh,
+                link_refresh_result: ctx.link_refresh_result,
                 redirect_count: ctx.redirect_count,
                 response_ms: ctx.response_ms,
                 range_supported: ctx.range_supported,
@@ -1600,27 +1815,24 @@ impl Incident {
                 hw_decode: media.hw_decode,
                 fps: media.fps,
                 bitrate_bucket: media.bitrate_bucket,
-                engine_version: snapshot.and_then(|s| {
-                    let version = s
-                        .engine_version
-                        .trim_start_matches("mpv ")
-                        .split('-')
-                        .next()?;
-                    (version.len() <= 24
-                        && version.contains('.')
-                        && version.bytes().all(|b| b.is_ascii_digit() || b == b'.'))
-                    .then(|| version.to_owned())
-                }),
+                engine_version: snapshot.and_then(|s| normalized_engine_version(&s.engine_version)),
                 width: media.width,
                 height: media.height,
             },
         );
     }
 
-    pub fn retry(&mut self) {
+    pub fn retry(&mut self, kind: &'static str) {
         self.last_position = None;
         self.progress = 0.0;
-        self.record("fallback_started", "restart", None, None);
+        self.record_detailed("fallback_started", "restart", None, None, FailureContext {
+            retry_kind: Some(kind), ..Default::default()
+        });
+    }
+
+    pub fn recovered(mut self, snapshot: &Snapshot, ctx: FailureContext) {
+        self.terminal = true;
+        self.record_detailed("recovered", "during_playback", None, Some(snapshot), ctx);
     }
 
     pub fn finish(mut self, event: &str, stage: &str) {
@@ -1683,8 +1895,25 @@ pub fn playback_diagnostics_set_enabled(
 }
 
 #[cfg(test)]
+#[path = "playback_verification.rs"]
+mod verification;
+
+#[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn engine_version_keeps_only_nonempty_numeric_components() {
+        for raw in ["mpv v0.41.0", "mpv 0.41.0", "v0.41.0", "0.41.0", "mpv v0.41.0-27-gabc123"] {
+            assert_eq!(normalized_engine_version(raw).as_deref(), Some("0.41.0"));
+        }
+        assert_eq!(normalized_engine_version("mpv 0.40").as_deref(), Some("0.40"));
+        for raw in ["", "mpv v", "mpv v0", "mpv .", "mpv .41.0", "mpv v0..0", "0.41.",
+                    "mpv vv0.41.0", "mpv mpv 0.41.0", "mpv v0.41.0 private", "private.0",
+                    "mpv v０.41.0", "mpv v0.41.0/private", "v12345678901234567890123.0"] {
+            assert_eq!(normalized_engine_version(raw), None);
+        }
+    }
 
     #[test]
     fn worker_errors_are_bounded_and_grouped_without_fake_mpv_codes() {
@@ -1815,7 +2044,43 @@ mod tests {
     }
 
     #[test]
-    fn network_failure_keeps_the_existing_issue_fingerprint() {
+    fn hls_gateway_and_mpv_log_statuses_stay_distinct() {
+        let mut ctx = FailureContext::from_gateway(Some(crate::gateway::GatewayDiagnostic {
+            http_status: Some(500),
+            http_status_source: Some("hls_key"),
+            first_upstream_failure: Some((503, "hls_playlist")),
+            response: Some(crate::gateway::ProxyResponseMeta { status: 200, ..Default::default() }),
+            ..Default::default()
+        }), None);
+        ctx.supplement_mpv_error(Some("http_502"));
+        let failure = Event {
+            diagnostic_id: uuid::Uuid::new_v4().to_string(),
+            event: "failure".into(),
+            http_status: ctx.http_status,
+            http_status_source: ctx.http_status_source.map(str::to_owned),
+            first_upstream_status: ctx.first_upstream_failure.map(|(status, _)| status),
+            first_upstream_role: ctx.first_upstream_failure.map(|(_, role)| role.to_owned()),
+            last_http_status: ctx.last_http_status,
+            ..Default::default()
+        };
+        let mut terminal = failure.clone();
+        terminal.event = "failed".into();
+        let payload = envelope(&[failure, terminal], true).unwrap();
+        let event: serde_json::Value = serde_json::from_str(payload.lines().nth(2).unwrap()).unwrap();
+        assert_eq!(event["tags"]["cause"], "http_500");
+        assert_eq!(event["tags"]["http_status_source"], "hls_key");
+        assert_eq!(event["tags"]["first_upstream_status"], "503");
+        assert_eq!(event["tags"]["first_upstream_role"], "hls_playlist");
+        assert_eq!(event["contexts"]["playback"]["last_http_status"], 200);
+        let mut log_only = FailureContext::default();
+        log_only.supplement_mpv_error(Some("http_500"));
+        assert_eq!(log_only.http_status, Some(500));
+        assert_eq!(log_only.http_status_source, Some("mpv_log"));
+        assert!(log_only.first_upstream_failure.is_none());
+    }
+
+    #[test]
+    fn network_failure_preserves_the_gateway_cause() {
         let failure = Event {
             diagnostic_id: uuid::Uuid::new_v4().to_string(),
             event: "failure".into(),
@@ -1841,11 +2106,14 @@ mod tests {
         let ctx = FailureContext::from_gateway(
             Some(crate::gateway::GatewayDiagnostic {
                 http_status: None,
+                http_status_source: None,
+                first_upstream_failure: None,
                 gateway_error: Some("STREAM_INTERRUPTED".into()),
                 network_failure: None,
                 opening_body: Some("mp4"),
                 last_auth_refresh: Some("headers_changed"),
                 response: Some(crate::gateway::ProxyResponseMeta {
+                    request: None,
                     status: 206,
                     content_category: Some("video"),
                     redirect_count: 1,
@@ -1875,7 +2143,7 @@ mod tests {
             "gateway_error": ctx.gateway_error,
             "content_category": ctx.content_category,
             "opening_body": ctx.opening_body,
-            "last_auth_refresh": ctx.last_auth_refresh,
+            "last_auth_refresh": ctx.link_refresh_result,
             "redirect_count": ctx.redirect_count,
             "response_ms": ctx.response_ms,
             "range_supported": ctx.range_supported,
@@ -1973,6 +2241,10 @@ mod tests {
             Some("rmvb")
         );
         assert_eq!(file_extension("challenge.html"), None);
+        assert_eq!(file_extension("https://media.top?name=/test.mp4"), None);
+        assert_eq!(file_extension("//media.one#clip.mkv"), None);
+        assert_eq!(file_extension("https://media.work/"), None);
+        assert_eq!(file_extension("https://media.work/archive.mkv/"), None);
 
         // Pre-playback Jellyfin MediaSource parsing
         let source = serde_json::json!({

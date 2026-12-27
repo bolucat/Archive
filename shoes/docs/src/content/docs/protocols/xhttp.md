@@ -42,6 +42,36 @@ END_STREAM. A clean EOF already queued to the application remains clean. Retaine
 application bytes still count against byte limits, so a replacement can connect
 while its download waits for the old reader to consume or release those bytes.
 
+## Connection pool
+
+`pool` bounds idle retention and connections: `max_connections` for H2/H3 and
+`max_h1_connections` for H1. New sessions are refused when no connection has room
+for them and no other may be opened. A session's upload and download may use
+different connections of the same route.
+
+`limits.max_requests_per_connection` bounds the requests running at the same time on
+an H2/H3 connection. `global_settings.max_streams_per_connection` and the peer's stream
+limit can lower it. Split modes need room for two requests: two H1 connections, or
+`pool.max_connections` times the lower configured limit of at least 2 for H2/H3.
+Stream-one needs only one, including REALITY's automatic mode.
+
+The client replaces a connection when it reaches one of these `pool` limits:
+
+- `rotate_after_requests`: HTTP requests sent on the connection, including every
+  packet POST. Default: `600-900`.
+- `rotate_after_secs`: age of the connection. Default: `1800-3000`.
+- `rotate_after_sessions`: proxied connections that used it. Default: unlimited.
+
+Each limit is a number or a `min-max` range, from which every connection draws its
+own value. As in Xray, `600-900` means 600 to 899. `0` selects the default and `-1`
+turns the limit off.
+
+A connection that reached a limit finishes its running requests and then closes.
+Uploads move to the new connection once it is ready. Until then, or if it fails,
+they stay on the old one, which can therefore exceed its limits. The old
+connection does not count towards `max_connections`. A connection that the server
+is closing does, until its requests finish.
+
 ## Request layout
 
 Match the Xray server's session and sequence locations, padding settings and
@@ -174,16 +204,6 @@ reads numbered data headers and cookies before the body.
   setup/header deadlines and packet inactivity remain bounded by default.
   An inner TLS client with no explicit `sni_hostname` does not send wire SNI,
   but still verifies the certificate against the proxy hop address.
-  `pool` bounds connections and idle retention.
-  Split legs may use different carriers on the same selected route. H2/H3 admission
-  respects peer stream capacity; draining carriers retain their connection slots.
-  A full pool refuses new sessions rather than exceeding its configured cap.
-  Split modes require at least two effective request lanes: two H1 connections,
-  or `pool.max_connections * effective_requests_per_connection >= 2` for H2/H3.
-  The effective per-connection limit is the smaller of
-  `limits.max_requests_per_connection` and `global_settings.max_streams_per_connection`
-  when the latter is configured. Peer stream limits can reduce runtime capacity further.
-  Stream-one needs only one lane, including REALITY's automatic mode.
 - Server `x_padding_bytes` is an acceptance range, independent of
   `server_max_header_bytes` (8192 by default). A wide range can accept clients
   using smaller padding without raising the header cap. To use larger Referer
@@ -321,7 +341,8 @@ reads numbered data headers and cookies before the body.
   to slow destinations can therefore fail despite bounded server backpressure.
   Prefer H2/H3 or a streaming mode for these clients; disabling GC is not a production fix.
 - Only clients can configure request layout, padding obfuscation and session ID
-  generation. Shoes does not support separate downloads, full XMUX policy or
+  generation. Shoes does not support separate download settings, randomized
+  XMUX pool sizes or connection selection, a configurable XMUX keepalive, or
   legacy Vision over XHTTP. Public CDN compatibility is not implied.
 - REALITY XHTTP interoperates with Xray 26.10.29 in both directions over H2,
   including all three modes and `auto`. REALITY prefers X25519MLKEM768 with

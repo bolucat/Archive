@@ -15,14 +15,35 @@ describe('PlaybackDiagnosticSettings unified anonymous reporting', () => {
     vi.clearAllMocks()
   })
 
+  it.each([
+    { english: false, scope: '播放和网络诊断信息及基本使用统计', excluded: '片名、完整播放地址或账号凭据' },
+    { english: true, scope: 'playback and network diagnostics and basic usage statistics', excluded: 'media titles, full playback URLs, and account credentials' },
+  ])('explains anonymous reporting without vendor names (english=$english)', async ({ english, scope, excluded }) => {
+    // Older native builds may still return history. Never expose it in the UI.
+    vi.mocked(nativeCall).mockResolvedValueOnce({
+      enabled: true, lastId: 'obsolete-id',
+      recentFailures: [{ diagnosticId: 'obsolete-id', occurredAtMs: 1800000000000, httpStatus: 403 }],
+    })
+    const wrapper = mount(PlaybackDiagnosticSettings, { props: { english } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(scope)
+    expect(wrapper.text()).toContain(excluded)
+    expect(wrapper.text()).not.toMatch(/sentry|posthog|obsolete|HTTP 403|诊断编号|diagnostic ID|最近的播放失败|recent playback failures/i)
+    expect(wrapper.find('details').exists()).toBe(false)
+    expect(wrapper.findAll('button')).toHaveLength(1)
+    expect(wrapper.get('button').attributes('role')).toBe('switch')
+    wrapper.unmount()
+  })
+
   it('renders a single default-on anonymous reporting switch and toggles all telemetry together', async () => {
     const call = vi.mocked(nativeCall)
     call.mockImplementation(async (command: string, args?: Record<string, unknown>) => {
       if (command === 'playback_diagnostics_settings') {
-        return { enabled: true, lastId: 'diag-123' }
+        return { enabled: true }
       }
       if (command === 'playback_diagnostics_set_enabled') {
-        return { enabled: Boolean(args?.enabled), lastId: args?.enabled ? 'diag-123' : null }
+        return { enabled: Boolean(args?.enabled) }
       }
       return ''
     })
@@ -42,6 +63,7 @@ describe('PlaybackDiagnosticSettings unified anonymous reporting', () => {
 
     expect(call).toHaveBeenCalledWith('playback_diagnostics_set_enabled', { enabled: false })
     expect(wrapper.find('[data-testid="anonymous-reporting-switch"]').attributes('aria-checked')).toBe('false')
-    expect(wrapper.text()).not.toContain('最近的诊断编号')
+    expect(wrapper.findAll('button')).toHaveLength(1)
+    wrapper.unmount()
   })
 })

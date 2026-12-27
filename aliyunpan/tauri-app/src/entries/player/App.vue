@@ -770,7 +770,7 @@ onUnmounted(() => { window.removeEventListener('keydown', key, true); if (hideTi
 .soia-loading{position:absolute;inset:0;pointer-events:none}
 .soia-playback-failure { margin: auto; padding: 0 24px; text-align: center; color: #fff; }
 .soia-playback-error { max-width: min(460px, calc(100vw - 48px)); margin: 0 auto 14px; font-size: 14px; line-height: 1.55; }
-.soia-failure-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.soia-failure-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
 .soia-retry-btn { color: var(--bp-brand-on-primary, #1a0d02); background: var(--primary, #f3903f); border: 1px solid transparent; border-radius: var(--bp-radius-sm); padding: 8px 16px; font: inherit; font-weight: 500; cursor: pointer; transition: opacity .15s; }
 .soia-retry-btn:hover:not(:disabled) { opacity: .9; }
 .soia-retry-btn:disabled { opacity: .55; cursor: default; }

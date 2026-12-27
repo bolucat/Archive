@@ -2,10 +2,10 @@
 mod anytls;
 #[path = "cases/integration/anytls_uot_integration.rs"]
 mod anytls_uot;
+#[path = "cases/integration/connection_relay.rs"]
+mod connection_relay;
 #[path = "cases/integration/fake_dns.rs"]
 mod fake_dns;
-#[path = "cases/integration/h2mux_integration.rs"]
-mod h2mux;
 #[path = "cases/integration/h2mux_backpressure.rs"]
 mod h2mux_backpressure;
 #[path = "cases/integration/h2mux_connection_reuse.rs"]
@@ -18,6 +18,8 @@ mod hostname_sniffing;
 mod http2_proxy;
 #[path = "cases/integration/http_host_sniffing.rs"]
 mod http_host_sniffing;
+#[path = "cases/http_proxy_support.rs"]
+mod http_proxy_support;
 #[path = "cases/integration/hysteria2_integration.rs"]
 mod hysteria2;
 #[path = "cases/integration/hysteria2_udp_integration.rs"]

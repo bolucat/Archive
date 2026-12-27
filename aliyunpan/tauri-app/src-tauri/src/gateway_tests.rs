@@ -141,6 +141,19 @@ pub(crate) async fn fixture() -> Fixture {
         )
         .route("/expired", get(|| async { StatusCode::FORBIDDEN }))
         .route("/unauthorized", get(|| async { StatusCode::UNAUTHORIZED }))
+        .route("/startup-truncated", get(|| async {
+            let stream = async_stream::stream! {
+                yield Ok::<_, std::io::Error>(axum::body::Bytes::new());
+                tokio::time::sleep(Duration::from_millis(30)).await;
+                yield Err(std::io::Error::from(std::io::ErrorKind::ConnectionReset));
+            };
+            Response::builder()
+                .status(StatusCode::PARTIAL_CONTENT)
+                .header("content-type", "application/octet-stream")
+                .header("content-length", 65536)
+                .header("content-range", "bytes 0-65535/65536")
+                .body(Body::from_stream(stream)).unwrap()
+        }))
         .route("/startup-unavailable", get(|| async { StatusCode::SERVICE_UNAVAILABLE }))
         .route(
             "/redirect",
@@ -532,6 +545,39 @@ async fn cancelling_before_registration_prevents_the_request_from_starting() {
 }
 
 #[tokio::test]
+async fn only_a_denied_stream_requests_an_alternate_link_and_preserves_range() {
+    let f = fixture().await;
+    let alternate = fixture().await;
+    for replacement in ["/media", "/expired"] {
+        let base = f.base.clone();
+        let second = alternate.base.clone();
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let observed = calls.clone();
+        let gateway = Gateway::with_source_refresh(Arc::new(move |mut media, denied| {
+            observed.lock().unwrap().push(denied);
+            media.url = if denied { format!("{second}{replacement}") } else { format!("{base}/expired") };
+            Box::pin(async move { Ok(media) })
+        }), Arc::new(|media| Ok(media.clone()))).unwrap();
+        let initial = gateway.resolve_queue_item(media(&f.base, "/unused")).await.unwrap();
+        let stream = gateway.register(initial).await.unwrap();
+        let response = Client::new().get(&stream).header("range", "bytes=10-29").send().await.unwrap();
+        if replacement == "/media" {
+            assert_eq!(response.status(), StatusCode::PARTIAL_CONTENT);
+            assert_eq!(response.bytes().await.unwrap().as_ref(), &SAMPLE[10..30]);
+        } else {
+            assert_eq!(response.status(), StatusCode::FORBIDDEN);
+        }
+        assert_eq!(*calls.lock().unwrap(), [false, true]);
+        let diag = gateway.last_diagnostic_snapshot(&stream).await.unwrap();
+        assert_eq!(diag.last_auth_refresh, Some("origin_changed"));
+        let refresh = diag.response.unwrap().request.unwrap().link_refresh.unwrap();
+        assert_eq!(refresh.denied_status, 403);
+        assert_eq!(refresh.retry_status, if replacement == "/media" { 206 } else { 403 });
+        gateway.revoke(&stream).await;
+    }
+}
+
+#[tokio::test]
 async fn proxy_refreshes_expired_url_preserves_range_and_subtitle_identity() {
     let f = fixture().await;
     let g = gateway(&f);
@@ -721,7 +767,7 @@ async fn changed_hls_session_invalidates_old_child_links() {
     let upstream = Url::parse(&format!("{}/hls/master.m3u8", f.base)).unwrap();
     let old = resource.hls.wrap(&local, &upstream, "key.bin").unwrap();
     let old_generation = resource.hls.generation();
-    let old_target = resource.hls.open(old.rsplit('/').next().unwrap()).unwrap();
+    let (old_target, _) = resource.hls.open(old.rsplit('/').next().unwrap()).unwrap();
     let client = Client::new();
     let rejected = client.get(&old).send().await.unwrap();
     assert_eq!(rejected.status(), StatusCode::BAD_GATEWAY);
@@ -815,6 +861,51 @@ pub(crate) async fn hls_fixture_with_segment(segment: Vec<u8>) -> Fixture {
         task,
     }
 }
+#[tokio::test]
+async fn hls_failures_keep_the_first_upstream_status_separate_from_root_metadata() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let router = Router::new()
+        .route("/master", get(|| async {
+            ([("content-type", "application/vnd.apple.mpegurl")],
+             "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=128\nvariant?token=private\n")
+        }))
+        .route("/variant", get(|| async {
+            ([("content-type", "application/vnd.apple.mpegurl")],
+             "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"key\"\n#EXTINF:2,\n#EXT-X-BYTERANGE:80@0\nfirst\n#EXTINF:2,\nnext\n")
+        }))
+        .route("/first", get(|| async { StatusCode::INTERNAL_SERVER_ERROR }))
+        .route("/next", get(|| async { "ok" }));
+    let task = tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    let gateway = Gateway::new(Arc::new(|media| Box::pin(async move { Ok(media) }))).unwrap();
+    let root = gateway.register_test(media(&base, "/master")).await.unwrap();
+    let client = Client::new();
+    let master = client.get(&root).send().await.unwrap().text().await.unwrap();
+    assert!(!master.contains("private"));
+    let playlist = client.get(master.lines().last().unwrap()).send().await.unwrap().text().await.unwrap();
+    let mut segments = playlist.lines().filter(|line| line.starts_with("http:"));
+    let key = playlist.split('"').nth(1).unwrap();
+    assert_eq!(client.get(segments.next().unwrap()).send().await.unwrap().status(), 500);
+    let diag = gateway.last_diagnostic_snapshot(&root).await.unwrap();
+    assert_eq!(diag.http_status, Some(500));
+    assert_eq!(diag.http_status_source, Some("hls_segment"));
+    assert_eq!(diag.response.as_ref().unwrap().status, 200);
+    assert_eq!(diag.response.unwrap().content_category, Some("playlist"));
+    assert_eq!(client.get(segments.next().unwrap()).send().await.unwrap().status(), 200);
+    let diag = gateway.last_diagnostic_snapshot(&root).await.unwrap();
+    assert_eq!(diag.http_status, None);
+    assert_eq!(diag.http_status_source, None);
+    assert_eq!(diag.first_upstream_failure, Some((500, "hls_segment")));
+    assert_eq!(client.get(key).send().await.unwrap().status(), 404);
+    let diag = gateway.last_diagnostic_snapshot(&root).await.unwrap();
+    assert_eq!(diag.http_status, Some(404));
+    assert_eq!(diag.http_status_source, Some("hls_key"));
+    assert_eq!(diag.first_upstream_failure, Some((500, "hls_segment")));
+    assert!(!format!("{diag:?}").contains("private"));
+    gateway.revoke(&root).await;
+    task.abort();
+}
+
 #[tokio::test]
 async fn hls_nested_manifests_keys_maps_and_segments_keep_auth_and_range_but_not_cross_origin_secrets(
 ) {
@@ -1234,6 +1325,10 @@ async fn emby_stream_without_emby_path_or_legacy_headers_retries_403_with_senpla
     assert_eq!(resp1.status(), StatusCode::OK);
     assert_eq!(resp1.text().await.unwrap(), "ok-stream");
     assert_eq!(calls.load(Ordering::SeqCst), 3); // 1 (non-emby) + 1 (403) + 1 (senplayer 200)
+    let trace = gateway.last_diagnostic_snapshot(&emby_url).await.unwrap().response.unwrap().request.unwrap();
+    assert_eq!(trace.user_agent, "compat");
+    assert_eq!(trace.ua_retry_from, Some(403));
+    assert_eq!(trace.access_mode, AccessMode::Header);
 
     // 3. Subsequent stream request to the same Emby host uses "senplayer" immediately (no extra 403)
     let resp2 = Client::new().get(&emby_url).send().await.unwrap();
@@ -1409,6 +1504,7 @@ async fn concurrent_range_body_reassembles_in_parallel_and_records_etag_mismatch
         media: AsyncMutex::new(media(&format!("http://{addr}"), "/concurrent")),
         refresh_lock: AsyncMutex::new(()),
         last_failure: Mutex::new(None),
+        first_upstream_failure: Default::default(),
         last_response: Mutex::new(None),
         opening_body: Default::default(),
         last_auth_refresh: Default::default(),
@@ -1500,6 +1596,42 @@ async fn opening_shape_ignores_seeks_and_detects_html_behind_video_mime() {
 }
 
 #[test]
+fn opening_shape_recognizes_html_after_a_comment_without_matching_an_unrelated_tag() {
+    assert_eq!(opening_shape(b"<!-- edge -->\r\n<!DOCTYPE HTML><html>"), "html");
+    assert_eq!(opening_shape(b"<html5video>"), "other");
+}
+
+#[test]
+fn opening_probe_recognizes_split_headers_and_keeps_only_a_bounded_category() {
+    for (bytes, expected) in [
+        (&b"\xef\xbb\xbf  <!-- edge -->\r\n<Html class=\"private\">"[..], "html"),
+        (b"<!doctype html>", "html"),
+        (b"<HEAD>", "html"),
+        (b"<body class='login'>", "html"),
+        (b"\0\0\0\x18ftyp", "mp4"),
+        (b"#EXTM3U\n", "playlist"),
+        (b"<html5video>", "other"),
+    ] {
+        let label = std::sync::OnceLock::new();
+        {
+            let mut probe = OpeningProbe::new(&label, true);
+            for byte in bytes.chunks(1) {
+                probe.observe(byte);
+            }
+        }
+        assert_eq!(label.get(), Some(&expected));
+    }
+    let label = std::sync::OnceLock::new();
+    OpeningProbe::new(&label, false).observe(b"<html>");
+    assert!(label.get().is_none());
+    let mut probe = OpeningProbe::new(&label, true);
+    probe.observe(&[b' '; OPENING_LIMIT]);
+    probe.observe(b"<html>");
+    assert_eq!(label.get(), Some(&"other"));
+    assert!(probe.prefix.is_empty());
+}
+
+#[test]
 fn opening_shape_only_returns_bounded_categories() {
     assert_eq!(opening_shape(b"\xef\xbb\xbf { \"key\":\"private\"}"), "json_object");
     assert_eq!(opening_shape(b"  []"), "json_array");
@@ -1559,11 +1691,23 @@ async fn network_timeout_preserves_public_errors_and_clears_on_success() {
     let public = serde_json::to_string(&error).unwrap();
     assert!(!public.contains("private"));
     assert!(!public.contains("request_timeout"));
-    record_proxy_outcome(&resource, &Err(error));
+    record_proxy_outcome(&resource, "gateway_root", &Err(error));
     let diag = gateway.last_diagnostic_snapshot(&url).await.unwrap();
     assert_eq!(diag.gateway_error.as_deref(), Some("HTTP_NETWORK"));
     assert_eq!(diag.network_failure, Some(NetworkFailure::RequestTimeout));
-    record_proxy_outcome(&resource, &Ok(Response::new(Body::empty())));
+    record_proxy_outcome(&resource, "gateway_root", &Ok(Response::new(Body::empty())));
     assert!(gateway.last_diagnostic_snapshot(&url).await.is_none());
     gateway.revoke(&url).await;
+}
+
+#[test]
+fn signed_expiry_is_a_hint_only_for_unambiguous_signed_epoch_seconds() {
+    let hint = |query: &str| signed_expiry(&Url::parse(&format!("https://test.invalid/?{query}")).unwrap(), 1_900_000_000);
+    assert_eq!(hint("Signature=a&Expires=1900000000"), "expired_by_clock");
+    assert_eq!(hint("Signature=a&Expires=1900000060"), "within_minute");
+    assert_eq!(hint("Signature=a&Expires=1900000061"), "future_by_clock");
+    for query in ["Expires=1900000000", "Expires=1900000000000&Signature=a", "Signature=a",
+        "Signature=a&Expires=1900000000&Expires=1900000070", "Signature=&Expires=1900000000"] {
+        assert_eq!(hint(query), "unknown");
+    }
 }

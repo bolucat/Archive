@@ -29,10 +29,10 @@ use crate::{
 };
 
 #[derive(Debug)]
-struct Dialer {
-    address: SocketAddr,
-    key: RouteKey,
-    opens: AtomicUsize,
+pub(super) struct Dialer {
+    pub address: SocketAddr,
+    pub key: RouteKey,
+    pub opens: AtomicUsize,
 }
 
 #[async_trait]
@@ -58,7 +58,7 @@ fn client(version: XhttpVersion) -> Arc<Client> {
     configured_client(config, version, XhttpMode::StreamOne)
 }
 
-fn configured_client(
+pub(super) fn configured_client(
     config: XhttpClientConfig,
     version: XhttpVersion,
     mode: XhttpMode,
@@ -292,9 +292,7 @@ async fn idle_routes_are_evicted_and_failed_dials_do_not_fill_the_pool() {
             opens: AtomicUsize::new(0),
         })
     };
-    let unavailable = tokio::net::TcpListener::bind("0.0.0.0:0").await.unwrap();
-    let bad_address = ([127, 0, 0, 1], unavailable.local_addr().unwrap().port()).into();
-    drop(unavailable);
+    let bad_address = shoes_test_support::free_address();
     assert!(client.open(dial(99, bad_address)).await.is_err());
     tokio::time::timeout(HANG_LIMIT, async {
         for key in 0..6 {
@@ -2676,7 +2674,9 @@ async fn h3_peer(
     quinn::Endpoint,
 ) {
     let (outgoing, incoming, server) = quic_pair(limit).await;
-    let carrier = super::carrier::Carrier::quic(outgoing, 8192).await.unwrap();
+    let carrier = super::carrier::Carrier::quic(outgoing, 8192, Default::default())
+        .await
+        .unwrap();
     let driver = h3::server::builder()
         .build(h3_quinn::Connection::new(incoming))
         .await
@@ -2697,7 +2697,9 @@ async fn h3_packet_fin_does_not_write_frames_after_the_payload() {
 
     tokio::time::timeout(HANG_LIMIT, async {
         let (outgoing, incoming, _endpoint) = quic_pair(1).await;
-        let carrier = super::carrier::Carrier::quic(outgoing, 8192).await.unwrap();
+        let carrier = super::carrier::Carrier::quic(outgoing, 8192, Default::default())
+            .await
+            .unwrap();
         let tasks = Arc::new(Tasks::new());
         let memory = Memory::new(Arc::new(Budget::new(Some(4096))), Some(4096));
         let reservation = carrier.reserve().await.unwrap();
@@ -2743,7 +2745,9 @@ async fn h3_packet_upload_inactivity_and_early_or_deferred_ack() {
     tokio::time::timeout(Duration::from_secs(20), async {
         for stalled in [false, true] {
             let (outgoing, incoming, _endpoint) = quic_pair_with_window(2, Some(8192)).await;
-            let carrier = Carrier::quic(outgoing, 8192).await.unwrap();
+            let carrier = Carrier::quic(outgoing, 8192, Default::default())
+                .await
+                .unwrap();
             let mut driver: h3::server::Connection<_, Bytes> = h3::server::builder()
                 .build(h3_quinn::Connection::new(incoming))
                 .await

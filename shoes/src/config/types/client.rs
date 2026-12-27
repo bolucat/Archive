@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::address::NetLocation;
-use crate::h2mux::{H2MuxOptions, ReuseLimits};
+use crate::h2mux::ReuseLimits;
 use crate::option_util::{NoneOrOne, NoneOrSome};
 
 use super::common::{
@@ -38,13 +38,6 @@ pub struct H2MuxConfig {
 }
 
 impl H2MuxConfig {
-    /// Converts this config to H2MuxOptions for the client handler.
-    pub fn to_options(&self) -> H2MuxOptions {
-        H2MuxOptions {
-            padding: self.padding,
-        }
-    }
-
     /// Validates the connection limits and applies their defaults.
     pub(crate) fn reuse_limits(&self) -> std::io::Result<ReuseLimits> {
         let invalid = |message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message);
@@ -63,7 +56,7 @@ impl H2MuxConfig {
 }
 
 /// Accepts `true` for the default settings and `false` or null for no H2MUX, besides a settings map.
-fn deserialize_h2mux<'de, D>(deserializer: D) -> Result<Option<H2MuxConfig>, D::Error>
+pub(super) fn deserialize_h2mux<'de, D>(deserializer: D) -> Result<Option<H2MuxConfig>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
@@ -80,48 +73,6 @@ where
             "h2mux must be true, false or a map of settings",
         )),
     }
-}
-
-/// Custom serializer for ClientProxyConfig::Shadowsocks - flattens config fields
-fn serialize_shadowsocks_client<S>(
-    config: &ShadowsocksConfig,
-    udp_enabled: &bool,
-    serializer: S,
-) -> Result<S::Ok, S::Error>
-where
-    S: serde::Serializer,
-{
-    use serde::ser::SerializeStruct;
-
-    // Only serialize udp_enabled if it's not the default (true)
-    let field_count = if *udp_enabled { 2 } else { 3 };
-    let mut state = serializer.serialize_struct("Shadowsocks", field_count)?;
-    config.serialize_fields(&mut state)?;
-    if !*udp_enabled {
-        state.serialize_field("udp_enabled", udp_enabled)?;
-    }
-    state.end()
-}
-
-/// Custom serializer for ClientProxyConfig::Snell - flattens config fields
-fn serialize_snell_client<S>(
-    config: &ShadowsocksConfig,
-    udp_enabled: &bool,
-    serializer: S,
-) -> Result<S::Ok, S::Error>
-where
-    S: serde::Serializer,
-{
-    use serde::ser::SerializeStruct;
-
-    // Only serialize udp_enabled if it's not the default (true)
-    let field_count = if *udp_enabled { 2 } else { 3 };
-    let mut state = serializer.serialize_struct("Snell", field_count)?;
-    config.serialize_fields(&mut state)?;
-    if !*udp_enabled {
-        state.serialize_field("udp_enabled", udp_enabled)?;
-    }
-    state.end()
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -284,19 +235,21 @@ pub enum ClientProxyConfig {
     },
     #[serde(
         alias = "ss",
-        deserialize_with = "super::shadowsocks::deserialize_shadowsocks_client",
-        serialize_with = "serialize_shadowsocks_client"
+        deserialize_with = "super::shadowsocks::deserialize_shadowsocks_client"
     )]
     Shadowsocks {
+        #[serde(flatten)]
         config: ShadowsocksConfig,
+        #[serde(skip_serializing_if = "is_true")]
         udp_enabled: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        h2mux: Option<H2MuxConfig>,
     },
-    #[serde(
-        deserialize_with = "super::shadowsocks::deserialize_shared",
-        serialize_with = "serialize_snell_client"
-    )]
+    #[serde(deserialize_with = "super::shadowsocks::deserialize_shared")]
     Snell {
+        #[serde(flatten)]
         config: ShadowsocksConfig,
+        #[serde(skip_serializing_if = "is_true")]
         udp_enabled: bool,
     },
     Vless {
@@ -462,6 +415,17 @@ impl ClientProxyConfig {
         matches!(self, ClientProxyConfig::Direct {})
     }
 
+    /// Returns the H2MUX settings when the client enables it.
+    pub(crate) fn h2mux(&self) -> Option<&H2MuxConfig> {
+        match self {
+            Self::Shadowsocks { h2mux, .. }
+            | Self::Vless { h2mux, .. }
+            | Self::Trojan { h2mux, .. }
+            | Self::Vmess { h2mux, .. } => h2mux.as_ref(),
+            _ => None,
+        }
+    }
+
     /// Returns the protocol name for display/error messages
     pub fn protocol_name(&self) -> &str {
         match self {
@@ -610,14 +574,18 @@ pub enum ResolvedClientProxyConfig {
         #[serde(skip_serializing_if = "Option::is_none")]
         password: Option<String>,
     },
-    #[serde(serialize_with = "serialize_shadowsocks_client")]
     Shadowsocks {
+        #[serde(flatten)]
         config: ShadowsocksConfig,
+        #[serde(skip_serializing_if = "is_true")]
         udp_enabled: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        h2mux: Option<H2MuxConfig>,
     },
-    #[serde(serialize_with = "serialize_snell_client")]
     Snell {
+        #[serde(flatten)]
         config: ShadowsocksConfig,
+        #[serde(skip_serializing_if = "is_true")]
         udp_enabled: bool,
     },
     Vless {
@@ -905,34 +873,24 @@ protocol:
             "vless" => "user_id: b0e80a62-8a51-47f0-91f1-f0f7faf8d9d4",
             "vmess" => "cipher: aes-128-gcm\nuser_id: b0e80a62-8a51-47f0-91f1-f0f7faf8d9d4",
             "trojan" => "password: secret",
+            "shadowsocks" => "cipher: aes-128-gcm\npassword: secret",
             _ => unreachable!(),
         };
         format!("type: {protocol}\n{credentials}\nh2mux: {h2mux}")
     }
 
-    fn h2mux(config: &ClientProxyConfig) -> &Option<H2MuxConfig> {
-        match config {
-            ClientProxyConfig::Vless { h2mux, .. }
-            | ClientProxyConfig::Vmess { h2mux, .. }
-            | ClientProxyConfig::Trojan { h2mux, .. } => h2mux,
-            _ => panic!("expected an H2MUX-capable client"),
-        }
-    }
-
     #[test]
     fn h2mux_accepts_a_flag_or_a_map() {
-        for protocol in ["vless", "vmess", "trojan"] {
+        for protocol in ["vless", "vmess", "trojan", "shadowsocks"] {
             let parse = |value| {
                 serde_yaml::from_str::<ClientProxyConfig>(&protocol_with_h2mux(protocol, value))
             };
             for value in ["true", "{}"] {
                 let config = parse(value).unwrap();
-                assert_eq!(h2mux(&config), &Some(H2MuxConfig::default()), "{value}");
-                let saved = serde_yaml::to_string(&config).unwrap();
-                assert!(saved.contains("h2mux: {}"), "{value}: {saved}");
+                assert_eq!(config.h2mux(), Some(&H2MuxConfig::default()), "{value}");
             }
             for value in ["false", "", "null"] {
-                assert_eq!(h2mux(&parse(value).unwrap()), &None, "{value}");
+                assert_eq!(parse(value).unwrap().h2mux(), None, "{value}");
             }
             for (value, message) in [
                 ("{max_stream: 8}", "unknown field `max_stream`"),
@@ -950,7 +908,7 @@ protocol:
         let conflict = "h2mux max_streams cannot be combined with max_connections or min_streams";
         for (value, expected) in [
             ("{}", connections(4, 4)),
-            ("{max_connections: 1}", connections(1, 4)),
+            ("{max_connections: 1, padding: true}", connections(1, 4)),
             ("{min_streams: 8}", connections(4, 8)),
             (
                 "{max_connections: 2, min_streams: 0, max_streams: 0}",
@@ -964,11 +922,13 @@ protocol:
                 Err("h2mux max_connections must be at least 1"),
             ),
         ] {
-            for protocol in ["vless", "vmess", "trojan"] {
+            for protocol in ["vless", "vmess", "trojan", "shadowsocks"] {
                 let protocol: serde_yaml::Value =
                     serde_yaml::from_str(&protocol_with_h2mux(protocol, value)).unwrap();
-                let config = serde_yaml::from_value(protocol.clone()).unwrap();
-                let limits = h2mux(&config).as_ref().unwrap().reuse_limits();
+                let config: ClientProxyConfig = serde_yaml::from_value(protocol.clone()).unwrap();
+                let saved = serde_yaml::to_value(&config).unwrap();
+                assert_eq!(saved["h2mux"], protocol["h2mux"], "{value}");
+                let limits = config.h2mux().unwrap().reuse_limits();
                 assert_eq!(
                     limits.map_err(|error| error.to_string()),
                     expected.map_err(str::to_owned),

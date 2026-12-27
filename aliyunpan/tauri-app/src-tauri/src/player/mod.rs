@@ -166,7 +166,7 @@ impl PlaybackSource {
         }
     }
 
-    fn for_media(app: &tauri::AppHandle, media: &ResolvedMedia) -> Self {
+    fn provider(app: &tauri::AppHandle, media: &ResolvedMedia) -> Option<String> {
         // Only one indexed account-metadata read for a newly selected remote
         // item, on the blocking/worker thread. Never access the credential vault.
         let provider = if matches!(media.account_id.as_str(), "local" | "public" | "") {
@@ -176,7 +176,7 @@ impl PlaybackSource {
                 .and_then(|backend| backend.accounts.get(&media.account_id).ok().flatten())
                 .map(|account| account.provider_id)
         };
-        Self::classify(media, provider.as_deref())
+        provider.filter(|p| crate::accounts::PROVIDERS.contains(&p.as_str()))
     }
 }
 
@@ -230,6 +230,10 @@ pub struct Snapshot {
     note_seek_applied: bool,
     #[serde(skip)]
     pub(crate) diagnostic_format: Option<crate::playback_diagnostics::MediaFormat>,
+    #[serde(skip)]
+    pub(crate) diagnostic_provider: Option<String>,
+    #[serde(skip)]
+    pub(crate) timing: crate::playback_diagnostics::PlaybackTiming,
 }
 impl Default for Snapshot {
     fn default() -> Self {
@@ -275,11 +279,34 @@ impl Default for Snapshot {
             subtitle_translation: None,
             note_seek_applied: false,
             diagnostic_format: None,
+            diagnostic_provider: None,
+            timing: Default::default(),
         }
     }
 }
 
 impl Snapshot {
+    fn accepts_load_events(&self) -> bool {
+        // An HDR routing warning can populate error while playback is still active.
+        self.state != "error"
+    }
+
+    fn fail_load(&mut self, message: String) {
+        self.cached_ranges.clear();
+        self.video_ready = false;
+        self.buffering = false;
+        self.state = "error".into();
+        self.queue_recoverable = self.queue_length > 1;
+        self.error = Some(message);
+    }
+
+    pub(crate) fn begin_item(&mut self, app: &tauri::AppHandle, item: &PlayItem, started_ms: u64) {
+        self.session_id = uuid::Uuid::new_v4().to_string();
+        self.timing = crate::playback_diagnostics::PlaybackTiming::started(started_ms);
+        self.diagnostic_provider = PlaybackSource::provider(app, &item.media);
+        self.set_playback_target(item, PlaybackSource::classify(&item.media, self.diagnostic_provider.as_deref()));
+    }
+
     fn set_playback_target(&mut self, item: &PlayItem, source: PlaybackSource) {
         self.item_id = item.media.file_id.clone();
         self.source_id = item.media.source_id.clone();
@@ -886,6 +913,7 @@ impl Player {
         queue: Vec<PlayItem>,
         index: usize,
         loop_playback: bool,
+        started_ms: u64,
     ) -> Result<(), AppError> {
         if queue.is_empty() || index >= queue.len() {
             return Err(AppError::new(
@@ -900,8 +928,7 @@ impl Player {
         }
         let mut initial = Snapshot::default();
         initial.state = "loading".into();
-        initial.session_id = uuid::Uuid::new_v4().to_string();
-        initial.set_playback_target(&queue[index], PlaybackSource::for_media(&app, &queue[index].media));
+        initial.begin_item(&app, &queue[index], started_ms);
         initial.replace_queue(&queue);
         initial.queue_index = index;
         initial.runtime = runtime.to_string_lossy().into_owned();
@@ -954,7 +981,12 @@ impl Player {
                         };
                         Incident::worker_failure(&app, &current, url, diagnostic_code);
                         current.state = "error".into();
-                        current.error = Some(error.message);
+                        current.error = Some(match diagnostic_code {
+                            "MPV_LIBRARY_MISSING" => format!("缺少播放器运行库 {}，请使用官方安装包修复安装", ffi::RUNTIME_LIBRARY),
+                            "MPV_RENDERER_MISSING" => "缺少视频渲染组件，请使用官方安装包修复安装".into(),
+                            "MPV_RUNTIME_INACCESSIBLE" => "无法读取播放器运行库，请检查安装目录的访问权限".into(),
+                            _ => error.message,
+                        });
                     }
                     owner.publish(&app, current);
                 }
@@ -1106,6 +1138,7 @@ fn load(
         String::new()
     };
     mpv.set("http-proxy", &proxy_value)?;
+    snapshot.timing.open_at_ms = Some(crate::playback_diagnostics::now_ms());
     mpv.load_media(&url, is_remote_disc(item))?;
     Ok(preferences)
 }
@@ -1227,8 +1260,20 @@ struct StreamReplacement {
 
 struct PendingQuality {
     replacement: StreamReplacement,
-    deadline: Instant,
+    started: Instant,
     reply: tokio::sync::oneshot::Sender<Result<(), AppError>>,
+}
+
+impl PendingQuality {
+    async fn diagnostic(&self, gateway: &Gateway, current: &Snapshot) -> (Snapshot, crate::playback_diagnostics::FailureContext) {
+        // The active proxy and snapshot are not replaced until FILE_LOADED.
+        let mut attempt = current.clone();
+        attempt.server_playback = self.replacement.context.clone();
+        attempt.cloud_quality = Some(self.replacement.quality.clone());
+        let elapsed = self.started.elapsed().as_millis().min(u32::MAX as u128) as u32;
+        let diag = gateway.last_diagnostic_snapshot(&self.replacement.proxy).await;
+        (attempt, crate::playback_diagnostics::FailureContext::from_gateway(diag, Some(elapsed)))
+    }
 }
 
 #[derive(Default, Clone)]
@@ -1395,7 +1440,6 @@ fn run_worker(
     let mut playback_defaults = preferences::current(app)?;
     let mut audio_monitor = dolby::Monitor::default();
     let mut first_load = true;
-    let mut load_failed = false;
     let mut load_cancel = cancel.child_token();
     let mut published = Instant::now();
     let mut persisted = Instant::now();
@@ -1437,17 +1481,12 @@ fn run_worker(
             load_cancel = request.cancel;
             if request.automatic { want_paused = false; }
             let new_attempt = !first_load || index != state.queue_index;
-            let source = if new_attempt {
-                state.session_id = uuid::Uuid::new_v4().to_string();
-                PlaybackSource::for_media(app, &queue[index].media)
-            } else {
-                // The first loading snapshot already captured this exact item.
-                state.playback_source
-            };
+            if new_attempt {
+                state.begin_item(app, &queue[index], crate::playback_diagnostics::now_ms());
+            }
             first_load = false;
             state.queue_index = index;
             state.queue_recoverable = false;
-            state.set_playback_target(&queue[index], source);
             state.display_path = state.title.clone();
             state.position = 0.0;
             state.duration = 0.0;
@@ -1476,7 +1515,6 @@ fn run_worker(
             state.state = "loading".into();
             state.error = None;
             loaded = false;
-            load_failed = false;
             hls_recoveries = 0;
             recovery_position = None;
             pending_seek = None;
@@ -1494,20 +1532,19 @@ fn run_worker(
             match result {
                 Ok(defaults) => playback_defaults = defaults,
                 Err(error) => {
-                    load_failed = true;
                     let _ = mpv.command(&["stop"]);
                     proxies.clear();
                     let ctx = crate::playback_diagnostics::FailureContext {
                         gateway_error: Some(crate::playback_diagnostics::resolve_error_code(&error.code)),
+                        network_failure: error.network_failure,
                         elapsed_ms: Some(load_started.elapsed().as_millis().min(u32::MAX as u128) as u32),
                         ..Default::default()
                     };
-                    if let Some(report) = Incident::start_with_context(app, &state, &queue[index].media.url, "resolve_source", None, ctx) {
-                        report.finish("failed", "resolve_source");
+                    let stage = if state.timing.open_at_ms.is_some() { "open_input" } else { "resolve_source" };
+                    if let Some(report) = Incident::start_with_context(app, &state, &queue[index].media.url, stage, None, ctx) {
+                        report.finish("failed", stage);
                     }
-                    state.state = "error".into();
-                    state.queue_recoverable = state.queue_length > 1;
-                    state.error = Some(error.message);
+                    state.fail_load(error.message);
                     owner.publish(app, state.clone());
                 }
             }
@@ -1770,7 +1807,7 @@ fn run_worker(
                             Ok(()) => {
                                 pending_quality = Some(PendingQuality {
                                     replacement, reply,
-                                    deadline: Instant::now() + Duration::from_secs(35),
+                                    started: Instant::now(),
                                 });
                                 recovery_position = Some(position);
                                 recovery_tracks = Some(tracks);
@@ -1906,20 +1943,16 @@ fn run_worker(
         }
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         mpv.update_renderer();
-        if pending_quality.as_ref().is_some_and(|change| Instant::now() >= change.deadline) {
+        if pending_quality.as_ref().is_some_and(|change| change.started.elapsed() >= Duration::from_secs(35)) {
             let change = pending_quality.take().unwrap();
-            let gw_diag = proxies
-                .urls
-                .first()
-                .and_then(|url| tauri::async_runtime::block_on(gateway.last_diagnostic_snapshot(url)));
-            let elapsed_ms = Some(load_started.elapsed().as_millis().min(u32::MAX as u128) as u32);
-            refresh_diagnostic_format(&mpv, &mut state);
+            let (mut attempt, mut ctx) = tauri::async_runtime::block_on(change.diagnostic(gateway, &state));
+            ctx.capture_output(&mpv);
+            refresh_diagnostic_format(&mpv, &mut attempt);
             Incident::record_failure_with_context(
-                &mut diagnostic, app, &state, &queue[index].media.url,
-                "open_input", None,
-                crate::playback_diagnostics::FailureContext::from_gateway(gw_diag, elapsed_ms),
+                &mut diagnostic, app, &attempt, &queue[index].media.url,
+                "open_input", None, ctx,
             );
-            if let Some(report) = &mut diagnostic { report.retry(); }
+            if let Some(report) = &mut diagnostic { report.retry("quality_rollback"); }
             let _ = change.reply.send(Err(quality_unavailable()));
             reload_stream(&mut mpv, gateway, playback_defaults.disk_cache, &proxies.urls[0])?;
         }
@@ -1942,16 +1975,18 @@ fn run_worker(
                     ffi::EVENT_COMMAND_REPLY => {
                         sidecars.complete(&mut mpv, (*event).userdata, (*event).error >= 0);
                     }
-                    ffi::EVENT_START_FILE if !load_failed => {
+                    ffi::EVENT_START_FILE if state.accepts_load_events() => {
                         sidecars.reset(&mut mpv);
                         state.video_ready = false;
+                        state.timing.observe_wait(false, Instant::now());
                     }
                     ffi::EVENT_PLAYBACK_RESTART if loaded => {
                         #[cfg(any(target_os = "linux", target_os = "windows"))]
                         mpv.update_renderer();
                         state.video_ready = true;
+                        state.timing.restart_at_ms.get_or_insert_with(crate::playback_diagnostics::now_ms);
                     }
-                    ffi::EVENT_FILE_LOADED if !load_failed => {
+                    ffi::EVENT_FILE_LOADED if state.accepts_load_events() => {
                         if pending_quality.is_some() {
                             let position = recovery_position.unwrap_or(0.0);
                             if position > 0.0 && seek_exact(&mut mpv, &mut pending_seek, position).is_err() {
@@ -2094,24 +2129,21 @@ fn run_worker(
                         }
                         log::info!("Player file loaded into native view");
                     }
-                    ffi::EVENT_END_FILE if !load_failed => {
+                    ffi::EVENT_END_FILE if state.accepts_load_events() => {
                         if !(*event).data.is_null() {
                             let end = &*((*event).data as *const ffi::EndFile);
                             if pending_quality.is_some() {
                                 if end.error < 0 {
                                     let change = pending_quality.take().unwrap();
-                                    let gw_diag = proxies
-                                        .urls
-                                        .first()
-                                        .and_then(|url| tauri::async_runtime::block_on(gateway.last_diagnostic_snapshot(url)));
-                                    let elapsed_ms = Some(load_started.elapsed().as_millis().min(u32::MAX as u128) as u32);
-                                    refresh_diagnostic_format(&mpv, &mut state);
+                                    let (mut attempt, mut ctx) = tauri::async_runtime::block_on(change.diagnostic(gateway, &state));
+                                    ctx.supplement_mpv_error(mpv.take_last_error_class());
+                                    ctx.capture_output(&mpv);
+                                    refresh_diagnostic_format(&mpv, &mut attempt);
                                     Incident::record_failure_with_context(
-                                        &mut diagnostic, app, &state, &queue[index].media.url,
-                                        "open_input", Some(end.error),
-                                        crate::playback_diagnostics::FailureContext::from_gateway(gw_diag, elapsed_ms),
+                                        &mut diagnostic, app, &attempt, &queue[index].media.url,
+                                        "open_input", Some(end.error), ctx,
                                     );
-                                    if let Some(report) = &mut diagnostic { report.retry(); }
+                                    if let Some(report) = &mut diagnostic { report.retry("quality_rollback"); }
                                     let _ = change.reply.send(Err(quality_unavailable()));
                                     reload_stream(&mut mpv, gateway, playback_defaults.disk_cache, &proxies.urls[0])?;
                                 }
@@ -2125,15 +2157,10 @@ fn run_worker(
                                     .and_then(|url| tauri::async_runtime::block_on(gateway.last_diagnostic_snapshot(url)));
                                 let elapsed_ms = Some(load_started.elapsed().as_millis().min(u32::MAX as u128) as u32);
                                 let mut ctx = crate::playback_diagnostics::FailureContext::from_gateway(gw_diag, elapsed_ms);
-                                if let Some(mpv_class) = mpv.take_last_error_class() {
-                                    if ctx.gateway_error.is_none() && ctx.http_status.is_none() {
-                                        if let Some(status) = mpv_class.strip_prefix("http_").and_then(|s| s.parse::<u16>().ok()) {
-                                            ctx.http_status = Some(status);
-                                        } else {
-                                            ctx.gateway_error = Some(mpv_class.to_owned());
-                                        }
-                                    }
-                                }
+                                ctx.supplement_mpv_error(mpv.take_last_error_class());
+                                ctx.capture_output(&mpv);
+                                let retry_start = can_retry_initial_load(end.error, &ctx);
+                                let response_hint = invalid_media_hint(end.error, &ctx);
                                 refresh_diagnostic_format(&mpv, &mut state);
                                 Incident::record_failure_with_context(
                                     &mut diagnostic, app, &state, &queue[index].media.url,
@@ -2143,7 +2170,7 @@ fn run_worker(
                                     && ffi::is_iso_fallback_error(end.error)
                                     && mpv.retry_non_bluray_iso(end.playlist_entry_id)?
                                 {
-                                    if let Some(report) = &mut diagnostic { report.retry(); }
+                                    if let Some(report) = &mut diagnostic { report.retry("iso_reader"); }
                                     log::info!("Retrying ISO through the regular media reader");
                                     continue;
                                 }
@@ -2158,7 +2185,7 @@ fn run_worker(
                                     })
                                     .cloned();
                                 if let Some(url) = recovery {
-                                    if let Some(report) = &mut diagnostic { report.retry(); }
+                                    if let Some(report) = &mut diagnostic { report.retry("hls_session"); }
                                     hls_recoveries += 1;
                                     // Reuse the native resource holding the renewed session;
                                     // registering the queue's original URL would revive the expired session.
@@ -2181,7 +2208,7 @@ fn run_worker(
                                     owner.publish(app, state.clone());
                                 } else {
                                     let mut refresh_failure: Option<String> = None;
-                                    if end.error == ffi::ERROR_LOADING_FAILED
+                                    if retry_start
                                         && !loaded
                                         && recovery_position.is_none()
                                         && state.cloud_quality.is_none()
@@ -2194,7 +2221,7 @@ fn run_worker(
                                                 ),
                                             )) {
                                                 Ok(true) => {
-                                                    if let Some(report) = &mut diagnostic { report.retry(); }
+                                                    if let Some(report) = &mut diagnostic { report.retry("refresh_link"); }
                                                     log::info!("Retrying initial media load with a refreshed link");
                                                     continue;
                                                 }
@@ -2208,28 +2235,32 @@ fn run_worker(
                                             }
                                         }
                                     }
-                                    state.cached_ranges.clear();
-                                    loaded = false;
-                                    pending_seek = None;
-                                    state.video_ready = false;
-                                    state.state = "error".into();
-                                    state.queue_recoverable = state.queue_length > 1;
                                     if let Some(report) = diagnostic.take() { report.finish("failed", stage); }
                                     let upstream_reason = proxies.urls.first().and_then(|url| {
                                         tauri::async_runtime::block_on(gateway.last_failure_reason(url))
                                     });
                                     let display_error = format_playback_failure_error(
                                         end.error,
-                                        upstream_reason.as_deref(),
+                                        upstream_reason.as_deref().or(response_hint),
                                         refresh_failure.as_deref(),
                                     );
-                                    state.error = Some(display_error.clone());
                                     log::warn!("Media playback ended with mpv error {}: {}", end.error, display_error);
+                                    // Stop internal playlist retries after recovery is exhausted.
+                                    // A new selection clears error and accepts load events again.
+                                    state.fail_load(display_error);
+                                    loaded = false;
+                                    pending_seek = None;
+                                    let _ = mpv.command(&["stop"]);
+                                    proxies.clear();
                                     owner.publish(app, state.clone());
                                 }
                             } else if end.reason == 0 {
                                 if loaded && state.video_ready {
-                                    if let Some(report) = diagnostic.take() { report.finish("recovered", "during_playback"); }
+                                    if let Some(report) = diagnostic.take() {
+                                        let mut ctx = crate::playback_diagnostics::FailureContext::default();
+                                        ctx.capture_output(&mpv);
+                                        report.recovered(&state, ctx);
+                                    }
                                 }
                                 state.cached_ranges.clear();
                                 state.state = "ended".into();
@@ -2323,8 +2354,13 @@ fn run_worker(
                 state.position=state.duration;state.state="ended".into();
             }
             state.buffering = state.state == "playing" && mpv.flag("paused-for-cache") == Some(true);
+            state.timing.observe_wait(state.buffering, Instant::now());
             if diagnostic.as_mut().is_some_and(|report| report.observes_recovery(&state)) {
-                if let Some(report) = diagnostic.take() { report.finish("recovered", "during_playback"); }
+                if let Some(report) = diagnostic.take() {
+                    let mut ctx = crate::playback_diagnostics::FailureContext::default();
+                    ctx.capture_output(&mpv);
+                    report.recovered(&state, ctx);
+                }
             }
             #[cfg(target_os = "macos")]
             let was_hdr = hdr.enabled();
@@ -2572,22 +2608,51 @@ pub async fn player_coreaudio_dolby(app: tauri::AppHandle) -> Option<String> {
     }).await.ok().flatten()
 }
 
+#[cfg(any(target_os = "windows", test))]
+fn windows_runtime_directory(override_dir: Option<PathBuf>, bundled: PathBuf, renderer: Option<&str>) -> PathBuf {
+    let complete = |dir: &std::path::Path| {
+        dir.join(ffi::RUNTIME_LIBRARY).is_file()
+            && renderer.is_none_or(|name| dir.join(name).is_file())
+    };
+    if let Some(dir) = override_dir {
+        // Select one complete runtime. Never mix DLLs or search PATH.
+        if complete(&dir) || !complete(&bundled) {
+            return dir;
+        }
+    }
+    bundled
+}
+
 pub fn runtime_directory(app: &tauri::AppHandle) -> PathBuf {
-    if let Some(path) = std::env::var_os("BOXPLAYER_MPV_RUNTIME") {
-        return path.into();
+    runtime_directory_for(app, None)
+}
+
+pub fn video_runtime_directory(app: &tauri::AppHandle) -> PathBuf {
+    #[cfg(target_os = "windows")]
+    return runtime_directory_for(app, Some(soia::LIBRARY_NAME));
+    #[cfg(not(target_os = "windows"))]
+    runtime_directory(app)
+}
+
+fn runtime_directory_for(app: &tauri::AppHandle, _renderer: Option<&str>) -> PathBuf {
+    let override_dir = std::env::var_os("BOXPLAYER_MPV_RUNTIME").map(PathBuf::from);
+    #[cfg(not(target_os = "windows"))]
+    if let Some(path) = override_dir {
+        return path;
     }
     let bundled = app
         .path()
         .resource_dir()
         .unwrap_or_default()
         .join("runtime");
+    #[cfg(not(target_os = "windows"))]
     if bundled.join(ffi::RUNTIME_LIBRARY).is_file() {
         return bundled;
     }
     #[cfg(target_os = "macos")]
     return PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.local/runtime/macos");
     #[cfg(target_os = "windows")]
-    return bundled;
+    return windows_runtime_directory(override_dir, bundled, _renderer);
     #[cfg(target_os = "linux")]
     PathBuf::new()
 }
@@ -2942,6 +3007,137 @@ mod timeline_target_tests {
         assert!(!old.matches(&state));
     }
 
+    #[tokio::test]
+    async fn hls_pending_quality_uses_the_attempted_proxy_and_its_own_timer() {
+        use crate::gateway::tests::{fixture, gateway, media};
+        let source = fixture().await;
+        let gateway = gateway(&source);
+        let proxy = gateway.register_test(media(&source.base, "/missing.m3u8")).await.unwrap();
+        assert_eq!(reqwest::get(&proxy).await.unwrap().status(), 404);
+        let current = Snapshot { cloud_quality: Some("original".into()), ..Default::default() };
+        let change = super::PendingQuality {
+            replacement: super::StreamReplacement {
+                quality: "alternate".into(), proxy: proxy.clone(), context: None, subtitles: None, track: None,
+            },
+            started: std::time::Instant::now() - std::time::Duration::from_millis(100),
+            reply: tokio::sync::oneshot::channel().0,
+        };
+        let (attempt, ctx) = change.diagnostic(&gateway, &current).await;
+        assert_eq!(ctx.http_status, Some(404));
+        assert_eq!(ctx.http_status_source, Some("gateway_root"));
+        assert!(ctx.elapsed_ms.unwrap() >= 100);
+        assert_eq!(attempt.cloud_quality.as_deref(), Some("alternate"));
+        assert_eq!(current.cloud_quality.as_deref(), Some("original"));
+        gateway.revoke(&proxy).await;
+    }
+
+    #[test]
+    fn failed_load_keeps_the_first_error_until_a_new_selection() {
+        let mut state = super::Snapshot {
+            buffering: true, video_ready: true, cached_ranges: vec![[0.0, 1.0]],
+            queue_length: 2, ..Default::default()
+        };
+        state.state = "playing".into();
+        state.error = Some("HDR output routing failed".into());
+        assert!(state.accepts_load_events());
+        for index in 0..64 {
+            if state.accepts_load_events() {
+                state.fail_load(format!("HTTP 500 attempt {index}"));
+            }
+        }
+        assert_eq!(state.error.as_deref(), Some("HTTP 500 attempt 0"));
+        assert_eq!(state.state, "error");
+        assert!(state.queue_recoverable && state.cached_ranges.is_empty());
+        assert!(!state.buffering && !state.video_ready);
+        assert!(!state.accepts_load_events());
+        state.state = "loading".into();
+        state.error = None;
+        state.queue_length = 1;
+        assert!(state.accepts_load_events());
+        state.fail_load("new load".into());
+        assert!(!state.queue_recoverable);
+        assert_eq!(state.error.as_deref(), Some("new load"));
+    }
+
+    #[test]
+    fn windows_video_prefers_a_complete_bundled_pair_over_a_partial_override() {
+        let installed = tempfile::tempdir().unwrap();
+        let custom = tempfile::tempdir().unwrap();
+        for dir in [installed.path(), custom.path()] {
+            std::fs::write(dir.join(super::ffi::RUNTIME_LIBRARY), []).unwrap();
+        }
+        std::fs::write(installed.path().join("libsoia_utils.dll"), []).unwrap();
+        let select = || super::windows_runtime_directory(
+            Some(custom.path().into()), installed.path().into(), Some("libsoia_utils.dll"),
+        );
+        assert_eq!(select(), installed.path());
+        assert_eq!(super::windows_runtime_directory(
+            Some(custom.path().into()), installed.path().into(), None,
+        ), custom.path());
+        std::fs::write(custom.path().join("libsoia_utils.dll"), []).unwrap();
+        assert_eq!(select(), custom.path());
+    }
+
+    #[test]
+    fn missing_override_uses_only_the_bundled_runtime() {
+        let installed = tempfile::tempdir().unwrap();
+        let custom = tempfile::tempdir().unwrap();
+        let select = || super::windows_runtime_directory(Some(custom.path().into()), installed.path().into(), None);
+        std::fs::write(installed.path().join(super::ffi::RUNTIME_LIBRARY), []).unwrap();
+        assert_eq!(select(), installed.path());
+        std::fs::write(custom.path().join(super::ffi::RUNTIME_LIBRARY), []).unwrap();
+        assert_eq!(select(), custom.path());
+    }
+
+    #[test]
+    fn unknown_format_retries_only_for_a_truncated_media_response() {
+        use super::{can_retry_initial_load, ffi};
+        use crate::playback_diagnostics::FailureContext;
+        let interrupted = FailureContext {
+            last_http_status: Some(206),
+            gateway_error: Some("STREAM_INTERRUPTED".into()),
+            content_category: Some("other".into()),
+            ..Default::default()
+        };
+        let retry = |ctx: &FailureContext| can_retry_initial_load(ffi::ERROR_UNKNOWN_FORMAT, ctx);
+        assert!(retry(&interrupted));
+        assert!(retry(&FailureContext {
+            last_http_status: Some(200), gateway_error: Some("TIMEOUT".into()), ..interrupted.clone()
+        }));
+        assert!(!retry(&FailureContext { gateway_error: None, ..interrupted.clone() }));
+        assert!(!retry(&FailureContext { last_http_status: None, ..interrupted.clone() }));
+        assert!(!retry(&FailureContext { http_status: Some(403), ..interrupted.clone() }));
+        assert!(!retry(&FailureContext { is_hls: Some(true), ..interrupted.clone() }));
+        for kind in ["html", "json", "playlist", "text"] {
+            assert!(!retry(&FailureContext { content_category: Some(kind.into()), ..interrupted.clone() }));
+        }
+        for shape in ["html", "json_array", "json_object", "playlist"] {
+            assert!(!retry(&FailureContext { opening_body: Some(shape.into()), ..interrupted.clone() }));
+        }
+        assert!(can_retry_initial_load(ffi::ERROR_LOADING_FAILED, &FailureContext::default()));
+        assert!(!can_retry_initial_load(-16, &interrupted));
+    }
+
+    #[test]
+    fn invalid_media_hint_respects_media_bytes_and_network_failures() {
+        use super::{ffi, invalid_media_hint};
+        let mut ctx = crate::playback_diagnostics::FailureContext::default();
+        ctx.content_category = Some("html".into());
+        ctx.opening_body = Some("other".into());
+        let hint = invalid_media_hint(ffi::ERROR_UNKNOWN_FORMAT, &ctx);
+        assert_eq!(hint, Some("服务器将响应标记为网页，请检查播放地址"));
+        assert!(super::format_playback_failure_error(ffi::ERROR_UNKNOWN_FORMAT, hint, None).contains("标记为网页"));
+        ctx.opening_body = Some("html".into());
+        assert_eq!(invalid_media_hint(ffi::ERROR_UNKNOWN_FORMAT, &ctx), Some("播放地址返回了网页，请检查链接或登录状态"));
+        ctx.opening_body = Some("mp4".into());
+        assert!(invalid_media_hint(ffi::ERROR_UNKNOWN_FORMAT, &ctx).is_none());
+        ctx.opening_body = Some("playlist".into());
+        assert!(invalid_media_hint(ffi::ERROR_UNKNOWN_FORMAT, &ctx).is_none());
+        ctx.opening_body = Some("json_object".into());
+        assert!(invalid_media_hint(ffi::ERROR_UNKNOWN_FORMAT, &ctx).unwrap().contains("JSON"));
+        assert!(invalid_media_hint(ffi::ERROR_LOADING_FAILED, &ctx).is_none());
+    }
+
     #[test]
     fn formats_clear_playback_failure_reasons_from_upstream_and_mpv() {
         use super::{ffi, format_playback_failure_error};
@@ -2970,6 +3166,30 @@ mod timeline_target_tests {
 
 /// Formats a user-facing playback error combining gateway upstream rejections,
 /// initial-link refresh failures, and known libmpv failure codes.
+fn can_retry_initial_load(code: i32, ctx: &crate::playback_diagnostics::FailureContext) -> bool {
+    // A truncated probe can surface as UNKNOWN_FORMAT even after a successful 206.
+    // The gateway still enforces account identity, cancellation and the one-refresh limit.
+    code == ffi::ERROR_LOADING_FAILED
+        || (code == ffi::ERROR_UNKNOWN_FORMAT
+            && ctx.http_status.is_none()
+            && matches!(ctx.last_http_status, Some(200 | 206))
+            && matches!(ctx.gateway_error.as_deref(), Some("STREAM_INTERRUPTED" | "TIMEOUT"))
+            && ctx.is_hls != Some(true)
+            && !matches!(ctx.content_category.as_deref(), Some("html" | "json" | "playlist" | "text"))
+            && !matches!(ctx.opening_body.as_deref(), Some("html" | "json_object" | "json_array" | "playlist")))
+}
+
+fn invalid_media_hint(code: i32, ctx: &crate::playback_diagnostics::FailureContext) -> Option<&'static str> {
+    if code != ffi::ERROR_UNKNOWN_FORMAT { return None; }
+    match ctx.opening_body.as_deref() {
+        Some("html") => Some("播放地址返回了网页，请检查链接或登录状态"),
+        Some("json_object" | "json_array") => Some("播放地址返回了 JSON 数据，请检查媒体链接"),
+        None | Some("other") if ctx.content_category.as_deref() == Some("html") =>
+            Some("服务器将响应标记为网页，请检查播放地址"),
+        _ => None,
+    }
+}
+
 fn format_playback_failure_error(
     mpv_error: i32,
     upstream_reason: Option<&str>,
