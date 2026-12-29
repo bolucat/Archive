@@ -92,7 +92,7 @@ public sealed partial class DownloadsPage : Page
             _coreDetail.Text = TF("{0} updates (includes app)", "{0} 个更新（含主程序）", pending);
         else if (pending > 0)
             _coreDetail.Text = TF("{0} updates", "{0} 个更新", pending);
-        else if (Downloads.LastChecked != null && !hasCoreTabError)
+        else if (Downloads.Current && !hasCoreTabError)
             _coreDetail.Text = T("Up to date", "已是最新");
         else
             _coreDetail.Text = TF("{0} updates", "{0} 个更新", 0);
@@ -134,14 +134,19 @@ public sealed partial class DownloadsPage : Page
         }
     }
 
+    internal void ShowSection(object? section)
+    {
+        _tabs.SelectedIndex = section switch { true => TabRules, "pac" => TabPac, _ => TabCores };
+    }
+
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _present = true;
         Downloads.Changed += Refresh;
         Downloads.ProgressChanged += UpdateProgress;
-        if (e.Parameter is true) _tabs.SelectedIndex = TabRules;
-        else if (e.Parameter is "pac") _tabs.SelectedIndex = TabPac;
-        else if (e.Parameter is "check") _ = Downloads.CheckAsync();
+        Downloads.RuleApplied += OnRuleApplied;
+        ShowSection(e.Parameter);
+        if (e.Parameter is "check") _ = Downloads.CheckAsync();
         _ = Downloads.PopulateInstalledAsync();
         Refresh();
     }
@@ -151,10 +156,13 @@ public sealed partial class DownloadsPage : Page
         _present = false;
         Downloads.Changed -= Refresh;
         Downloads.ProgressChanged -= UpdateProgress;
+        Downloads.RuleApplied -= OnRuleApplied;
         _progress = null;
         _progressLabel = null;
         _pauseButton = _cancelButton = null;
     }
+
+    private void OnRuleApplied(string path) => _selectedRules.Remove(path);
 
     private void Refresh()
     {
@@ -175,14 +183,14 @@ public sealed partial class DownloadsPage : Page
             NameSeparator: i18N.LangCode is "zh-CN" or "zh-TW" or "ja-JP" ? "、" : ", ",
             CauseSeparator: i18N.LangCode is "zh-CN" or "zh-TW" or "ja-JP" ? "：" : ": ");
 
-        var rateMsg = Downloads.FormatRateLimitError();
+        var rateMsg = ModeRuleSource.IsCurrent(Global.Settings) ? null : Downloads.FormatRateLimitError();
         DownloadNotice? notice = _tabs.SelectedIndex switch
         {
             TabCores => DownloadNoticeFormatter.FormatCoreTabNotice(
                 Downloads.IsProxyChannelBlocked,
                 BuildOrderedCoreTabErrors(),
                 Downloads.Cores.Length + 1,
-                (Global.Settings.CheckBetaUpdate || Global.Settings.DownloadChannel is DownloadChannel.GitHubMirror or DownloadChannel.Auto) ? rateMsg : null,
+                null,
                 labels),
             TabRules => DownloadNoticeFormatter.FormatSingleScopeNotice(
                 Downloads.IsProxyChannelBlocked,
@@ -192,7 +200,7 @@ public sealed partial class DownloadsPage : Page
             TabPac => DownloadNoticeFormatter.FormatSingleScopeNotice(
                 Downloads.IsProxyChannelBlocked,
                 Downloads.Errors.GetValueOrDefault("PAC"),
-                Global.Settings.DownloadChannel is DownloadChannel.GitHubMirror or DownloadChannel.Auto ? rateMsg : null,
+                null,
                 labels),
             _ => null
         };
@@ -351,7 +359,7 @@ public sealed partial class DownloadsPage : Page
             }
             else if (next != null && string.Equals(next.Version, current, StringComparison.OrdinalIgnoreCase)
                 && !Downloads.IsProxyChannelBlocked
-                && !Downloads.Errors.ContainsKey(core.Name))
+                && Downloads.FreshCores && !Downloads.Errors.ContainsKey(core.Name))
             {
                 var latest = StatusRow(Icons.CheckMark, T("Latest", "最新"), "NetchSuccessText", Resource<Brush>("SystemFillColorSuccessBrush"), 11);
                 latest.Width = 82;
@@ -421,7 +429,20 @@ public sealed partial class DownloadsPage : Page
                 Content = T("Release notes", "更新日志"), Padding = new Thickness(0), FontSize = 13,
                 Height = 19, MinHeight = 0
             };
-            releaseNotes.Click += (_, _) => Utils.Utils.Open(release.html_url);
+            releaseNotes.Click += async (_, _) =>
+            {
+                if (string.IsNullOrEmpty(release.body))
+                    Utils.Utils.Open(release.html_url);
+                else
+                {
+                    var notes = Text(release.body);
+                    notes.TextWrapping = TextWrapping.Wrap;
+                    notes.TextTrimming = TextTrimming.None;
+                    notes.IsTextSelectionEnabled = true;
+                    if (await ShowAsync(XamlRoot, $"Netch {release.tag_name}", Scroll(notes), T("Open release", "打开 Release")))
+                        Utils.Utils.Open(release.html_url);
+                }
+            };
             appMeta.Children.Add(releaseNotes);
         }
         appMeta.Spacing = 2;
@@ -458,7 +479,7 @@ public sealed partial class DownloadsPage : Page
         card.Padding = new Thickness(13, 10, 13, 10);
         if (Downloads.Rules.Count == 0)
         {
-            var message = Downloads.LastChecked == null
+            var message = Downloads.RemoteRuleCount == 0 || Downloads.Errors.ContainsKey("Rules")
                 ? T("Check for updates to load online rules.", "检查更新以读取在线规则。")
                 : T("No rule updates.", "没有可同步的规则。");
             return Body(card, EmptyStateCard(message));
@@ -755,7 +776,7 @@ public sealed partial class DownloadsPage : Page
                     button.IsEnabled = canUpdate;
                     detail.Children.Add(button);
                 }
-                else
+                else if (Downloads.FreshRules && !Downloads.IsProxyChannelBlocked)
                 {
                     var latest = StatusRow(Icons.CheckMark, T("Latest", "最新"),
                         "NetchSuccessText", Resource<Brush>("SystemFillColorSuccessBrush"), 11);
@@ -943,7 +964,7 @@ public sealed partial class DownloadsPage : Page
         {
             var selected = _selection.Where(entry => entry.Check.IsEnabled && entry.Check.IsChecked == true)
                 .Select(entry => (entry.Rule, Action: entry.Conflict == null ? ConflictAction.Replace : (ConflictAction)entry.Conflict.SelectedIndex)).ToArray();
-            await Downloads.SyncAsync(selected, path => _selectedRules.Remove(path));
+            await Downloads.SyncAsync(selected);
             return;
         }
 
@@ -992,17 +1013,8 @@ public sealed partial class DownloadsPage : Page
         panel.Spacing = 3;
         panel.VerticalAlignment = VerticalAlignment.Center;
         var style = Resource<Style>("NetchInlineButton");
-        _pauseButton = IconButton(Icons.Pause, T("Pause", "暂停"), () =>
-        {
-            if (transfer.CanPause)
-                transfer.Receiver.TogglePause();
-            UpdateProgress();
-        }, style: style);
-        _cancelButton = IconButton(Icons.Cancel, T("Cancel", "取消"), () =>
-        {
-            transfer.Cancel();
-            UpdateProgress();
-        }, style: style);
+        _pauseButton = IconButton(Icons.Pause, T("Pause", "暂停"), () => Downloads.TogglePause(transfer), style: style);
+        _cancelButton = IconButton(Icons.Cancel, T("Cancel", "取消"), () => Downloads.Cancel(transfer), style: style);
         UpdateProgress();
         return Row(panel, _pauseButton, _cancelButton);
     }
@@ -1021,19 +1033,8 @@ public sealed partial class DownloadsPage : Page
         _progress.IsIndeterminate = progress.Percent < 0;
         if (progress.Percent >= 0)
             _progress.Value = progress.Percent;
-        var paused = progress.Stage == TransferStage.Downloading && transfer.IsPaused;
-        var stage = transfer.Token.IsCancellationRequested ? i18N.Translate("Cancelling…")
-            : paused ? i18N.Translate("Download paused") : Downloads.StageLabel(progress.Stage);
-        var percent = progress.Percent >= 0 ? $"{Math.Floor(progress.Percent)}%" : "";
-        var speed = progress.BytesPerSecond > 0 && !paused ? Format.Rate(progress.BytesPerSecond) : "";
-        var item = progress.Detail == null ? "" : Path.GetFileName(progress.Detail);
-        var amount = progress.CountsFiles && progress.Total is { } files
-            ? TF("{0}/{1} files", "{0}/{1} 个文件", progress.Completed, files)
-            : progress.Total is { } bytes ? $"{Format.Bytes((ulong)progress.Completed)} / {Format.Bytes((ulong)bytes)}"
-            : progress.Stage == TransferStage.Downloading ? Format.Bytes((ulong)progress.Completed) : "";
-        _progressLabel.Text = string.Join(" · ", new[] { stage, percent, speed, item }.Where(value => value.Length > 0));
-        var description = string.Join(" · ", new[] { stage, percent, amount, speed, progress.Detail }
-            .Where(value => !string.IsNullOrEmpty(value)));
+        var (paused, _, _, label, description) = TransferDisplay.Read(transfer, progress);
+        _progressLabel.Text = label;
         ToolTipService.SetToolTip(_progressLabel, description);
         AutomationProperties.SetName(_progress, description);
 

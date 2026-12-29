@@ -7,6 +7,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tauri::Manager;
+use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 const DAY: u64 = 86_400_000;
@@ -63,8 +64,55 @@ struct Data {
     features: std::collections::HashSet<String>,
     #[serde(skip)]
     profile: Option<(u64, Option<String>)>,
+    // Native failures can precede the player WebView, or race its final snapshot.
+    // Keep only process-local UUIDs, independent of the upload queue draining.
+    #[serde(skip)]
+    terminal_sessions: std::collections::VecDeque<Uuid>,
+    #[serde(skip)]
+    generation: u64,
+    #[serde(skip)]
+    upload: CancellationToken,
 }
+
+struct PendingBatch {
+    rows: Vec<Value>,
+    generation: u64,
+    cancel: CancellationToken,
+}
+
+impl PendingBatch {
+    async fn deliver(&self, send: impl std::future::Future<Output = bool>) -> bool {
+        // A disabled batch must not even poll a ready send after re-enabling.
+        tokio::select! {
+            biased;
+            _ = self.cancel.cancelled() => false,
+            sent = send => sent,
+        }
+    }
+}
+
 impl Data {
+    fn disable(&mut self) {
+        self.upload.cancel();
+        *self = Self {
+            opt_out: true,
+            generation: self.generation.wrapping_add(1),
+            ..Default::default()
+        };
+    }
+
+    fn batch(&mut self) -> PendingBatch {
+        let cutoff = now().saturating_sub(29 * DAY);
+        self.events.retain(|e| e["occurred_at_ms"].as_u64().unwrap_or_default() > cutoff);
+        let server = self.events.iter().any(requires_server);
+        PendingBatch {
+            generation: self.generation,
+            cancel: self.upload.clone(),
+            rows: self.events.iter().filter(|row| requires_server(row) == server)
+                .take(20).cloned().collect(),
+        }
+    }
+
     fn emit(&mut self, name: &str, mut event: Value, at: u64) {
         let Some(id) = self.install else { return };
         let device = match std::env::consts::OS {
@@ -182,7 +230,7 @@ impl Data {
                 }
                 self.emit(action, props, at);
             }
-            "success" | "player_failed" => {
+            "success" | "player_failed" | "source_failed" => {
                 let latency = match ms {
                     None => "unknown",
                     Some(0..=999) => "under_1s",
@@ -191,8 +239,12 @@ impl Data {
                     Some(5000..=9999) => "5_10s",
                     _ => "over_10s",
                 };
-                let mut props = json!({"source":provider,"cohort":latency,"outcome":action});
+                let mut props = json!({"source":provider,"cohort":latency,"outcome":action,
+                    "failure_scope": quality_scope(action, failure_code)});
                 if let Some(id) = view.and_then(|id| Uuid::parse_str(id).ok()).filter(|id| id.get_version_num() == 4) {
+                    if self.terminal_sessions.contains(&id) { return false; }
+                    if self.terminal_sessions.len() >= 256 { self.terminal_sessions.pop_front(); }
+                    self.terminal_sessions.push_back(id);
                     props["attempt_id"] = json!(id);
                 }
                 self.emit("play_quality", props, at);
@@ -230,12 +282,9 @@ impl Usage {
             .and_then(|v| serde_json::from_slice(&v).ok())
             .unwrap_or_default();
         let mut changed = false;
-        if !enabled_by_default {
+        if !enabled_by_default || data.opt_out {
             if !data.opt_out || data.install.is_some() || !data.events.is_empty() {
-                data = Data {
-                    opt_out: true,
-                    ..Default::default()
-                };
+                data.disable();
                 changed = true;
             }
         } else if !data.opt_out && data.install.is_none() {
@@ -272,10 +321,7 @@ impl Usage {
                 d.activity(at, None);
             }
         } else {
-            *d = Data {
-                opt_out: true,
-                ..Default::default()
-            };
+            d.disable();
         }
         self.save(&d).map_err(|_| "storage".to_string())
     }
@@ -296,29 +342,23 @@ impl Usage {
         loop {
             let batch = {
                 let Ok(mut d) = self.data.lock() else { return };
-                d.events.retain(|e| {
-                    now().saturating_sub(e["occurred_at_ms"].as_u64().unwrap_or_default())
-                        < 29 * DAY
-                });
-                let server = d.events.iter().any(requires_server);
-                d.events
-                    .iter()
-                    .filter(|row| requires_server(row) == server)
-                    .take(20)
-                    .cloned()
-                    .collect::<Vec<_>>()
+                d.batch()
             };
-            if batch.is_empty() {
+            if batch.rows.is_empty() {
                 self.wake.notified().await;
                 continue;
             }
-            if !send(&client, &batch).await {
-                tokio::time::sleep(Duration::from_secs(60)).await;
+            if !batch.deliver(send(&client, &batch.rows)).await {
+                tokio::select! {
+                    _ = batch.cancel.cancelled() => {}
+                    _ = tokio::time::sleep(Duration::from_secs(60)) => {}
+                }
                 continue;
             }
             if let Ok(mut d) = self.data.lock() {
+                if d.generation != batch.generation || d.opt_out { continue; }
                 d.events
-                    .retain(|row| !batch.iter().any(|e| e["event_id"] == row["event_id"]));
+                    .retain(|row| !batch.rows.iter().any(|e| e["event_id"] == row["event_id"]));
                 let _ = self.save(&d);
             }
         }
@@ -329,6 +369,18 @@ fn requires_server(row: &Value) -> bool {
         row["event_name"].as_str(),
         Some("profile_snapshot")
     )
+}
+
+fn quality_scope(outcome: &str, scope: Option<&str>) -> &'static str {
+    if matches!(outcome, "success" | "recovered") { return "none"; }
+    match scope {
+        Some("client") => "client",
+        Some("auth") => "auth",
+        Some("upstream") => "upstream",
+        Some("resource") => "resource",
+        Some("network") => "network",
+        _ => "unknown",
+    }
 }
 
 fn capture(row: &Value, verification: bool) -> Option<Value> {
@@ -363,6 +415,17 @@ fn capture(row: &Value, verification: bool) -> Option<Value> {
             _ => key,
         };
         props[target] = row[key].clone();
+    }
+    if name == "play_quality" {
+        // Historical queued events predate attribution. Do not relabel them
+        // as classified observations or mix them into the new denominator.
+        if let (Some(outcome), Some(scope)) = (row["outcome"].as_str(), row["failure_scope"].as_str()) {
+            if matches!(outcome, "success" | "recovered" | "player_failed" | "source_failed")
+                && scope == quality_scope(outcome, Some(scope))
+            {
+                props["failure_scope"] = json!(scope);
+            }
+        }
     }
     if name == "source_add_failed" && matches!(row["source"].as_str(), Some("emby" | "jellyfin")) {
         if let Some(code) = row["failure_code"].as_str() {
@@ -433,12 +496,7 @@ pub fn usage_event(
             }
             .into())
         }
-        "disable" => {
-            *d = Data {
-                opt_out: true,
-                ..Default::default()
-            };
-        }
+        "disable" => d.disable(),
         "enable" => {
             d.opt_out = false;
             if d.install.is_none() {
@@ -531,6 +589,39 @@ mod tests {
         assert_eq!(d.events.len(), 4);
     }
     #[test]
+    fn source_failure_uses_one_session_and_single_terminal() {
+        let mut d = Data::default();
+        d.install = Some(Uuid::new_v4());
+        let session = Uuid::new_v4().to_string();
+        assert!(d.detail("source_failed", "nas", Some(&session), None, Some("auth"), 1));
+        assert!(!d.detail("player_failed", "nas", Some(&session), None, Some("unknown"), 2));
+        let event = capture(&d.events[0], true).unwrap();
+        assert_eq!(event["event"], "bp_play_quality");
+        assert_eq!(event["properties"]["attempt_id"], session);
+        assert_eq!(event["properties"]["failure_scope"], "auth");
+        assert_eq!(event["properties"]["outcome"], "source_failed");
+        assert_eq!(d.events.len(), 1);
+    }
+
+    #[test]
+    fn quality_success_wins_after_queue_drain_and_legacy_errors_are_bounded() {
+        let mut d = Data::default();
+        d.install = Some(Uuid::new_v4());
+        let id = Uuid::new_v4().to_string();
+        assert!(d.detail("success", "cloud", Some(&id), Some(800), Some("client"), 1));
+        assert_eq!(capture(&d.events.remove(0), true).unwrap()["properties"]["failure_scope"], "none");
+        assert!(!d.detail("player_failed", "cloud", Some(&id), None, Some("client"), 2));
+        let next = Uuid::new_v4().to_string();
+        assert!(d.detail("player_failed", "cloud", Some(&next), None, Some("private"), 3));
+        let mut event = d.events.remove(0);
+        event["failure_scope"] = json!("private");
+        assert!(capture(&event, true).unwrap()["properties"].get("failure_scope").is_none());
+        event.as_object_mut().unwrap().remove("failure_scope");
+        assert!(capture(&event, true).unwrap()["properties"].get("failure_scope").is_none());
+        assert!(!serde_json::to_string(&d).unwrap().contains(&id));
+    }
+
+    #[test]
     fn quality_attempt_is_the_native_session_or_absent() {
         let mut d = Data::default();
         d.install = Some(Uuid::new_v4());
@@ -602,6 +693,51 @@ mod tests {
         assert!(!serde_json::to_string(&event).unwrap().contains("SYNTHETIC_PRIVATE"));
         row["event_name"] = json!("source_add_success");
         assert!(capture(&row, true).unwrap()["properties"].get("failure_code").is_none());
+    }
+
+    #[tokio::test]
+    async fn disabling_cancels_taken_batches_and_reenable_does_not_revive_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let usage = Usage::open(dir.path().join("usage.json"), true);
+        let old = usage.data.lock().unwrap().batch();
+        assert!(!old.rows.is_empty());
+        usage.set_enabled(false).unwrap();
+        assert!(usage.data.lock().unwrap().batch().rows.is_empty());
+        usage.set_enabled(true).unwrap();
+        let mut attempted = false;
+        assert!(!old.deliver(async { attempted = true; true }).await);
+        assert!(!attempted);
+        let current = usage.data.lock().unwrap().batch();
+        assert!(current.deliver(async { true }).await);
+        assert_ne!(current.rows[0]["install_id"], old.rows[0]["install_id"]);
+    }
+
+    #[tokio::test]
+    async fn disabling_aborts_a_pending_delivery_and_drops_stale_disk_rows() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("usage.json");
+        let usage = Usage::open(path.clone(), true);
+        let batch = usage.data.lock().unwrap().batch();
+        let (started, received) = tokio::sync::oneshot::channel();
+        let request = batch.deliver(async {
+            started.send(()).unwrap();
+            std::future::pending().await
+        });
+        let toggle = async {
+            received.await.unwrap();
+            usage.set_enabled(false).unwrap();
+            usage.set_enabled(true).unwrap();
+        };
+        let (sent, ()) = tokio::time::timeout(Duration::from_secs(2),
+            async { tokio::join!(request, toggle) }).await.unwrap();
+        assert!(!sent);
+        assert_ne!(batch.generation, usage.data.lock().unwrap().generation);
+        let mut stale: Data = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        stale.opt_out = true;
+        std::fs::write(&path, serde_json::to_vec(&stale).unwrap()).unwrap();
+        let reopened = Usage::open(path, true);
+        let d = reopened.data.lock().unwrap();
+        assert!(d.opt_out && d.install.is_none() && d.events.is_empty());
     }
 
     #[test]

@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Netch.Models;
@@ -19,6 +21,214 @@ namespace Tests;
 public sealed class SubscriptionIdentityTests
 {
     private const string Link = "vless://12345678-1234-4321-b123-123456789abc@node.example:443?security=tls&type=ws&path=/";
+
+    private sealed class RefreshContext(NodeImportIssues issues) : SynchronizationContext
+    {
+        public int? SkippedOnFirstPost { get; private set; }
+
+        public override void Post(SendOrPostCallback callback, object state)
+        {
+            SkippedOnFirstPost ??= issues.Skipped;
+            base.Post(value =>
+            {
+                var previous = Current;
+                SetSynchronizationContext(this);
+                try { callback(value); }
+                finally { SetSynchronizationContext(previous); }
+            }, state);
+        }
+    }
+
+    private static async Task WithSubscriptionAsync(Func<HttpListener, Subscription, Server, Task> run)
+    {
+        using var tcp = new TcpListener(IPAddress.Loopback, 0);
+        tcp.Start();
+        var url = $"http://127.0.0.1:{((IPEndPoint)tcp.LocalEndpoint).Port}/";
+        tcp.Stop();
+        using var listener = new HttpListener();
+        listener.Prefixes.Add(url);
+        listener.Start();
+        var before = Netch.Global.Settings;
+        var sub = new Subscription { Link = url, Remark = "Local" };
+        var old = new SocksServer("n0.example", 1080) { Group = sub.Remark };
+        var settings = new Setting { Subscription = [sub], Server = [old] };
+        Netch.Global.Settings = settings;
+        try { await run(listener, sub, old); }
+        finally { Netch.Global.Settings = before; }
+    }
+
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    [TestMethod]
+    public Task BatchReportsProgressOncePerItemAndRetriesOnlyCurrentFailures() =>
+        WithSubscriptionAsync(async (listener, sub, old) =>
+        {
+            var failed = new Subscription { Link = sub.Link + "failed", Remark = "Backup" };
+            var removed = new Subscription { Link = sub.Link + "removed", Remark = "Removed" };
+            Netch.Global.Settings.Subscription.Add(failed);
+            var batch = new SubscriptionBatch([sub, failed, sub, removed, new Subscription { Enable = false }], false);
+            var states = new List<(int, RefreshState)>();
+            var notifications = 0;
+            void Notify(string text, bool info) => notifications++;
+            AppEvents.NotificationRequested += Notify;
+            try
+            {
+                var work = batch.RunAsync(null, entry => states.Add((batch.Completed, entry.State)), CancellationToken.None);
+                var first = await listener.GetContextAsync().WaitAsync(Timeout);
+                first.Response.Close(Encoding.UTF8.GetBytes("socks5://n0.example:1080#New"), false);
+                var second = await listener.GetContextAsync().WaitAsync(Timeout);
+                second.Response.StatusCode = 503;
+                second.Response.Close();
+                await work.WaitAsync(Timeout);
+                Assert.AreEqual(0, notifications);
+                Assert.AreEqual(3, batch.Completed);
+                Assert.AreEqual(1, batch.Failed);
+                Assert.AreEqual(1, batch.Updated);
+                Assert.AreEqual("HTTP 503", batch.Items[1].Error);
+                Assert.AreSame(failed, batch.Items.Single(i => i.CanRetry).Subscription);
+                failed.Link += "changed";
+                Assert.IsFalse(batch.Items[1].CanRetry);
+                CollectionAssert.AreEqual(new[] { (0, RefreshState.Updating), (1, RefreshState.Updated),
+                    (1, RefreshState.Updating), (2, RefreshState.Failed), (2, RefreshState.Updating),
+                    (3, RefreshState.Skipped) }, states);
+            }
+            finally { AppEvents.NotificationRequested -= Notify; }
+        });
+
+    [TestMethod]
+    public Task MetadataOnlyRefreshKeepsLiveNodesAndTheirLatency() =>
+        WithSubscriptionAsync(async (listener, sub, old) =>
+        {
+            async Task<bool> Update(string name, int total)
+            {
+                var batch = new SubscriptionBatch([sub], false);
+                var task = batch.RunAsync(null, _ => { }, CancellationToken.None);
+                var ctx = await listener.GetContextAsync().WaitAsync(Timeout);
+                ctx.Response.AddHeader("subscription-userinfo", $"upload=0; download=0; total={total}");
+                ctx.Response.Close(Encoding.UTF8.GetBytes($"socks5://n0.example:1080#A\nsocks5://n1.example:1080#{name}"), false);
+                await task.WaitAsync(Timeout);
+                Assert.AreEqual(1, batch.Updated);
+                return batch.Items.Single().NodesChanged;
+            }
+            var nodes = Netch.Global.Settings.Server;
+            Assert.IsTrue(await Update("B", 40));
+            var a = nodes[0];
+            var b = nodes[1];
+            a.SetDelay(31);
+            Assert.IsFalse(await Update("B", 20));
+            Assert.AreEqual(20UL, sub.TrafficRemaining);
+            Assert.AreSame(a, nodes[0]);
+            Assert.AreSame(b, nodes[1]);
+            Assert.AreEqual(31, nodes[0].Delay);
+            Assert.IsTrue(await Update("C", 10));
+            Assert.AreSame(a, nodes[0]);
+            Assert.AreNotSame(b, nodes[1]);
+            Assert.AreEqual(b.Id, nodes[1].Id);
+            Assert.AreEqual("C", nodes[1].Remarks);
+        });
+
+    [TestMethod]
+    public void ReconcileDoesNotResetTheListOrReplaceUnchangedRows()
+    {
+        var nodes = Enumerable.Range(0, 2000).Select(i => new SocksServer($"n{i}.example", 1080)).ToArray();
+        var rows = new ObservableCollection<Server>(nodes);
+        var changes = 0;
+        rows.CollectionChanged += (_, e) =>
+        {
+            Assert.AreNotEqual(System.Collections.Specialized.NotifyCollectionChangedAction.Reset, e.Action);
+            changes++;
+        };
+        NodeSortHelper.Reconcile(rows, nodes);
+        Assert.AreEqual(0, changes);
+        var replacement = new SocksServer("changed.example", 443) { Id = nodes[13].Id };
+        var expected = nodes.Cast<Server>().ToList();
+        expected[13] = replacement;
+        expected.RemoveAt(20);
+        expected.Insert(24, new SocksServer("added.example", 1080));
+        (expected[0], expected[1]) = (expected[1], expected[0]);
+        NodeSortHelper.Reconcile(rows, expected);
+        CollectionAssert.AreEqual(expected, rows);
+        Assert.AreEqual(4, changes);
+    }
+
+    [TestMethod]
+    public Task CancelPendingAndQueuedRefreshWithoutRecordingFailure() =>
+        WithSubscriptionAsync(async (listener, sub, old) =>
+        {
+            var settings = Netch.Global.Settings;
+            using var exit = new CancellationTokenSource();
+            var pending = SubscriptionUtil.UpdateServerAsync(sub, cancellationToken: exit.Token);
+            var slow = await listener.GetContextAsync().WaitAsync(Timeout);
+            using var queued = new CancellationTokenSource();
+            var waiting = SubscriptionUtil.UpdateServerAsync(sub, cancellationToken: queued.Token);
+            queued.Cancel();
+            await Assert.ThrowsAsync<OperationCanceledException>(() => waiting.WaitAsync(Timeout));
+            Assert.IsFalse(pending.IsCompleted);
+            exit.Cancel();
+            await Assert.ThrowsAsync<OperationCanceledException>(() => pending.WaitAsync(Timeout));
+            slow.Response.Abort();
+            Assert.IsFalse(sub.UpdateFailed);
+            Assert.IsNull(sub.LastChecked);
+            Assert.AreSame(old, settings.Server.Single());
+        });
+
+    [TestMethod]
+    public Task RefreshDiscardsResponseAfterSubscriptionEditOrDeletion() =>
+        WithSubscriptionAsync(async (listener, sub, old) =>
+        {
+            var settings = Netch.Global.Settings;
+            var url = sub.Link;
+            Action[] changes = [() => sub.Enable = false, () => sub.Link += "new",
+                () => sub.Remark = "Moved", () => settings.Subscription.Remove(sub)];
+            foreach (var change in changes)
+            {
+                var refresh = SubscriptionUtil.UpdateServerAsync(sub);
+                var request = await listener.GetContextAsync().WaitAsync(Timeout);
+                change();
+                request.Response.Close(Encoding.UTF8.GetBytes(Link + "new"), false);
+                Assert.AreEqual(0, await refresh.WaitAsync(Timeout));
+                Assert.IsNull(sub.LastChecked);
+                Assert.AreSame(old, settings.Server.Single());
+                sub.Enable = true;
+                sub.Link = url;
+                sub.Remark = "Local";
+            }
+        });
+
+    [TestMethod]
+    public Task LargeRefreshParsesOffUiAndPublishesOnCallerContext() =>
+        WithSubscriptionAsync(async (listener, sub, old) =>
+        {
+            var settings = Netch.Global.Settings;
+            var issues = new NodeImportIssues();
+            var ui = new RefreshContext(issues);
+            var original = SynchronizationContext.Current;
+            Task<int> update;
+            try
+            {
+                SynchronizationContext.SetSynchronizationContext(ui);
+                update = SubscriptionUtil.UpdateCoreAsync(sub, issues: issues);
+            }
+            finally { SynchronizationContext.SetSynchronizationContext(original); }
+
+            var context = await listener.GetContextAsync().WaitAsync(Timeout);
+            var links = Enumerable.Range(0, 2000).Select(i => $"socks5://n{i}.example:1080#Node{i}");
+            var body = string.Join("\n", links.Append("unknown://bad.example:443"));
+            SynchronizationContext publishedOn = null;
+            void Published() => publishedOn = SynchronizationContext.Current;
+            AppEvents.SubscriptionChanged += Published;
+            try
+            {
+                context.Response.Close(Encoding.UTF8.GetBytes(body), false);
+                Assert.AreEqual(2000, await update.WaitAsync(Timeout));
+            }
+            finally { AppEvents.SubscriptionChanged -= Published; }
+            Assert.AreSame(ui, publishedOn);
+            // Even the last line must have been parsed before the UI resumes.
+            Assert.AreEqual(1, ui.SkippedOnFirstPost);
+            Assert.AreEqual(old.Id, settings.Server[0].Id);
+            Assert.IsNotNull(sub.LastUpdated);
+        });
 
     [TestMethod]
     public async Task SharedNetchLinksAndReorderedTwinsCannotStealSceneBindings()

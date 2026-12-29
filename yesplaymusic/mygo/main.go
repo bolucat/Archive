@@ -333,6 +333,7 @@ func run() error {
 		Caches:    caches(post, space, colors, content.Data, prefs, dirs.Cache),
 	}
 	shellApp.ShowMainWindow = func() { showWindow(window) }
+	shellApp.NaturalScrolling = platform.NaturalScrolling
 	shellApp.Island = newIsland(platform.IslandOptions{
 		Command: func(cmd platform.IslandCommand, to time.Duration) {
 			post(func() { islandDoes(shellApp, func() { showWindow(window) }, cmd, to) })
@@ -414,7 +415,7 @@ func run() error {
 		}, mygo.Screen.Displays()))
 		fitWindow(window)
 		window.Show()
-		mygo.Screen.OnDisplaysChanged(func() { keepMinimumSize(window, mygo.Screen.Displays()) })
+		watchWindowDisplays(window)
 		window.OnMaximize(func() { maximized.Set(true) })
 		window.OnUnmaximize(func() { maximized.Set(false) })
 		maximized.Set(window.IsMaximized())

@@ -63,10 +63,12 @@ public sealed partial class MainWindow : Window
 
         NavView.SelectedItem = NavView.MenuItems[0];
         Services.Downloads.Changed += UpdateDownloadBadge;
+        InitializeTaskCenter();
         Services.Session.Current.DependencyCheckFailed += OnDependencyCheckFailed;
         Closed += (_, _) =>
         {
             Services.Downloads.Changed -= UpdateDownloadBadge;
+            CloseTaskCenter();
             Services.Session.Current.DependencyCheckFailed -= OnDependencyCheckFailed;
         };
     }
@@ -122,6 +124,7 @@ public sealed partial class MainWindow : Window
     {
         SizeNavigationPane();
         Services.Tray.Current.ReloadLanguage();
+        RenderTasks();
         foreach (var item in NavView.MenuItems.Concat(NavView.FooterMenuItems).OfType<NavigationViewItem>())
             item.Content = Utils.i18N.Translate((string)item.Tag);
         Navigate((string)((NavigationViewItem)NavView.SelectedItem).Tag, force: true);

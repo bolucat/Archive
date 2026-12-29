@@ -150,7 +150,12 @@ pub type IdentityHook = Arc<dyn Fn(&ResolvedMedia) -> Result<ResolvedMedia, AppE
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum ProxyFailure {
     HttpStatus(u16, &'static str),
-    Error { code: &'static str, message: String, network_failure: Option<NetworkFailure> },
+    Error {
+        code: &'static str,
+        message: String,
+        network_failure: Option<NetworkFailure>,
+        source_http_status: Option<u16>,
+    },
 }
 
 impl ProxyFailure {
@@ -190,6 +195,8 @@ pub(crate) struct RootRequestTrace {
     pub ua_retry_from: Option<u16>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub link_refresh: Option<LinkRefresh>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub share_failure: Option<crate::network_share::ShareFailure>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -409,6 +416,12 @@ fn hls_playlist_path(url: &Url) -> bool {
     url.path().to_ascii_lowercase().ends_with(".m3u8")
 }
 
+pub(crate) fn hls_response(response: &reqwest::Response) -> bool {
+    hls_playlist_path(response.url()) || response.headers().get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.to_ascii_lowercase().contains("mpegurl"))
+}
+
 // A manifest must be fetched in full before its URLs can be rewritten. Only
 // known playlists use this rule; byte ranges remain valid for HLS resources.
 fn stream_range_headers(headers: &mut Headers, incoming: &HeaderMap, playlist: bool) {
@@ -427,6 +440,8 @@ fn stream_range_headers(headers: &mut Headers, incoming: &HeaderMap, playlist: b
 
 struct Resource {
     is_hls: AtomicBool,
+    // Never base range handling on a best-effort diagnostic category.
+    public_mp4: AtomicBool,
     recovery_pending: AtomicBool,
     startup_retryable: AtomicBool,
     startup_retried: AtomicBool,
@@ -886,6 +901,7 @@ impl Gateway {
             token.clone(),
             Arc::new(Resource {
                 is_hls: AtomicBool::new(hls_url(&media.url)),
+                public_mp4: AtomicBool::new(false),
                 recovery_pending: AtomicBool::new(false),
                 startup_retryable: AtomicBool::new(false),
                 startup_retried: AtomicBool::new(false),
@@ -937,13 +953,17 @@ impl Gateway {
         let failure = resource.last_failure.lock().unwrap().clone();
         let (http_status, http_status_source, gateway_error, network_failure) = match failure {
             Some(ProxyFailure::HttpStatus(status, role)) => (Some(status), Some(role), None, None),
-            Some(ProxyFailure::Error { code, network_failure, .. }) => (None, None, Some(code.to_owned()), network_failure),
+            Some(ProxyFailure::Error { code, network_failure, source_http_status, .. }) => (
+                source_http_status, source_http_status.map(|_| "source_api"), Some(code.to_owned()), network_failure,
+            ),
             None => (None, None, None, None),
         };
         let mut response = resource.last_response.lock().unwrap().clone();
         if let Some(meta) = &mut response {
             if resource.is_hls.load(Ordering::Relaxed) {
                 meta.is_hls = true;
+            } else if resource.public_mp4.load(Ordering::Relaxed) {
+                meta.is_hls = false;
             }
         }
         if http_status.is_none() && gateway_error.is_none() && response.is_none() {
@@ -1120,7 +1140,10 @@ impl Gateway {
                 .map_err(|_| failure("METHOD_INVALID", "Invalid HTTP method"))?;
             let mut headers = request.headers;
             provider_headers(&request.provider_id, &request.url, &mut headers);
-            let client = if let Some(proxy) = request.proxy {
+            let client = if flow.as_ref().is_some_and(|flow| flow.reject_redirects) {
+                // Signed data-storage upload uses the non-account client, with no cookie jar.
+                crate::network_proxy::client()?
+            } else if let Some(proxy) = request.proxy {
                 let parsed = Url::parse(&proxy)
                     .map_err(|_| failure("PROXY_INVALID", "Invalid proxy URL"))?;
                 if !matches!(parsed.scheme(), "http" | "https" | "socks5" | "socks5h") {
@@ -1467,6 +1490,11 @@ impl Gateway {
                 .send()
                 .await
                 .map_err(request_failure)?;
+            if flow.as_ref().is_some_and(|flow| flow.reject_redirects)
+                && matches!(response.status().as_u16(), 301 | 302 | 303 | 307 | 308)
+            {
+                return Err(failure("REDIRECT_ORIGIN", "Cannot redirect a signed storage upload"));
+            }
             // Google resumable upload uses 308 as a range acknowledgement, without Location.
             if flow.is_some()&&response.status().as_u16()==308&&response.headers().get("location").is_none(){return Ok((response, hop as u8, None))}
             if !matches!(response.status().as_u16(), 301 | 302 | 303 | 307 | 308) {
@@ -1540,9 +1568,11 @@ impl Gateway {
             }
             original.url = target.into();
         }
+        let public_root = !child && original.account_id == "public" && original.source_id == "public";
+        let known_mp4 = public_root && resource.public_mp4.load(Ordering::Relaxed);
         let mut headers = original.headers.clone();
         stream_range_headers(
-            &mut headers, &incoming, playlist_child || hls_playlist_path(&parsed_url(&original.url)?),
+            &mut headers, &incoming, playlist_child || (!known_mp4 && hls_playlist_path(&parsed_url(&original.url)?)),
         );
         let is_emby_stream = self.is_emby_account(&root_media.account_id)
             || headers
@@ -1651,14 +1681,32 @@ impl Gateway {
         if opening && response.content_length() == Some(0) {
             resource.opening_body.get_or_init(|| "empty");
         }
-        let manifest = response.status().is_success()
+        let mut mp4 = known_mp4 && !opening && response.status() == StatusCode::PARTIAL_CONTENT
+            && incoming.contains_key("range") && MediaByteRange::from_response(&response).is_some();
+        let mut manifest = response.status().is_success()
             && method != Method::HEAD
-            && (playlist_child || hls_playlist_path(response.url())
-                || response
-                    .headers()
-                    .get("content-type")
-                    .and_then(|v| v.to_str().ok())
-                    .is_some_and(|v| v.to_ascii_lowercase().contains("mpegurl")));
+            && !mp4
+            && (playlist_child || hls_response(&response));
+        // The public URL preflight and the actual stream may return different
+        // data. Verify a binary prefix on this response, without a second GET.
+        // Never bypass the rewriter for sealed playlist children.
+        let mut leading = Vec::new();
+        if public_root && manifest && opening {
+            let mut prefix = Vec::with_capacity(12);
+            while prefix.len() < 12 {
+                let Some(chunk) = response.chunk().await
+                    .map_err(|_| failure("HLS_BODY", "Unable to read HLS manifest"))? else { break };
+                prefix.extend_from_slice(&chunk[..chunk.len().min(12 - prefix.len())]);
+                leading.push(chunk);
+            }
+            mp4 = crate::video_playlist::mp4_prefix(&prefix);
+            resource.public_mp4.store(mp4, Ordering::Relaxed);
+            if mp4 {
+                manifest = false;
+                resource.is_hls.store(false, Ordering::Relaxed);
+                resource.opening_body.get_or_init(|| "mp4");
+            }
+        }
         if manifest {
             // Even an unsolicited partial response must not become a 200
             // response containing a truncated or re-based manifest.
@@ -1671,7 +1719,7 @@ impl Gateway {
             resource.is_hls.store(true, Ordering::Relaxed);
             let upstream = response.url().clone();
             let mut bytes = Vec::new();
-            let mut stream = response.bytes_stream();
+            let mut stream = futures_util::stream::iter(leading.into_iter().map(Ok)).chain(response.bytes_stream());
             while let Some(chunk) = stream.next().await {
                 let chunk =
                     chunk.map_err(|_| failure("HLS_BODY", "Unable to read HLS manifest"))?;
@@ -1709,12 +1757,14 @@ impl Gateway {
             "etag",
             "last-modified",
         ] {
-            if let Some(value) = response.headers().get(name) {
+            if name == "content-type" && mp4 {
+                builder = builder.header(name, "video/mp4");
+            } else if let Some(value) = response.headers().get(name) {
                 builder = builder.header(name, value);
             }
         }
         let cancel = resource.cancel.clone();
-        let can_resume = !child && method == Method::GET
+        let can_resume = leading.is_empty() && !child && method == Method::GET
             && response.headers().get("content-type").and_then(|value| value.to_str().ok())
                 .is_some_and(|value| value.starts_with("video/") || value.starts_with("audio/")
                     || value.split(';').next() == Some("application/octet-stream"));
@@ -1835,7 +1885,7 @@ impl Gateway {
             }
         } else {
             let stream = async_stream::stream! {
-                let mut upstream = response.bytes_stream();
+                let mut upstream = futures_util::stream::iter(leading.into_iter().map(Ok)).chain(response.bytes_stream());
                 let mut probe = OpeningProbe::new(&resource.opening_body, opening);
                 while let Some(item) = upstream.next().await {
                     match item {
@@ -2020,6 +2070,9 @@ fn record_response_meta(
 ) {
     let Some((slot, refresh)) = slot else { return };
     if let Some(trace) = &mut request {
+        if hops == 0 {
+            trace.share_failure = crate::network_share::observed_share_failure(response);
+        }
         trace.link_refresh = refresh.clone().map(|mut retry| {
             retry.retry_status = response.status().as_u16();
             retry
@@ -2068,6 +2121,7 @@ fn record_proxy_outcome(resource: &Resource, role: &'static str, result: &Result
                 code: error.code,
                 message: error.message.clone(),
                 network_failure: error.network_failure,
+                source_http_status: error.source_http_status,
             })
         }
     }
@@ -2379,6 +2433,7 @@ fn record_body_failure(resource: &Resource, code: &'static str, message: &'stati
         code,
         message: message.into(),
         network_failure: None,
+        source_http_status: None,
     });
 }
 
