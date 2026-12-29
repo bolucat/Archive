@@ -1,10 +1,11 @@
 import path from 'node:path'
-import Icons from 'unplugin-icons/vite'
 import { defineConfig } from 'vitest/config'
 import type { BrowserCommand } from 'vitest/node'
 import tailwindPlugin from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { playwright } from '@vitest/browser-playwright'
+import { appIcons, reactSvg } from '../vite-svg.ts'
+import { reactOptions } from '../vite.config.react.ts'
 
 // Page benchmarks run the real page components against fixture data in a
 // real browser. They measure frames, so they only run on demand, never in
@@ -199,7 +200,7 @@ const stopCpuProfile: BrowserCommand<[file: string]> = async (_ctx, file) => {
 export default defineConfig({
   root,
   mode: dev ? 'development' : 'production',
-  plugins: [tailwindPlugin(), react(), Icons({ compiler: 'jsx' })],
+  plugins: [tailwindPlugin(), react(reactOptions), reactSvg(), appIcons()],
   define: {
     IS_NIGHTLY: false,
   },

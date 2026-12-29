@@ -91,7 +91,6 @@ message User {
     optional string name = 1;
 
     // Raw password.
-    // For safety this shouldn't be persisted at the server side.
     optional string password = 2;
 
     // Hashed password.
@@ -282,8 +281,8 @@ enum LowEntropyMode {
     // 16 bits padding is added.
     LOW_ENTROPY_MODE_48 = 3;
 
-    // 56 bits of data is encoded into 64 bits chunk.
-    // 8 bits padding is added.
+    // Deprecated because this can't pass GFW.
+    // It is now equivalent to LOW_ENTROPY_MODE_48.
     LOW_ENTROPY_MODE_56 = 4;
 }
 

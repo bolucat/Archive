@@ -65,6 +65,7 @@ const (
 	StartedService_CancelOpenVPNChallenge_FullMethodName         = "/daemon.StartedService/CancelOpenVPNChallenge"
 	StartedService_SubscribeVPNStatus_FullMethodName             = "/daemon.StartedService/SubscribeVPNStatus"
 	StartedService_SubmitVPNAuthResponse_FullMethodName          = "/daemon.StartedService/SubmitVPNAuthResponse"
+	StartedService_RequestVPNDeviceCode_FullMethodName           = "/daemon.StartedService/RequestVPNDeviceCode"
 	StartedService_CancelVPNAuthChallenge_FullMethodName         = "/daemon.StartedService/CancelVPNAuthChallenge"
 	StartedService_SubscribeNotifications_FullMethodName         = "/daemon.StartedService/SubscribeNotifications"
 )
@@ -117,13 +118,14 @@ type StartedServiceClient interface {
 	SubscribeUSBIPServerStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[USBIPServerStatusUpdate], error)
 	SubscribeOpenConnectStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[OpenConnectStatusUpdate], error)
 	SubmitOpenConnectAuthResponse(ctx context.Context, in *VPNAuthResponseSubmission, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	CancelOpenConnectAuthChallenge(ctx context.Context, in *VPNAuthChallengeCancel, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	CancelOpenConnectAuthChallenge(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	SubscribeOpenVPNStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[OpenVPNStatusUpdate], error)
 	SubmitOpenVPNChallengeResponse(ctx context.Context, in *OpenVPNChallengeSubmission, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	CancelOpenVPNChallenge(ctx context.Context, in *VPNAuthChallengeCancel, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	CancelOpenVPNChallenge(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	SubscribeVPNStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[VPNStatusUpdate], error)
 	SubmitVPNAuthResponse(ctx context.Context, in *VPNAuthResponseSubmission, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	CancelVPNAuthChallenge(ctx context.Context, in *VPNAuthChallengeCancel, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	RequestVPNDeviceCode(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	CancelVPNAuthChallenge(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	SubscribeNotifications(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[NotificationEvent], error)
 }
 
@@ -737,7 +739,7 @@ func (c *startedServiceClient) SubmitOpenConnectAuthResponse(ctx context.Context
 	return out, nil
 }
 
-func (c *startedServiceClient) CancelOpenConnectAuthChallenge(ctx context.Context, in *VPNAuthChallengeCancel, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *startedServiceClient) CancelOpenConnectAuthChallenge(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, StartedService_CancelOpenConnectAuthChallenge_FullMethodName, in, out, cOpts...)
@@ -776,7 +778,7 @@ func (c *startedServiceClient) SubmitOpenVPNChallengeResponse(ctx context.Contex
 	return out, nil
 }
 
-func (c *startedServiceClient) CancelOpenVPNChallenge(ctx context.Context, in *VPNAuthChallengeCancel, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *startedServiceClient) CancelOpenVPNChallenge(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, StartedService_CancelOpenVPNChallenge_FullMethodName, in, out, cOpts...)
@@ -815,7 +817,17 @@ func (c *startedServiceClient) SubmitVPNAuthResponse(ctx context.Context, in *VP
 	return out, nil
 }
 
-func (c *startedServiceClient) CancelVPNAuthChallenge(ctx context.Context, in *VPNAuthChallengeCancel, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *startedServiceClient) RequestVPNDeviceCode(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, StartedService_RequestVPNDeviceCode_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *startedServiceClient) CancelVPNAuthChallenge(ctx context.Context, in *VPNAuthTarget, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, StartedService_CancelVPNAuthChallenge_FullMethodName, in, out, cOpts...)
@@ -892,13 +904,14 @@ type StartedServiceServer interface {
 	SubscribeUSBIPServerStatus(*emptypb.Empty, grpc.ServerStreamingServer[USBIPServerStatusUpdate]) error
 	SubscribeOpenConnectStatus(*emptypb.Empty, grpc.ServerStreamingServer[OpenConnectStatusUpdate]) error
 	SubmitOpenConnectAuthResponse(context.Context, *VPNAuthResponseSubmission) (*emptypb.Empty, error)
-	CancelOpenConnectAuthChallenge(context.Context, *VPNAuthChallengeCancel) (*emptypb.Empty, error)
+	CancelOpenConnectAuthChallenge(context.Context, *VPNAuthTarget) (*emptypb.Empty, error)
 	SubscribeOpenVPNStatus(*emptypb.Empty, grpc.ServerStreamingServer[OpenVPNStatusUpdate]) error
 	SubmitOpenVPNChallengeResponse(context.Context, *OpenVPNChallengeSubmission) (*emptypb.Empty, error)
-	CancelOpenVPNChallenge(context.Context, *VPNAuthChallengeCancel) (*emptypb.Empty, error)
+	CancelOpenVPNChallenge(context.Context, *VPNAuthTarget) (*emptypb.Empty, error)
 	SubscribeVPNStatus(*emptypb.Empty, grpc.ServerStreamingServer[VPNStatusUpdate]) error
 	SubmitVPNAuthResponse(context.Context, *VPNAuthResponseSubmission) (*emptypb.Empty, error)
-	CancelVPNAuthChallenge(context.Context, *VPNAuthChallengeCancel) (*emptypb.Empty, error)
+	RequestVPNDeviceCode(context.Context, *VPNAuthTarget) (*emptypb.Empty, error)
+	CancelVPNAuthChallenge(context.Context, *VPNAuthTarget) (*emptypb.Empty, error)
 	SubscribeNotifications(*emptypb.Empty, grpc.ServerStreamingServer[NotificationEvent]) error
 	mustEmbedUnimplementedStartedServiceServer()
 }
@@ -1086,7 +1099,7 @@ func (UnimplementedStartedServiceServer) SubmitOpenConnectAuthResponse(context.C
 	return nil, status.Error(codes.Unimplemented, "method SubmitOpenConnectAuthResponse not implemented")
 }
 
-func (UnimplementedStartedServiceServer) CancelOpenConnectAuthChallenge(context.Context, *VPNAuthChallengeCancel) (*emptypb.Empty, error) {
+func (UnimplementedStartedServiceServer) CancelOpenConnectAuthChallenge(context.Context, *VPNAuthTarget) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelOpenConnectAuthChallenge not implemented")
 }
 
@@ -1098,7 +1111,7 @@ func (UnimplementedStartedServiceServer) SubmitOpenVPNChallengeResponse(context.
 	return nil, status.Error(codes.Unimplemented, "method SubmitOpenVPNChallengeResponse not implemented")
 }
 
-func (UnimplementedStartedServiceServer) CancelOpenVPNChallenge(context.Context, *VPNAuthChallengeCancel) (*emptypb.Empty, error) {
+func (UnimplementedStartedServiceServer) CancelOpenVPNChallenge(context.Context, *VPNAuthTarget) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelOpenVPNChallenge not implemented")
 }
 
@@ -1110,7 +1123,11 @@ func (UnimplementedStartedServiceServer) SubmitVPNAuthResponse(context.Context, 
 	return nil, status.Error(codes.Unimplemented, "method SubmitVPNAuthResponse not implemented")
 }
 
-func (UnimplementedStartedServiceServer) CancelVPNAuthChallenge(context.Context, *VPNAuthChallengeCancel) (*emptypb.Empty, error) {
+func (UnimplementedStartedServiceServer) RequestVPNDeviceCode(context.Context, *VPNAuthTarget) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method RequestVPNDeviceCode not implemented")
+}
+
+func (UnimplementedStartedServiceServer) CancelVPNAuthChallenge(context.Context, *VPNAuthTarget) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelVPNAuthChallenge not implemented")
 }
 
@@ -1779,7 +1796,7 @@ func _StartedService_SubmitOpenConnectAuthResponse_Handler(srv interface{}, ctx 
 }
 
 func _StartedService_CancelOpenConnectAuthChallenge_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(VPNAuthChallengeCancel)
+	in := new(VPNAuthTarget)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -1791,7 +1808,7 @@ func _StartedService_CancelOpenConnectAuthChallenge_Handler(srv interface{}, ctx
 		FullMethod: StartedService_CancelOpenConnectAuthChallenge_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(StartedServiceServer).CancelOpenConnectAuthChallenge(ctx, req.(*VPNAuthChallengeCancel))
+		return srv.(StartedServiceServer).CancelOpenConnectAuthChallenge(ctx, req.(*VPNAuthTarget))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1826,7 +1843,7 @@ func _StartedService_SubmitOpenVPNChallengeResponse_Handler(srv interface{}, ctx
 }
 
 func _StartedService_CancelOpenVPNChallenge_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(VPNAuthChallengeCancel)
+	in := new(VPNAuthTarget)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -1838,7 +1855,7 @@ func _StartedService_CancelOpenVPNChallenge_Handler(srv interface{}, ctx context
 		FullMethod: StartedService_CancelOpenVPNChallenge_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(StartedServiceServer).CancelOpenVPNChallenge(ctx, req.(*VPNAuthChallengeCancel))
+		return srv.(StartedServiceServer).CancelOpenVPNChallenge(ctx, req.(*VPNAuthTarget))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1872,8 +1889,26 @@ func _StartedService_SubmitVPNAuthResponse_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _StartedService_RequestVPNDeviceCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VPNAuthTarget)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StartedServiceServer).RequestVPNDeviceCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StartedService_RequestVPNDeviceCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StartedServiceServer).RequestVPNDeviceCode(ctx, req.(*VPNAuthTarget))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _StartedService_CancelVPNAuthChallenge_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(VPNAuthChallengeCancel)
+	in := new(VPNAuthTarget)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -1885,7 +1920,7 @@ func _StartedService_CancelVPNAuthChallenge_Handler(srv interface{}, ctx context
 		FullMethod: StartedService_CancelVPNAuthChallenge_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(StartedServiceServer).CancelVPNAuthChallenge(ctx, req.(*VPNAuthChallengeCancel))
+		return srv.(StartedServiceServer).CancelVPNAuthChallenge(ctx, req.(*VPNAuthTarget))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2019,6 +2054,10 @@ var StartedService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SubmitVPNAuthResponse",
 			Handler:    _StartedService_SubmitVPNAuthResponse_Handler,
+		},
+		{
+			MethodName: "RequestVPNDeviceCode",
+			Handler:    _StartedService_RequestVPNDeviceCode_Handler,
 		},
 		{
 			MethodName: "CancelVPNAuthChallenge",

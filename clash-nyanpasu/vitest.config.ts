@@ -1,9 +1,10 @@
 import path from 'node:path'
-import svgr from 'vite-plugin-svgr'
 import { defineConfig } from 'vitest/config'
-import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import react from '@vitejs/plugin-react'
 import { playwright } from '@vitest/browser-playwright'
+import { paraglidePlugins } from './frontend/nyanpasu/vite-paraglide.ts'
+import { appIcons, reactSvg } from './frontend/nyanpasu/vite-svg.ts'
+import { reactOptions } from './frontend/nyanpasu/vite.config.react.ts'
 
 const nyanpasuRoot = path.resolve('frontend/nyanpasu')
 const browserTests = ['frontend/*/tests/**/*.browser.test.{ts,tsx}']
@@ -26,19 +27,7 @@ export default defineConfig({
   define: {
     IS_NIGHTLY: false,
   },
-  plugins: [
-    svgr({
-      svgrOptions: { jsxRuntime: 'automatic', prettier: false },
-      oxcOptions: {
-        jsx: { runtime: 'automatic' },
-      },
-    }),
-    paraglideVitePlugin({
-      project: path.resolve(nyanpasuRoot, 'project.inlang'),
-      outdir: path.resolve(nyanpasuRoot, 'src/paraglide'),
-      strategy: ['custom-extension', 'baseLocale'],
-    }),
-  ],
+  plugins: [reactSvg(), appIcons(), paraglidePlugins()],
   test: {
     projects: [
       {
@@ -54,7 +43,7 @@ export default defineConfig({
         },
       },
       {
-        plugins: [react()],
+        plugins: [react(reactOptions)],
         css: { postcss: nyanpasuRoot },
         resolve: {
           alias,

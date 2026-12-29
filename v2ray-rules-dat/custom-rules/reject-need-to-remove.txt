@@ -1,0 +1,17 @@
+domain:addthis.com
+domain:addthisedge.com
+domain:alimama.alicdn.com
+domain:alimama.com
+domain:analytics.google.com
+domain:busuanzi.ibruce.info
+domain:cdn.onesignal.com
+domain:click.discord.com
+domain:click.redditmail.com
+domain:erebor.douban.com
+domain:fabric.io
+domain:img.alibaba.com
+domain:offer.alibaba.com
+domain:t.co
+domain:tongji.baidu.com
+domain:umeng.com
+domain:wl.spotify.com

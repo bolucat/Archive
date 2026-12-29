@@ -52,8 +52,8 @@ type ClientEndpoint struct {
 	client        *masque.Client
 	deviceOptions *device.Options
 	device        device.Device
-	mtu           uint32
 	onDemand      bool
+	mtu           uint32
 	stateAccess   sync.Mutex
 	deviceStarted bool
 	state         atomic.Pointer[clientState]
@@ -159,6 +159,9 @@ func (c *ClientEndpoint) Start(stage adapter.StartStage, scope *adapter.Scope) e
 		c.deviceOptions = nil
 		scope.Add(c.client.Close)
 	case adapter.StartStatePostStart:
+		if c.onDemand {
+			c.SetKeepIdleConnections(false)
+		}
 		c.client.Start()
 	}
 	return nil
@@ -229,13 +232,12 @@ func (c *ClientEndpoint) SetKeepIdleConnections(keep bool) {
 }
 
 func (c *ClientEndpoint) waitReady(ctx context.Context) error {
-	if !c.onDemand {
-		if !c.client.Ready() {
-			return E.New("endpoint is not ready yet")
-		}
+	if c.client.Ready() {
 		return nil
 	}
-	c.client.Resume()
+	if !c.onDemand {
+		return endpoint.ErrNotReady
+	}
 	waitCtx, cancel := context.WithTimeout(ctx, C.TCPTimeout)
 	defer cancel()
 	return c.client.WaitReady(waitCtx)
@@ -274,11 +276,8 @@ func (c *ClientEndpoint) NewDNSPacket(payload []byte, source M.Socksaddr, destin
 }
 
 func (c *ClientEndpoint) WritePackets(packets [][]byte) error {
-	if c.onDemand {
-		c.client.Resume()
-	}
 	if !c.client.Ready() {
-		return E.New("endpoint is not ready yet")
+		return endpoint.ErrNotReady
 	}
 	return c.client.WritePacketBuffers(common.Map(packets, func(packet []byte) *buf.Buffer {
 		packetBuffer := buf.NewSize(masque.PacketHeadroom + len(packet))
@@ -289,9 +288,6 @@ func (c *ClientEndpoint) WritePackets(packets [][]byte) error {
 }
 
 func (c *ClientEndpoint) writePacketBuffers(packetBuffers []*buf.Buffer) error {
-	if c.onDemand {
-		c.client.Resume()
-	}
 	return c.client.WritePacketBuffers(packetBuffers, false)
 }
 

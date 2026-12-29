@@ -27,13 +27,37 @@ CACHE_PATH = TMP_PATH .. "_tmp"
 S_TMP_PATH = "/tmp/etc/" .. s_config
 TMP_IFACE_PATH = TMP_PATH .. "/iface"
 
-function log(...)
-	local result = os.date("%Y-%m-%d %H:%M:%S: ") .. table.concat({...}, " ")
+local lang = uci:get("luci", "main", "lang") or "auto"
+if lang == "auto" then
+	local auto_lang = uci:get(c_config, "@global[0]", "auto_lang")
+	if auto_lang then lang = auto_lang end
+end
+if lang == "auto" then
+	lang = i18n.default
+end
+i18n.setlanguage(lang)
+
+function echolog(...)
+	local result = table.concat({...}, " ")
 	local f, err = io.open(LOG_FILE, "a")
 	if f and err == nil then
 		f:write(result .. "\n")
 		f:close()
 	end
+end
+
+function echolog_date(...)
+	local result = os.date("%Y-%m-%d %H:%M:%S: ") .. table.concat({...}, " ")
+	echolog(result)
+end
+
+function format_log(level, ...)
+	local prefix = level > 0 and (string.rep("  ", level) .. "- ") or ""
+	return prefix .. table.concat({...}, " ")
+end
+
+function log(level, ...)
+	echolog_date(format_log(level, ...))
 end
 
 function is_old_uci()
@@ -1775,6 +1799,27 @@ function set_default_cbi()
 			self:append(obj)
 			return obj
 		end
+
+		local lang = uci:get("luci", "main", "lang") or "auto"
+		if lang == "auto" then
+			local http = require "luci.http"
+			local aclang = http.getenv("HTTP_ACCEPT_LANGUAGE") or ""
+			for lpat in aclang:gmatch("[%w-]+") do
+				lpat = lpat and lpat:gsub("-", "_")
+				if uci:get("luci", "languages", lpat) then
+					lang = lpat
+					break
+				end
+				lpat = lpat and lpat:lower()
+				if uci:get("luci", "languages", lpat) then
+					lang = lpat
+					break
+				end
+			end
+			if lang ~= "auto" and lang ~= uci:get(c_config, "@global[0]", "auto_lang") then
+				sh_uci_set(c_config, "@global[0]", "auto_lang", lang, true)
+			end
+		end
 	end
 	if true then
 		--AbstractSection
@@ -2218,7 +2263,8 @@ function fetch_cert_sha256(host, port, sni, timeout, http3)
 			timeout, host, port, sni
 		)
 	end
-	local out = trim(sys.exec(cmd))
+	local _, result = exec_call_as_direct(cmd)
+	local out = trim(result or "")
 	local fp = out:match("^([0-9a-fA-F]+)")
 	if not fp or fp:lower():match("^e3b0c44298fc1c149afbf4c8996fb924") then
 		return ""

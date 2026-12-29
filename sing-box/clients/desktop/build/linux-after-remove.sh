@@ -1,7 +1,7 @@
 #!/bin/bash
 
 case "$1" in
-    remove | purge | 0)
+    remove | 0)
         APPARMOR_PROFILE_DEST='/etc/apparmor.d/${executable}'
         if [ -f "$APPARMOR_PROFILE_DEST" ]; then
             if apparmor_status --enabled > /dev/null 2>&1; then

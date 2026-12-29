@@ -130,13 +130,19 @@ linux:
     - pacman
   artifactName: SFL-${version}-${arch}.${ext}
 deb:
-  packageName: sfl
   packageCategory: net
   afterInstall: build/linux-after-install.sh
   afterRemove: build/linux-after-remove.sh
   compression: xz
   fpm:
     - --depends=pkexec
+    - --depends=libgbm1
+    - "--depends=libasound2t64 | libasound2"
+    - --conflicts=sfl
+    - --conflicts=sfl-beta
+    - --conflicts=sfl-testing
+    - --conflicts=sfl-oldstable
+    - "--deb-field=Replaces: sfl, sfl-beta, sfl-testing, sfl-oldstable"
     - --deb-compression-level=9
     - --before-remove=build/linux-before-remove.sh
     - build/sing-box-daemon.service=/usr/lib/systemd/system/sing-box-daemon.service
@@ -144,13 +150,19 @@ deb:
     - build/io.nekohasekai.sfl.policy=/usr/share/polkit-1/actions/io.nekohasekai.sfl.policy
     - build/io.nekohasekai.sfl.metainfo.xml=/usr/share/metainfo/io.nekohasekai.sfl.metainfo.xml
 rpm:
-  packageName: sfl
   packageCategory: Applications/Internet
   afterInstall: build/linux-after-install.sh
   afterRemove: build/linux-after-remove.sh
   compression: xzmt
   fpm:
     - --depends=polkit
+    - --depends=libgbm.so.1()(64bit)
+    - --depends=libasound.so.2()(64bit)
+    - --conflicts=sfl
+    - --conflicts=sfl-beta
+    - --conflicts=sfl-testing
+    - --conflicts=sfl-oldstable
+    - --rpm-posttrans=build/linux-after-transaction-rpm.sh
     - --rpm-compression-level=9
     - --rpm-rpmbuild-define=_buildhost reproducible
     - --rpm-rpmbuild-define=use_source_date_epoch_as_buildtime 1
@@ -161,7 +173,6 @@ rpm:
     - build/io.nekohasekai.sfl.policy=/usr/share/polkit-1/actions/io.nekohasekai.sfl.policy
     - build/io.nekohasekai.sfl.metainfo.xml=/usr/share/metainfo/io.nekohasekai.sfl.metainfo.xml
 pacman:
-  packageName: sfl
   artifactName: SFL-${version}-${arch}.pkg.tar.zst
   packageCategory: network
   afterInstall: build/linux-after-install-pacman.sh
@@ -184,6 +195,10 @@ pacman:
     - polkit
   fpm:
     - --description=Linux client for sing-box, The universal proxy platform
+    - --conflicts=sfl
+    - --conflicts=sfl-beta
+    - --conflicts=sfl-testing
+    - --conflicts=sfl-oldstable
     - --before-remove=build/linux-before-remove-pacman.sh
     - --after-upgrade=build/linux-after-install-pacman.sh
     - build/sing-box-daemon.service=/usr/lib/systemd/system/sing-box-daemon.service
