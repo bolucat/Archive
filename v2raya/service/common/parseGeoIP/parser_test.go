@@ -135,3 +135,24 @@ func TestParseGeoIPRejectsMalformedData(t *testing.T) {
 		t.Fatal("parseGeoIP() accepted malformed data")
 	}
 }
+
+func TestParseGeoIPSkippedCountryAllocations(t *testing.T) {
+	allocs := func(n int) float64 {
+		entry := &GeoIP{CountryCode: "A"}
+		for range n {
+			entry.Cidr = append(entry.Cidr, &CIDR{Ip: []byte{10, 0, 0, 0}, Prefix: 8})
+		}
+		data, err := proto.Marshal(&GeoIPList{Entry: []*GeoIP{entry}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return testing.AllocsPerRun(10, func() {
+			if _, _, err := parseGeoIP(data, "B"); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+	if small, large := allocs(1), allocs(1024); large > small+1 {
+		t.Fatalf("skipped CIDRs grew allocations from %.0f to %.0f", small, large)
+	}
+}

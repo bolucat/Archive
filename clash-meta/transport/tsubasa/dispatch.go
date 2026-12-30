@@ -121,33 +121,48 @@ func (c *Conn) appendStream(body []byte, room int, flags *memberFlags) ([]byte, 
 	return body, true
 }
 
+// A COPY repeats the numbered bytes verbatim. Put the markers in the
+// report so neither padding nor the path choice changes the FEC symbol.
+func (m *mux) enqueueCopy(l *lane, report, body []byte, speed float64, now time.Time) bool {
+	room := max(0, m.packetSize()-len(report)-len(body)-copyRoom)
+	markers := 1 + min(room, randv2.IntN(8*copyRoom))
+	length := uint64(len(report) + markers)
+	size := 1 + varintSize(length) + int(length) + len(body)
+	b := make([]byte, streamHeaderSize, streamHeaderSize+size)
+	b = appendInts(append(b, streamReport), length)
+	b = append(b, report...)
+	for ; markers > 0; markers-- {
+		b = append(b, streamCopy)
+	}
+	frame := m.putStreamHeader(append(b, body...))
+	if !m.enqueue(outboundFrame{data: frame, path: l.udpPath, filler: true}) {
+		return false
+	}
+	m.charge(l, size+m.streamOverhead(), speed, now)
+	return true
+}
+
+// Idle paths get a chance to report. On active paths send at most one
+// copy, and only if its expected saving covers its transmission time.
 func (m *mux) copyShort(report, body []byte, first *lane, speed float64, now time.Time) {
 	size := len(report) + len(body)
-	at := first.arrival(size, 2, now, false)
+	arrival := first.arrival(size, 2, now, false)
 	used := uint16(1) << first.id
-	for n := max(m.spread, 2) - 1; n > 0; n-- {
-		l, eta := m.spare(used, size, now)
+	for bits.OnesCount16(used) < max(2, m.spread) {
+		l, at := m.spare(used, size, now)
 		if l == nil {
-			break
+			return
 		}
-		stale := now.Sub(l.tx.heard) > time.Second
-		benefit := first.loss() * (1 - l.loss()) * float64(first.tx.rtt-max(eta-at, 0))
-		if !stale && benefit < float64(l.takes(size)) {
-			break
+		if now.Sub(l.tx.heard) <= time.Second {
+			saved := first.tx.rtt - max(0, at-arrival)
+			chance := first.loss() * (1 - l.loss())
+			if chance*float64(saved) >= float64(l.takes(size)) {
+				m.enqueueCopy(l, report, body, speed, now)
+			}
+			return
 		}
-		count := 1 + max(0, min(randv2.IntN(copyRoom*8), m.packetSize()-size-copyRoom))
-		b := appendInts([]byte{streamReport}, uint64(len(report)+count))
-		b = append(b, report...)
-		for i := 0; i < count; i++ {
-			b = append(b, streamCopy)
-		}
-		b = append(b, body...)
-		if !m.enqueue(outboundFrame{data: m.streamFrame(b), path: l.udpPath, filler: true}) {
-			break
-		}
-		m.charge(l, len(b)+m.streamOverhead(), speed, now)
-		if !stale {
-			break
+		if !m.enqueueCopy(l, report, body, speed, now) {
+			return
 		}
 		used |= 1 << l.id
 	}
@@ -514,12 +529,17 @@ func (turn *sendTurn) nextFrame(now time.Time, next *time.Time) outboundFrame {
 	if p.repair == nil && need == 0 && t.backlog < size {
 		capacity = min(size, head+t.backlog+streamFrameOverhead+memberRoom)
 	}
-	frame := make([]byte, streamHeaderSize, streamHeaderSize+prefix+capacity)
+	buf := m.buffers.get(streamHeaderSize + prefix + capacity)
+	frame := buf.data[:streamHeaderSize]
 	if len(report) > 0 {
 		frame = appendReport(frame, report)
 	}
 	own, member, data := m.packetBody(frame[len(frame):], p, size-reserved, now)
 	frame = append(frame, own...)
+	buf.data = frame
+	if member != nil {
+		member.buffers = append(member.buffers, buf.retain())
+	}
 	b := frame[streamHeaderSize:]
 	if len(report) > 0 {
 		m.reported(now, p.lane, reports)
@@ -544,5 +564,5 @@ func (turn *sendTurn) nextFrame(now time.Time, next *time.Time) outboundFrame {
 	if p.duplicate && member != nil && !member.brief {
 		m.copyShort(report, own, p.lane, speed, now)
 	}
-	return outboundFrame{data: m.putStreamHeader(frame), path: p.lane.udpPath, stream: m, reports: reports, filler: !data, cost: cost}
+	return outboundFrame{data: m.putStreamHeader(frame), buffer: buf, path: p.lane.udpPath, stream: m, reports: reports, filler: !data, cost: cost}
 }

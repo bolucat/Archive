@@ -30,6 +30,8 @@ type pathPlan struct {
 	cancel                     context.CancelFunc
 	dial                       DialFunc
 	server, primary, preferred netip.AddrPort
+	thirds                     nativeRoute
+	checkThirds                byte
 	ports, spare               []uint16
 	places                     []netip.AddrPort
 	dead                       map[netip.AddrPort]bool
@@ -40,6 +42,27 @@ type pathPlan struct {
 	trip                       time.Duration
 	trial                      byte
 	began, judged              time.Time
+}
+
+const (
+	thirdsReceived = 1 << iota
+	thirdsDelivered
+)
+
+// Observations can come from different ports of the same pair of IPs.
+// Stop looking as soon as a large packet has passed in each direction.
+func (s *session) noteLargePacket(p *udpPath, direction byte) {
+	plan := s.plan
+	if plan == nil || plan.checkThirds&direction == 0 {
+		return
+	}
+	if addrPort(p.remote).Addr() != plan.thirds.server || addrPort(p.conn.LocalAddr()).Addr() != plan.thirds.local {
+		return
+	}
+	plan.checkThirds &^= direction
+	if plan.checkThirds == 0 {
+		plan.peer.owner.lookCache.setThirds(plan.thirds, true)
+	}
 }
 
 func (p *pathPlan) endpoints(config Config) []netip.AddrPort {
@@ -110,7 +133,7 @@ func (s *session) learnPorts(value []byte) {
 		for _, p := range removed {
 			s.removePath(p)
 			s.workers.Add(1)
-			go func(conn net.Conn) {
+			go func(conn net.PacketConn) {
 				defer s.workers.Done()
 				_ = conn.Close()
 			}(p.conn)
@@ -124,6 +147,7 @@ func (s *session) startClient(c *Client) {
 }
 
 func (s *session) startPaths(c *Client) {
+	s.inbox.bind(s)
 	ctx, cancel := context.WithCancel(c.ctx)
 	now := time.Now()
 	s.plan = &pathPlan{
@@ -131,6 +155,12 @@ func (s *session) startPaths(c *Client) {
 		siteIndex: s.siteIndex, trip: s.handshakeRTT,
 		initial: now.Add(time.Duration(randv2.IntN(int(100 * time.Millisecond)))),
 		next:    now.Add(5 * time.Second),
+	}
+	if s.wire.mode != quic && s.wire.caps&capThirds != 0 {
+		s.plan.thirds = nativeRoute{server: s.plan.primary.Addr(), local: addrPort(s.paths[0].conn.LocalAddr()).Addr()}
+		if s.plan.thirds.valid() {
+			s.plan.checkThirds = thirdsReceived | thirdsDelivered
+		}
 	}
 	// The authenticated hello can be the last packet to get through on
 	// this port. These alternatives are only for a replacement handshake.
@@ -156,16 +186,16 @@ func (s *session) startPaths(c *Client) {
 		if p != nil {
 			s.probe(p)
 			s.workers.Add(1)
-			go s.readPath(p)
+			go s.readPath(p, s.wire)
 		}
 	}
 }
 
-func (s *session) readPath(p *udpPath) {
+func (s *session) readPath(p *udpPath, w *wire) {
 	defer s.workers.Done()
 	buf := make([]byte, maxPacketSize)
 	for {
-		n, err := p.conn.Read(buf)
+		n, _, err := p.conn.ReadFrom(buf)
 		if tooLarge(err) {
 			continue
 		}
@@ -173,7 +203,15 @@ func (s *session) readPath(p *udpPath) {
 			s.lostPath(p, err)
 			return
 		}
-		s.receive(buf[:n], nil, nil)
+		// This reader can outlive a link replacement.
+		q := &s.inbox
+		q.mu.Lock()
+		if q.wire == nil {
+			q.mu.Unlock()
+			return
+		}
+		s.queuePacket(receivedPacket{wire: w}, buf[:n])
+		q.mu.Unlock()
 	}
 }
 
@@ -480,7 +518,7 @@ func (s *session) openPath(id byte, target netip.AddrPort, purpose pathPurpose, 
 	trial := purpose == pathTrial
 	ctx, cancel := context.WithTimeout(plan.ctx, handshakeTimeout)
 	defer cancel()
-	var conn net.Conn
+	var conn dialedSocket
 	var err error
 	if config.DialPath != nil && target.IsValid() {
 		conn, err = config.dialAt(ctx, target)
@@ -488,7 +526,7 @@ func (s *session) openPath(id byte, target netip.AddrPort, purpose pathPurpose, 
 		conn, err = dialSocket(ctx, plan.dial)
 	}
 	if err == nil && config.Look == "quic" {
-		conn, err = plan.joinQUIC(ctx, conn, w, id)
+		conn.PacketConn, err = plan.joinQUIC(ctx, conn, w, id)
 	}
 	s.mu.Lock()
 	now := time.Now()
@@ -519,7 +557,7 @@ func (s *session) openPath(id byte, target netip.AddrPort, purpose pathPurpose, 
 			plan.initial = now.Add(time.Second)
 		}
 		s.mu.Unlock()
-		if conn != nil {
+		if conn.PacketConn != nil {
 			_ = conn.Close()
 		}
 		return
@@ -530,9 +568,9 @@ func (s *session) openPath(id byte, target netip.AddrPort, purpose pathPurpose, 
 	} else {
 		plan.initial = now.Add(time.Duration(randv2.IntN(int(100 * time.Millisecond))))
 	}
-	p := newPath(id, conn.RemoteAddr(), s.baseMTU, now)
-	p.conn, p.kept = conn, purpose == pathHeld
-	if flow, ok := conn.(*quicFlow); ok {
+	p := newPath(id, conn.remote, s.baseMTU, now)
+	p.conn, p.kept = conn.PacketConn, purpose == pathHeld
+	if flow, ok := p.conn.(*quicFlow); ok {
 		p.flow = flow.id
 	}
 	if purpose == pathBack {
@@ -543,8 +581,8 @@ func (s *session) openPath(id byte, target netip.AddrPort, purpose pathPurpose, 
 	plan.hop.latest = now
 	s.probe(p)
 	s.workers.Add(1)
+	go s.readPath(p, s.wire)
 	s.mu.Unlock()
-	go s.readPath(p)
 	if old != nil {
 		_ = old.conn.Close()
 	}

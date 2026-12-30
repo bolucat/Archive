@@ -14,8 +14,8 @@ const (
 	barRadius = 24
 )
 
-// button is a button of the bar, dark on the color of the cover.
-var button = widget.SegmentLook{
+// barButton is a button of the bar, dark on the color of the cover.
+var barButton = widget.SegmentLook{
 	Width: 58, Height: barHeight, Radius: barRadius,
 	Box: s.Of(), Rest: black(0.22), Hover: black(0.42), DotTop: 54,
 }
@@ -23,6 +23,8 @@ var button = widget.SegmentLook{
 // bar is the controls at the bottom.
 func (n *Page) bar(c *controls) {
 	pb := n.Playback
+	button := barButton
+	button.Space = n.Space
 	fixed := func(icon, label string, color s.Color) func() widget.SegmentState {
 		return func() widget.SegmentState { return widget.SegmentState{Icon: icon, Label: label, Color: color} }
 	}
@@ -30,7 +32,7 @@ func (n *Page) bar(c *controls) {
 		s.Position(s.Absolute), s.Left(margin), s.Right(margin), s.Bottom(barBottom), s.Gap(8), s.Align(s.End),
 		ui.LiveOpacity(func() float32 { return 1 - c.hidden.Get() }),
 	).Children(func() {
-		widget.Segment(button, 24, n.Navigation.CloseNowPlaying, fixed("chevron-down", l10n.ActionCollapse(), theme.White))
+		widget.Segment(button, 24, n.collapse, fixed("chevron-down", l10n.ActionCollapse(), theme.White))
 		n.progress(c)
 		widget.Segment(button, 24, pb.ToggleShuffle, func() widget.SegmentState {
 			return widget.ShuffleState(pb, theme.Accent, theme.White)
@@ -111,7 +113,8 @@ func (n *Page) heart() {
 			n.Likes.Toggle(t.Key())
 		}
 	}
-	look := button
+	look := barButton
+	look.Space = n.Space
 	look.PopOn = liked
 	widget.Segment(look, 24, toggle, func() widget.SegmentState {
 		if liked() {

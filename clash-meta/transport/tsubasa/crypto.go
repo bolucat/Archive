@@ -33,9 +33,11 @@ const (
 	capDatagramPacket uint64 = 1 << 19
 	capProbed         uint64 = 1 << 21
 	capElsewhere      uint64 = 1 << 22
+	capThirds         uint64 = 1 << 24
+	capShortReport    uint64 = 1 << 25
 
 	capabilities = capPQ | capStream | capDatagram | capWideTally | capBrief | capShort |
-		capTwoKeys | capWaits | capDatagramPacket | capProbed | capElsewhere
+		capTwoKeys | capWaits | capDatagramPacket | capProbed | capElsewhere | capThirds | capShortReport
 
 	sessionIDSize    = 4
 	packetNumberBits = 56
@@ -467,6 +469,12 @@ func (w *wire) sealOn(dst []byte, path byte, frame []byte) ([]byte, error) {
 // open consumes one UDP payload. Plaintext is only returned for a fresh
 // authenticated packet. The bool indicates a new high watermark on its path.
 func (w *wire) open(b []byte) ([]byte, byte, uint64, bool) {
+	return w.openInto(nil, b)
+}
+
+// Leave the ciphertext intact: the listener may need to try another
+// identity or the session may still be draining its previous link.
+func (w *wire) openInto(dst, b []byte) ([]byte, byte, uint64, bool) {
 	h := w.headerLen()
 	var hdr [wireHeaderSize]byte
 	header := hdr[:h]
@@ -532,7 +540,7 @@ func (w *wire) open(b []byte) ([]byte, byte, uint64, bool) {
 	}
 	var nonce [gcmNonceSize]byte
 	be.PutUint64(nonce[len(nonce)-8:], uint64(flags)<<packetNumberBits|n)
-	p, err := w.keys.rx.Open(nil, nonce[:], b[h:], header)
+	p, err := w.keys.rx.Open(dst[:0], nonce[:], b[h:], header)
 	fresh := n >= window.next
 	if err != nil || !window.accept(n) {
 		return nil, 0, 0, false

@@ -20,8 +20,8 @@ import (
 
 const udpBufferSize = 8 << 20
 
-// SetUDPBuffers leaves room for bursts on sockets that expose buffer setters.
-func SetUDPBuffers(pc net.PacketConn) {
+// setUDPBuffers leaves room for bursts on sockets that expose buffer setters.
+func setUDPBuffers(pc net.PacketConn) {
 	grow := func(set func(int) error) {
 		for n := udpBufferSize; n >= 64<<10; n = n / 4 * 3 {
 			if set(n) == nil {
@@ -75,7 +75,7 @@ func (s *session) stopWriters() {
 }
 
 // The scheduler checks capacity before taking bytes out of a stream.
-// Even a frame already picked up by the writer counts until it starts.
+// Count the first frame even while the writer waits to acquire s.mu.
 func (s *session) queueFrame(p *udpPath, frame outboundFrame) {
 	w := &p.writes
 	if w.queue == nil {
@@ -93,9 +93,7 @@ func (s *session) queueFrame(p *udpPath, frame outboundFrame) {
 
 func (s *session) writePath(p *udpPath, queue <-chan outboundFrame) {
 	defer s.writers.Done()
-	// A write owns the ciphertext until it returns. Pre-sealed frames
-	// belong to their sender and must never become scratch space.
-	var buf []byte
+	var buffers [pathQueueSize][]byte
 	for frame := range queue {
 		s.mu.Lock()
 		link := s
@@ -103,44 +101,61 @@ func (s *session) writePath(p *udpPath, queue <-chan outboundFrame) {
 			link = d.old
 		}
 		if link.paths[p.id] != p || s.closed != nil && !s.ending {
+			frame.buffer.release()
 			s.mu.Unlock()
 			return
 		}
-		w := &p.writes
-		if w.queue == queue {
-			if p.full() || link.stalled&(1<<p.id) != 0 {
+		// All producers hold s.mu. The first frame and the rest of the
+		// queue form one batch, with no wait for more packets.
+		n := 1 + len(queue)
+		if w := &p.writes; w.queue == queue {
+			full := p.full()
+			if full {
+				link.writable.wake()
+			}
+			if full || link.stalled&(1<<p.id) != 0 {
 				s.reschedule()
 			}
-			w.pending--
-			w.bytes -= frame.cost
-			if w.pending > 0 {
-				w.waiting = time.Now()
+			w.pending, w.bytes = 0, 0
+		}
+		var packets [pathQueueSize][]byte
+		batch := packets[:0]
+		for i := 0; i < n; i++ {
+			if i > 0 {
+				frame = <-queue
 			}
+			b := link.prepare(buffers[i], p, frame)
+			frame.buffer.release()
+			if b == nil {
+				continue
+			}
+			// Pre-sealed packets belong to their sender, never to the writer.
+			if !frame.sealed {
+				buffers[i] = b
+			}
+			batch = append(batch, b)
 		}
-		b := link.prepare(buf, p, frame)
 		s.mu.Unlock()
-		if b == nil {
-			continue
-		}
-		if !frame.sealed {
-			buf = b
-		}
-		if err := p.write(b); err != nil && p.conn != nil {
+		if err := p.writeBatch(batch, s.server != nil); err != nil {
 			s.lostPath(p, err)
 			return
 		}
 	}
 }
 
-func (p *udpPath) write(data []byte) error {
-	if p.conn == nil {
-		_, err := p.listener.WriteTo(data, p.remote)
-		return err
-	}
-	for i := 0; i < 4; i++ {
-		_, err := p.conn.Write(data)
-		if !tooLarge(err) {
-			return err
+// writeBatch sends one path's datagrams in order. Each slice is a separate
+// packet and may be reused as soon as writeBatch returns. A failed WriteTo
+// on a shared listener only drops that packet.
+func (p *udpPath) writeBatch(packets [][]byte, shared bool) error {
+	for _, b := range packets {
+		for i := 0; i < 4; i++ {
+			_, err := p.conn.WriteTo(b, p.remote)
+			if err == nil || shared {
+				break
+			}
+			if !tooLarge(err) {
+				return err
+			}
 		}
 	}
 	return nil

@@ -14,21 +14,30 @@ import (
 	"golang.org/x/exp/slices"
 )
 
+// Keep each dial result paired with its destination while paths race.
+type dialedSocket struct {
+	net.PacketConn
+	remote net.Addr
+}
+
 // A dial through a proxy can finish after another path has won. Transfer
 // ownership only while the caller is still waiting for this socket.
-func dialSocket(ctx context.Context, dial DialFunc) (net.Conn, error) {
+func dialSocket(ctx context.Context, dial DialFunc) (dialedSocket, error) {
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return dialedSocket{}, err
 	}
 	type result struct {
-		conn net.Conn
-		err  error
+		socket dialedSocket
+		err    error
 	}
 	ready := make(chan result)
 	go func() {
-		conn, err := dial(ctx)
+		conn, remote, err := dial(ctx)
+		if err == nil {
+			setUDPBuffers(conn)
+		}
 		select {
-		case ready <- result{conn, err}:
+		case ready <- result{dialedSocket{conn, remote}, err}:
 		case <-ctx.Done():
 			if conn != nil {
 				_ = conn.Close()
@@ -40,26 +49,26 @@ func dialSocket(ctx context.Context, dial DialFunc) (net.Conn, error) {
 		if err := ctx.Err(); err != nil {
 			r.err = err
 		}
-		if r.err != nil && r.conn != nil {
-			_ = r.conn.Close()
-			r.conn = nil
+		if r.err != nil && r.socket.PacketConn != nil {
+			_ = r.socket.Close()
+			return dialedSocket{}, r.err
 		}
-		return r.conn, r.err
+		return r.socket, r.err
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return dialedSocket{}, ctx.Err()
 	}
 }
 
-func (c *Config) dialAt(ctx context.Context, addr netip.AddrPort) (net.Conn, error) {
+func (c *Config) dialAt(ctx context.Context, addr netip.AddrPort) (dialedSocket, error) {
 	dial := c.DialPath
-	return dialSocket(ctx, func(ctx context.Context) (net.Conn, error) {
+	return dialSocket(ctx, func(ctx context.Context) (net.PacketConn, net.Addr, error) {
 		return dial(ctx, addr)
 	})
 }
 
 // The first socket normally supplies the resolved server address. A slow
 // resolver or proxy must not prevent the explicit alternates from dialing.
-func (c *clientPeer) firstSocket(ctx context.Context) (net.Conn, error) {
+func (c *clientPeer) firstSocket(ctx context.Context) (dialedSocket, error) {
 	if c.config.DialPath == nil {
 		return dialSocket(ctx, c.dialer.Dial)
 	}
@@ -88,12 +97,12 @@ func (c *clientPeer) firstSocket(ctx context.Context) (net.Conn, error) {
 	if len(others) == 0 {
 		return dialSocket(ctx, c.dialer.Dial)
 	}
-	result, _ := raceDials(ctx, len(others)+1, func(ctx context.Context, i int) (net.Conn, error) {
+	result, _ := raceDials(ctx, len(others)+1, func(ctx context.Context, i int) (dialedSocket, error) {
 		if i == 0 {
 			return dialSocket(ctx, c.dialer.Dial)
 		}
 		return c.config.dialAt(ctx, others[i-1])
-	}, func(conn net.Conn) { _ = conn.Close() })
+	}, func(conn dialedSocket) { _ = conn.Close() })
 	return result.value, result.err
 }
 
@@ -159,9 +168,20 @@ func (c *clientPeer) candidates(server netip.AddrPort) []netip.AddrPort {
 	return addrs
 }
 
+// Native handshakes can span ports. A different source IP needs its own
+// key exchange and its own evidence that long pieces can get through.
+type nativeRoute struct {
+	server, local netip.Addr
+}
+
+func (r nativeRoute) valid() bool {
+	return r.server.IsValid() && !r.server.IsUnspecified() && r.local.IsValid() && !r.local.IsUnspecified()
+}
+
 type dialFlow struct {
-	net.Conn
+	dialedSocket
 	addr           netip.AddrPort
+	route          nativeRoute
 	index, answers int
 	writing        bool
 	stop           func() bool
@@ -175,7 +195,9 @@ type dialReply struct {
 
 type dialAttempt struct {
 	*clientExchange
-	addr   netip.Addr
+	route  nativeRoute
+	ports  int
+	retry  bool
 	sentAt time.Time
 	trip   time.Duration
 }
@@ -189,7 +211,7 @@ func (f *dialFlow) listen(ctx context.Context, replies chan<- dialReply) {
 	// Leave room for the first full-sized datagram in that case.
 	var buf [maxPacketSize]byte
 	for ctx.Err() == nil {
-		n, err := f.Read(buf[:])
+		n, _, err := f.ReadFrom(buf[:])
 		if tooLarge(err) {
 			continue
 		}
@@ -205,16 +227,26 @@ func (f *dialFlow) listen(ctx context.Context, replies chan<- dialReply) {
 }
 
 // A blocked candidate must not hold up replies from the other sockets.
-func (g *dialGroup) ask(f *dialFlow, x *clientExchange, single bool) {
+func (g *dialGroup) ask(f *dialFlow, a *dialAttempt, more bool) {
 	if f.writing {
 		return
 	}
 	f.writing = true
 	var packets [][]byte
-	if single {
-		packets = x.flight()
+	if len(g.flows) == 1 && !more {
+		packets = a.flight()
 	} else {
-		packets = x.packets(len(x.parts))
+		n := len(a.parts)
+		if n == thirdsParts {
+			// Alternate five and four packets across the four ports.
+			// A partial reply always gets five more on the best port.
+			n += 2
+			if !more {
+				n -= a.ports % 2
+			}
+		}
+		packets = a.packets(n)
+		a.ports++
 	}
 	g.workers.Add(1)
 	go func() {
@@ -225,11 +257,11 @@ func (g *dialGroup) ask(f *dialFlow, x *clientExchange, single bool) {
 
 func (f *dialFlow) writeFlight(packets [][]byte) error {
 	for _, packet := range packets {
-		if n, err := f.Write(packet); err != nil {
+		if n, err := f.WriteTo(packet, f.remote); err != nil {
 			if n != 0 || timeout(err) {
 				return err
 			}
-			if _, err = f.Write(packet); err != nil {
+			if _, err = f.WriteTo(packet, f.remote); err != nil {
 				return err
 			}
 		}
@@ -251,8 +283,8 @@ type dialGroup struct {
 	cancel      context.CancelFunc
 }
 
-func (c *clientPeer) startDial(ctx context.Context, first net.Conn) *dialGroup {
-	server := addrPort(first.RemoteAddr())
+func (c *clientPeer) startDial(ctx context.Context, first dialedSocket) *dialGroup {
+	server := addrPort(first.remote)
 	targets := c.candidates(server)
 	if len(targets) == 0 {
 		targets = []netip.AddrPort{server}
@@ -270,8 +302,8 @@ func (c *clientPeer) startDial(ctx context.Context, first net.Conn) *dialGroup {
 	}
 	for i, addr := range targets {
 		f := &dialFlow{index: i, addr: addr}
-		if first != nil && addr == server {
-			f.Conn, first = first, nil
+		if first.PacketConn != nil && addr == server {
+			f.dialedSocket, first = first, dialedSocket{}
 			g.start(ctx, f)
 			continue
 		}
@@ -279,17 +311,17 @@ func (c *clientPeer) startDial(ctx context.Context, first net.Conn) *dialGroup {
 		go func() {
 			defer g.workers.Done()
 			conn, err := c.config.dialAt(run, f.addr)
-			f.Conn = conn
+			f.dialedSocket = conn
 			select {
 			case g.ready <- dialReply{flow: f, err: err}:
 			case <-run.Done():
-				if conn != nil {
+				if conn.PacketConn != nil {
 					_ = conn.Close()
 				}
 			}
 		}()
 	}
-	if first != nil {
+	if first.PacketConn != nil {
 		_ = first.Close()
 	}
 	return g
@@ -305,6 +337,7 @@ func (g *dialGroup) start(ctx context.Context, f *dialFlow) {
 		return
 	}
 	f.stop = contextutils.AfterFunc(ctx, func() { _ = f.Close() })
+	f.route = nativeRoute{server: f.addr.Addr(), local: addrPort(f.LocalAddr()).Addr()}
 	g.flows[f.index] = f
 	g.workers.Add(1)
 	go func() {
@@ -332,10 +365,10 @@ func (g *dialGroup) close() {
 	g.workers.Wait()
 }
 
-func (g *dialGroup) best(addr netip.Addr) []*dialFlow {
+func (g *dialGroup) best(route nativeRoute) []*dialFlow {
 	var list []*dialFlow
 	for _, f := range g.flows {
-		if f != nil && f.addr.Addr() == addr && f.answers >= 0 {
+		if f != nil && f.route == route && f.answers >= 0 {
 			list = append(list, f)
 		}
 	}
@@ -353,7 +386,7 @@ func (g *dialGroup) wrote(r dialReply) {
 
 // Interrupt only the readers on sockets we may reuse. A write interrupted
 // by a deadline could leave the proxy connection unusable.
-func (g *dialGroup) keep(addr netip.Addr, count int) ([]*dialFlow, error) {
+func (g *dialGroup) keep(route nativeRoute, count int) ([]*dialFlow, error) {
 	g.cancel()
 	// An answer can arrive before the last packet of a flight has been
 	// written. Only wait if every answering socket is still writing.
@@ -363,7 +396,7 @@ func (g *dialGroup) keep(addr netip.Addr, count int) ([]*dialFlow, error) {
 		}
 		var ready, busy bool
 		for _, f := range g.flows {
-			if f != nil && f.addr.Addr() == addr && f.answers > 0 {
+			if f != nil && f.route == route && f.answers > 0 {
 				ready = ready || !f.writing
 				busy = busy || f.writing
 			}
@@ -377,7 +410,7 @@ func (g *dialGroup) keep(addr netip.Addr, count int) ([]*dialFlow, error) {
 		if f == nil {
 			continue
 		}
-		if f.addr.Addr() != addr || f.answers < 0 || f.writing {
+		if f.route != route || f.answers < 0 || f.writing {
 			f.answers = -1
 			f.close()
 			continue
@@ -390,7 +423,7 @@ func (g *dialGroup) keep(addr netip.Addr, count int) ([]*dialFlow, error) {
 	g.workers.Wait()
 	// Only a socket that answered can be the primary. A failed handoff
 	// on one candidate must not invalidate the others.
-	list := g.best(addr)
+	list := g.best(route)
 	kept := list[:0]
 	for _, f := range list {
 		if len(kept) == count || len(kept) == 0 && f.answers == 0 {
@@ -408,23 +441,28 @@ func (g *dialGroup) keep(addr netip.Addr, count int) ([]*dialFlow, error) {
 	return kept, nil
 }
 
-func (c *clientPeer) connectNative(ctx context.Context, first net.Conn, mode wireMode, invited *invitation) (*session, error) {
-	server := addrPort(first.RemoteAddr())
+func (c *clientPeer) connectNative(ctx context.Context, first dialedSocket, mode wireMode, invited *invitation) (*session, error) {
+	server := addrPort(first.remote)
 	g := c.startDial(ctx, first)
 	defer g.close()
-	a, w, err := g.exchange(ctx, c.owner.keys, mode, c.config.capabilities(), invited)
+	a, w, err := g.exchange(ctx, c, mode, invited)
 	if err != nil {
 		return nil, err
 	}
-	kept, err := g.keep(a.addr, c.config.Paths)
+	kept, err := g.keep(a.route, c.config.Paths)
 	if err != nil {
 		return nil, err
 	}
-	primary := kept[0].Conn
+	primary := kept[0].dialedSocket
 	if w.chain != nil {
 		if err := a.runKEM(ctx, primary, w); err != nil {
 			return nil, err
 		}
+	}
+	// Forget a route only after a fresh exchange wins. A late answer
+	// to the first flight can still establish that thirds work.
+	if a.retry || w.caps&capThirds == 0 {
+		c.owner.lookCache.setThirds(a.route, false)
 	}
 	s := c.connected(w, primary, a.trip)
 	s.serverAddr = server
@@ -433,24 +471,26 @@ func (c *clientPeer) connectNative(ctx context.Context, first net.Conn, mode wir
 		f.stop = nil
 		if i > 0 {
 			now := time.Now()
-			p := newPath(byte(i), f.RemoteAddr(), s.baseMTU, now)
-			p.conn = f.Conn
+			p := newPath(byte(i), f.remote, s.baseMTU, now)
+			p.conn = f.PacketConn
 			s.installPath(p, now)
 		}
 	}
 	return s, nil
 }
 
-// One new exchange per IP on each unanswered round. A partial answer
+// One new exchange per IP pair on each unanswered round. A partial answer
 // instead requests more pieces on the socket that heard the most.
-func (g *dialGroup) exchange(ctx context.Context, keys *credentials, mode wireMode, caps uint64, invited *invitation) (*dialAttempt, *wire, error) {
+func (g *dialGroup) exchange(ctx context.Context, c *clientPeer, mode wireMode, invited *invitation) (*dialAttempt, *wire, error) {
+	caps := c.config.capabilities()
 	var attempts []*dialAttempt
 	var partial *dialAttempt
 	delay := 250 * time.Millisecond
 	retry := time.Now()
 	var askAt time.Time
 	var asked []bool
-	byHost := make(map[netip.Addr]*dialAttempt)
+	var round map[nativeRoute]*dialAttempt
+	var firstRound bool
 	timer := time.NewTimer(0)
 	defer timer.Stop()
 	for ctx.Err() == nil {
@@ -465,8 +505,8 @@ func (g *dialGroup) exchange(ctx context.Context, keys *credentials, mode wireMo
 			retry = now.Add(delay)
 			delay *= 2
 			if partial != nil && partial.sent < helloPartLimit {
-				if list := g.best(partial.addr); len(list) > 0 {
-					g.ask(list[0], partial.clientExchange, false)
+				if list := g.best(partial.route); len(list) > 0 {
+					g.ask(list[0], partial, true)
 					continue
 				}
 			}
@@ -474,7 +514,8 @@ func (g *dialGroup) exchange(ctx context.Context, keys *credentials, mode wireMo
 			if invited != nil {
 				retry = now.Add(invited.delay(now))
 			}
-			byHost = make(map[netip.Addr]*dialAttempt)
+			firstRound = len(attempts) == 0
+			round = make(map[nativeRoute]*dialAttempt)
 			asked, askAt = make([]bool, len(g.flows)), now
 		}
 		if !askAt.IsZero() && !now.Before(askAt) && len(g.replies) == 0 {
@@ -483,19 +524,19 @@ func (g *dialGroup) exchange(ctx context.Context, keys *credentials, mode wireMo
 				if f == nil || f.answers < 0 || asked[i] {
 					continue
 				}
-				host := f.addr.Addr()
-				a := byHost[host]
+				a := round[f.route]
 				if a == nil {
-					x, err := keys.initiate(mode, caps)
+					thirds := firstRound && c.owner.lookCache.useThirds(f.route)
+					x, err := c.owner.keys.initiateNative(mode, caps, thirds)
 					if err != nil {
 						return nil, nil, err
 					}
-					a = &dialAttempt{clientExchange: x, addr: host, sentAt: time.Now()}
-					byHost[host] = a
+					a = &dialAttempt{clientExchange: x, route: f.route, retry: !firstRound, sentAt: time.Now()}
+					round[f.route] = a
 					attempts = append(attempts[max(0, len(attempts)-15):], a)
 				}
 				asked[i] = true
-				g.ask(f, a.clientExchange, len(g.flows) == 1)
+				g.ask(f, a, false)
 				askAt = time.Now().Add(time.Duration(randv2.IntN(int(4 * time.Millisecond))))
 				break
 			}
@@ -538,7 +579,7 @@ func (g *dialGroup) exchange(ctx context.Context, keys *credentials, mode wireMo
 			}
 			for i := len(attempts) - 1; i >= 0; i-- {
 				a := attempts[i]
-				if a.addr != f.addr.Addr() {
+				if a.route != f.route {
 					continue
 				}
 				received := a.received.count

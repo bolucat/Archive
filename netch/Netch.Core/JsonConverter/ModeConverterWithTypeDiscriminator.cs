@@ -12,7 +12,7 @@ public class ModeConverterWithTypeDiscriminator : JsonConverter<Mode>
 {
     public override Mode? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        var jsonElement = JsonSerializer.Deserialize<JsonElement>(ref reader);
+        var jsonElement = JsonElement.ParseValue(ref reader);
 
         var modeTypePropertyName = JsonNamingPolicy.CamelCase.ConvertName(nameof(Mode.Type));
         if (!jsonElement.TryGetProperty(modeTypePropertyName, out var modeTypeToken))
@@ -21,7 +21,7 @@ public class ModeConverterWithTypeDiscriminator : JsonConverter<Mode>
         var modeTypeEnum = modeTypeToken.ValueKind switch
         {
             JsonValueKind.Number => (ModeType)modeTypeToken.GetInt32(),
-            JsonValueKind.String => Enum.Parse<ModeType>(modeTypeToken.GetString()!),
+            JsonValueKind.String when Enum.TryParse<ModeType>(modeTypeToken.GetString(), out var type) => type,
             _ => throw new JsonException()
         };
 
@@ -31,14 +31,14 @@ public class ModeConverterWithTypeDiscriminator : JsonConverter<Mode>
             ModeType.TunMode => typeof(TunMode),
             ModeType.ShareMode => typeof(ShareMode),
             ModeType.WebProxyMode => typeof(WebProxyMode),
-            _ => throw new ArgumentOutOfRangeException()
+            _ => throw new JsonException("Unknown mode type.")
         };
 
-        return (Mode?)jsonElement.Deserialize(modeType, options);
+        return (Mode?)jsonElement.Deserialize(options.GetTypeInfo(modeType));
     }
 
     public override void Write(Utf8JsonWriter writer, Mode value, JsonSerializerOptions options)
     {
-        JsonSerializer.Serialize<object>(writer, value, options);
+        JsonSerializer.Serialize(writer, value, options.GetTypeInfo(value.GetType()));
     }
 }

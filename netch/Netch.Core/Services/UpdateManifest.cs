@@ -66,7 +66,10 @@ public sealed record CoreRelease(string Version, string Tag, string Repo, string
     public const string WinTunHash = "07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51";
 }
 
-public sealed record CoreHistory(DateTimeOffset CheckedAt, bool Stale, CoreRelease[] Releases);
+public sealed record CoreHistory(DateTimeOffset CheckedAt, bool Stale, CoreRelease[] Releases)
+{
+    public bool CanInstall(DateTimeOffset now) => !Stale || now - CheckedAt < TimeSpan.FromDays(14);
+}
 
 public sealed record UpdateManifest(string Type, int SchemaVersion, long Revision, DateTimeOffset GeneratedAt,
     DateTimeOffset ExpiresAt, AppVersion? Stable = null, AppVersion? Prerelease = null,
@@ -176,17 +179,19 @@ public sealed record UpdateManifest(string Type, int SchemaVersion, long Revisio
     }
 }
 
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata,
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    AllowDuplicateProperties = false,
+    RespectNullableAnnotations = true,
+    RespectRequiredConstructorParameters = true)]
+[JsonSerializable(typeof(SignedEnvelope))]
+[JsonSerializable(typeof(UpdateFeed.Entry))]
+[JsonSerializable(typeof(UpdateManifest))]
+internal partial class SignedUpdateJson : JsonSerializerContext;
+
 internal sealed record SignedEnvelope(string KeyId, string Payload, string Signature)
 {
-    internal static readonly JsonSerializerOptions Json = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        AllowDuplicateProperties = false,
-        RespectNullableAnnotations = true,
-        RespectRequiredConstructorParameters = true
-    };
-
     private static byte[] Decode(string text)
     {
         var bytes = Convert.FromBase64String(text);
@@ -215,7 +220,7 @@ internal sealed record SignedEnvelope(string KeyId, string Payload, string Signa
                 DSASignatureFormat.IeeeP1363FixedFieldConcatenation))
             throw new CryptographicException("Invalid update signature.");
 
-        var document = JsonSerializer.Deserialize<UpdateManifest>(bytes, Json) ?? throw new JsonException();
+        var document = JsonSerializer.Deserialize(bytes, SignedUpdateJson.Default.UpdateManifest) ?? throw new JsonException();
         document.Validate(type);
         return document;
     }

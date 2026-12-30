@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -356,7 +357,13 @@ func storeSubscriptionUpdate(index int, old *configure.SubscriptionRaw, nodes []
 	previous := configure.GetConnectedServers()
 	affected := false
 	updated := configure.NewNodeRefs(nil)
-	previousRefs := previous.Get()
+	// Automatic groups follow the catalog; only manual groups retain missing nodes.
+	previousRefs := make([]*configure.NodeRef, 0, previous.Len())
+	for _, ref := range previous.Get() {
+		if !configure.GetOutboundSetting(ref.Outbound).AutoAdd {
+			previousRefs = append(previousRefs, ref)
+		}
+	}
 	mappedIDs := map[int]int{}
 	exactMatches := map[int]bool{}
 	fallbackClaims := map[int]int{}
@@ -371,6 +378,24 @@ func storeSubscriptionUpdate(index int, old *configure.SubscriptionRaw, nodes []
 		if mappedIDs[ref.ID] != 0 && !exactMatches[ref.ID] {
 			fallbackClaims[mappedIDs[ref.ID]]++
 		}
+	}
+	previousSettings := map[string]configure.OutboundSetting{}
+	nextSettings := map[string]configure.OutboundSetting{}
+	// Connected NodeRefs may remap to a new subscription entry, while Selected
+	// stores the exact share URL. Migrate Selected only after an unambiguous remap,
+	// commit it with the subscription update, and restore it if the core reload fails.
+	// Ambiguous or unmatched nodes keep the existing selection unchanged.
+	migrateSelected := func(outbound, oldLink, newLink string) {
+		if oldLink == newLink {
+			return
+		}
+		setting := configure.GetOutboundSetting(outbound)
+		if setting.Selected != oldLink {
+			return
+		}
+		previousSettings[outbound] = setting
+		setting.Selected = newLink
+		nextSettings[outbound] = setting
 	}
 	retainedIDs := map[int]int{}
 	for _, ref := range previousRefs {
@@ -396,21 +421,32 @@ func storeSubscriptionUpdate(index int, old *configure.SubscriptionRaw, nodes []
 					retainedIDs[ref.ID] = copy.ID
 				}
 			}
-			if copy.ID != ref.ID || next.Servers[copy.ID-1].ServerObj.ExportToURL() != raw.ServerObj.ExportToURL() {
+			oldLink := raw.ServerObj.ExportToURL()
+			newLink := next.Servers[copy.ID-1].ServerObj.ExportToURL()
+			migrateSelected(ref.Outbound, oldLink, newLink)
+			if copy.ID != ref.ID || newLink != oldLink {
 				affected = true
 			}
 		}
 		updated.Add(copy)
 	}
-	if !affected {
-		return configure.SetSubscriptionAndConnects(index, &next, updated)
+	if configure.HasAutomaticGroup() {
+		affected = affected || !slices.EqualFunc(old.Servers, next.Servers, func(a, b configure.ServerRaw) bool {
+			if a.ServerObj == nil || b.ServerObj == nil {
+				return a.ServerObj == nil && b.ServerObj == nil
+			}
+			return a.ServerObj.ExportToURL() == b.ServerObj.ExportToURL()
+		})
 	}
-	if err := configure.SetSubscriptionAndConnects(index, &next, updated); err != nil {
+	if !affected {
+		return configure.SetSubscriptionAndConnects(index, &next, updated, nil)
+	}
+	if err := configure.SetSubscriptionAndConnects(index, &next, updated, nextSettings); err != nil {
 		return err
 	}
 	if v2ray.ProcessManager.Running() {
 		if err := v2ray.UpdateV2RayConfig(); err != nil {
-			_ = configure.SetSubscriptionAndConnects(index, old, previous)
+			_ = configure.SetSubscriptionAndConnects(index, old, previous, previousSettings)
 			_ = v2ray.UpdateV2RayConfig()
 			return subscriptionCoreApplyError(err)
 		}
@@ -531,6 +567,9 @@ func subscriptionHTTPClient() (*http.Client, error) {
 
 func SelectServersFromSubscription(index int, shouldDisconnect bool) error {
 	const outbound = "proxy"
+	if configure.GetOutboundSetting(outbound).AutoAdd {
+		return nil
+	}
 	if shouldDisconnect {
 		connections := configure.GetConnectedServersByOutbound(outbound)
 		if connections == nil {

@@ -114,28 +114,6 @@ return view.extend({
     o.placeholder = 'router.lan';
     o.optional = true;
 
-    s = m.section(form.NamedSection, 'main', 'nyanpasu', _('Security'));
-
-    o = s.option(
-      form.Flag,
-      'scripts_enabled',
-      _('Allow transform scripts'),
-      _('Run JavaScript and Lua from profiles in a sandbox.'),
-    );
-    o.default = '0';
-    o.rmempty = false;
-
-    o = s.option(
-      form.Flag,
-      'allow_insecure_http_embed',
-      _('Allow opening the app over HTTP'),
-      _(
-        'For testing only. Your LuCI session and subscription links are sent unencrypted.',
-      ),
-    );
-    o.default = '0';
-    o.rmempty = false;
-
     return m.render();
   },
 });

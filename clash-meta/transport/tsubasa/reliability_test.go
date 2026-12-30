@@ -16,14 +16,14 @@ import (
 // A deterministic lossy path. Discard part of the first handshake, then
 // drop, duplicate and reorder *sealed* datagrams on the way to the receiver.
 type impairedConn struct {
-	net.Conn
+	net.PacketConn
 	mu   sync.Mutex
 	at   int
 	data int
 	held []byte
 }
 
-func (c *impairedConn) Write(b []byte) (int, error) {
+func (c *impairedConn) WriteTo(b []byte, addr net.Addr) (int, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.at++
@@ -39,14 +39,14 @@ func (c *impairedConn) Write(b []byte) (int, error) {
 			c.held = bytes.Clone(b)
 			return len(b), nil
 		case 7:
-			if _, err := c.Conn.Write(b); err != nil {
+			if _, err := c.PacketConn.WriteTo(b, addr); err != nil {
 				return 0, err
 			}
 		}
 	}
-	n, err := c.Conn.Write(b)
+	n, err := c.PacketConn.WriteTo(b, addr)
 	if err == nil && c.held != nil {
-		_, err = c.Conn.Write(c.held)
+		_, err = c.PacketConn.WriteTo(c.held, addr)
 		c.held = nil
 	}
 	return n, err
@@ -54,8 +54,8 @@ func (c *impairedConn) Write(b []byte) (int, error) {
 
 func TestStreamRecovery(t *testing.T) {
 	for _, mode := range []string{"", "quic"} {
-		client := testPair(t, Config{Look: mode, FEC: true}, echoHandler, func(c net.Conn) net.Conn {
-			return &impairedConn{Conn: c}
+		client := testPair(t, Config{Look: mode, FEC: true}, echoHandler, func(c net.PacketConn, _ net.Addr) net.PacketConn {
+			return &impairedConn{PacketConn: c}
 		})
 		conn, err := client.DialContext(context.Background(), "tcp", "host.example:443")
 		if err != nil {
@@ -146,11 +146,11 @@ func TestStreamCredit(t *testing.T) {
 	if a.sendable() != 75 {
 		t.Fatal("repeated limit did not acknowledge reader progress")
 	}
-	b.receive(3, []byte("def"), false)
+	b.receive(3, []byte("def"), false, nil)
 	if b.progress() != 6 {
 		t.Fatal("a gap stalled the receive window")
 	}
-	b.receive(0, []byte("abc"), false)
+	b.receive(0, []byte("abc"), false, nil)
 	if b.contiguous != 6 || b.progress() != 0 {
 		t.Fatal("unread contiguous data advanced the receive window")
 	}
@@ -207,11 +207,11 @@ func TestStreamDeadlines(t *testing.T) {
 func TestClientCancellation(t *testing.T) {
 	var calls atomic.Int32
 	blocked := make(chan struct{})
-	dial := func(ctx context.Context) (net.Conn, error) {
+	dial := func(ctx context.Context) (net.PacketConn, net.Addr, error) {
 		calls.Add(1)
 		close(blocked)
 		<-ctx.Done()
-		return nil, ctx.Err()
+		return nil, nil, ctx.Err()
 	}
 	client, err := NewClient(Config{Password: testPassword}, []ServerDialer{{Dial: dial}})
 	if err != nil {
@@ -259,6 +259,8 @@ func TestEarlyUDP(t *testing.T) {
 			t.Fatal(err)
 		}
 		open := nextStreamFrame(t, c.mux)
+		queue := make(chan outboundFrame, pathQueueSize)
+		s.paths[0].writes.queue = queue
 		payload := bytes.Repeat([]byte{0x12}, 4800)
 		if _, err = c.Write(payload); err != nil {
 			t.Fatal(err)
@@ -269,8 +271,9 @@ func TestEarlyUDP(t *testing.T) {
 			streams <- c
 		}
 		var frames [][]byte
-		for len(s.out) > 0 {
-			frames = append(frames, (<-s.out).data)
+		s.dispatch(s)
+		for len(queue) > 0 {
+			frames = append(frames, (<-queue).data)
 		}
 		for i := len(frames) - 1; i >= 0; i-- {
 			v := frames[i]
@@ -285,7 +288,7 @@ func TestEarlyUDP(t *testing.T) {
 		if len(recv.muxes) != 0 || len(recv.early) != 1 {
 			t.Fatal("expected one datagram waiting for STREAM")
 		}
-		recv.receiveStream(0, open[0], open[1:], time.Now())
+		recv.receiveStream(0, open[0], open[1:], time.Now(), nil)
 		recv.tick(time.Now())
 		select {
 		case in := <-streams:
@@ -313,21 +316,24 @@ func TestDatagramBurst(t *testing.T) {
 	receiver := newSession(&wire{caps: capabilities}, config, nil, nil)
 	streams := make(chan *Conn, 1)
 	receiver.handler = func(_, _ string, c *Conn) { streams <- c }
-	receiver.receiveStream(0, open[0], open[1:], time.Now())
+	receiver.receiveStream(0, open[0], open[1:], time.Now(), nil)
 	receiver.tick(time.Now())
 	in := <-streams
 	// A bulk transfer has already used the credit for sparse generations.
 	sender.group.alone = time.Now().Add(time.Second)
+	var frames [][]byte
 	for i := 0; i < 16; i++ {
 		if _, err := flow.Write([]byte{byte(i)}); err != nil {
 			t.Fatal(err)
 		}
+		for len(sender.out) > 0 {
+			frames = append(frames, (<-sender.out).data)
+		}
 	}
-	if len(sender.out) != 17 {
-		t.Fatalf("burst used %d packets", len(sender.out))
+	if len(frames) != 17 {
+		t.Fatalf("burst used %d packets", len(frames))
 	}
-	for i := 0; i < 17; i++ {
-		frame := (<-sender.out).data
+	for i, frame := range frames {
 		if i == 5 {
 			continue
 		}
@@ -431,15 +437,24 @@ func TestResetQueuedInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.receive(0, []byte("abc"), false)
-	c.receive(6, []byte("ghi"), false)
+	// Both segments came in one packet. Reset drops the second one,
+	// but the application can still read the first in parts.
+	buf := s.buffers.get(6)
+	buf.data = append(buf.data, "abcghi"...)
+	c.receive(0, buf.data[:3], false, buf)
+	c.receive(6, buf.data[3:], false, buf)
+	buf.release()
 	m.peerReset(c.id, resetEnded)
 	if _, err := c.Write([]byte("x")); !errors.Is(err, ErrReset) || m.consumed != 9 {
 		t.Fatal("reset left the writer open or held credit", err, m.consumed)
 	}
+	var first [1]byte
+	if n, err := c.Read(first[:]); n != 1 || err != nil || first[0] != 'a' || len(s.buffers.free) != 0 {
+		t.Fatal("released a partially read packet", n, err)
+	}
 	got, err := io.ReadAll(c)
 	c.Close()
-	if string(got) != "abc" || !errors.Is(err, ErrReset) || m.consumed != 9 {
+	if string(got) != "bc" || !errors.Is(err, ErrReset) || m.consumed != 9 || len(s.buffers.free) != 1 {
 		t.Fatal("reset crossed a gap or returned credit twice", got, err, m.consumed)
 	}
 	u, err := m.open("udp:example.org:53")

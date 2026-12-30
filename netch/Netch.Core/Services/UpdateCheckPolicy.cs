@@ -345,10 +345,7 @@ public sealed class UpdateCacheState
 
 public sealed class UpdateCacheStore(string filePath)
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        WriteIndented = true
-    };
+    private static readonly CoreJson Json = new(new JsonSerializerOptions { WriteIndented = true });
 
     private readonly object _sync = new();
 
@@ -364,11 +361,11 @@ public sealed class UpdateCacheStore(string filePath)
             try
             {
                 var json = File.ReadAllText(FilePath);
-                var state = JsonSerializer.Deserialize<UpdateCacheState>(json, SerializerOptions) ?? new UpdateCacheState();
+                var state = JsonSerializer.Deserialize(json, Json.UpdateCacheState) ?? new UpdateCacheState();
                 state.OtherRateLimits ??= [];
-                state.ApiResponses = new Dictionary<string, CachedApiResponse>(state.ApiResponses ?? [], StringComparer.OrdinalIgnoreCase);
-                state.CoreLatest = new Dictionary<string, CachedUpdateEntry>(state.CoreLatest ?? [], StringComparer.OrdinalIgnoreCase);
-                state.CoreHistory = new Dictionary<string, CachedCoreHistory>(state.CoreHistory ?? [], StringComparer.OrdinalIgnoreCase);
+                state.ApiResponses = CoreJson.RestoreCacheIndex(state.ApiResponses);
+                state.CoreLatest = CoreJson.RestoreCacheIndex(state.CoreLatest);
+                state.CoreHistory = CoreJson.RestoreCacheIndex(state.CoreHistory);
                 return state;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
@@ -392,7 +389,7 @@ public sealed class UpdateCacheStore(string filePath)
             var tmp = FilePath + ".tmp";
             try
             {
-                File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(state, SerializerOptions));
+                File.WriteAllBytes(tmp, JsonSerializer.SerializeToUtf8Bytes(state, Json.UpdateCacheState));
                 File.Move(tmp, FilePath, overwrite: true);
             }
             finally

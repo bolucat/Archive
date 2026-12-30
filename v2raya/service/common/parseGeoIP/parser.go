@@ -75,7 +75,7 @@ func parseGeoIP(data []byte, countryCode string) ([]string, []string, error) {
 
 	// GeoIPList contains repeated GeoIP messages in field 1. Decoding the
 	// complete list expands a roughly 22 MiB asset to hundreds of MiB in
-	// memory. Decode one entry at a time and stop at the requested country.
+	// memory. Skip unrelated CIDRs and stop at the requested country.
 	for len(data) > 0 {
 		number, wireType, n := protowire.ConsumeTag(data)
 		if n < 0 {
@@ -90,6 +90,9 @@ func parseGeoIP(data []byte, countryCode string) ([]string, []string, error) {
 			}
 			data = data[consumed:]
 
+			if isOtherCountry(entryData, countryCode) {
+				continue
+			}
 			var geo GeoIP
 			if err := proto.Unmarshal(entryData, &geo); err != nil {
 				return ipv4List, ipv6List, err
@@ -121,4 +124,15 @@ func parseGeoIP(data []byte, countryCode string) ([]string, []string, error) {
 	}
 
 	return ipv4List, ipv6List, nil
+}
+
+// isOtherCountry reads the country code, which encoders write first, without
+// allocating the CIDRs after it. The decoder handles any other layout.
+func isOtherCountry(entry []byte, countryCode string) bool {
+	number, wireType, n := protowire.ConsumeTag(entry)
+	if n < 0 || number != 1 || wireType != protowire.BytesType {
+		return false
+	}
+	code, m := protowire.ConsumeBytes(entry[n:])
+	return m >= 0 && string(code) != countryCode
 }

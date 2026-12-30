@@ -248,6 +248,7 @@ type StreamSettings struct {
 	KcpSettings      *KcpSettings      `json:"kcpSettings,omitempty"`
 	WsSettings       *WsSettings       `json:"wsSettings,omitempty"`
 	HTTPSettings     *HttpSettings     `json:"httpSettings,omitempty"`
+	HTTPUpgrade      *HTTPUpgrade      `json:"httpupgradeSettings,omitempty"`
 	GrpcSettings     *GrpcSettings     `json:"grpcSettings,omitempty"`
 	QuicSettings     *QuicSettings     `json:"quicSettings,omitempty"`
 	HysteriaSettings *HysteriaSettings `json:"hysteriaSettings,omitempty"`
@@ -279,6 +280,7 @@ type RealitySettings struct {
 }
 type GrpcSettings struct {
 	ServiceName         string `json:"serviceName"`
+	Authority           string `json:"authority,omitempty"`
 	MultiMode           bool   `json:"multiMode,omitempty"`
 	IdleTimeout         int    `json:"idle_timeout,omitempty"`
 	HealthCheckTimeout  int    `json:"health_check_timeout,omitempty"`
@@ -305,6 +307,8 @@ type OutboundObject struct {
 	ProxySettings  *ProxySettings  `json:"proxySettings,omitempty"`
 	Mux            *Mux            `json:"mux,omitempty"`
 	Balancers      []string        `json:"-"`
+	// Optional lets v2raya_core block this outbound instead of refusing the config.
+	Optional bool `json:"optional,omitempty"`
 }
 type OutboundUser struct {
 	User  string `json:"user"`
@@ -349,15 +353,13 @@ type TCPHeader struct {
 	Response HTTPResponse `json:"response"`
 }
 type KcpSettings struct {
-	Mtu              int       `json:"mtu"`
-	Tti              int       `json:"tti"`
-	UplinkCapacity   int       `json:"uplinkCapacity"`
-	DownlinkCapacity int       `json:"downlinkCapacity"`
-	Congestion       bool      `json:"congestion"`
-	ReadBufferSize   int       `json:"readBufferSize"`
-	WriteBufferSize  int       `json:"writeBufferSize"`
-	Header           KcpHeader `json:"header"`
-	Seed             string    `json:"seed,omitempty"`
+	Mtu              int  `json:"mtu"`
+	Tti              int  `json:"tti"`
+	UplinkCapacity   int  `json:"uplinkCapacity"`
+	DownlinkCapacity int  `json:"downlinkCapacity"`
+	Congestion       bool `json:"congestion"`
+	ReadBufferSize   int  `json:"readBufferSize"`
+	WriteBufferSize  int  `json:"writeBufferSize"`
 }
 type KcpHeader struct {
 	Type     string      `json:"type"`
@@ -368,6 +370,10 @@ type HttpSettings struct {
 	Path   string   `json:"path"`
 	Host   []string `json:"host,omitempty"`
 	Method string   `json:"method,omitempty"`
+}
+type HTTPUpgrade struct {
+	Path string `json:"path,omitempty"`
+	Host string `json:"host,omitempty"`
 }
 type QuicSettings struct {
 	Header   KcpHeader `json:"header"`
@@ -450,7 +456,20 @@ type XHTTPXmux struct {
 	HKeepAlivePeriod int64             `json:"hKeepAlivePeriod,omitempty"`
 }
 
+// XHTTPExtra carries the share-link options without a separate v2rayA query
+// parameter. They belong directly in xhttpSettings in the generated config.
+type XHTTPExtra struct {
+	SessionIDPlacement  string            `json:"sessionIDPlacement,omitempty"`
+	SessionIDKey        string            `json:"sessionIDKey,omitempty"`
+	SeqPlacement        string            `json:"seqPlacement,omitempty"`
+	SeqKey              string            `json:"seqKey,omitempty"`
+	UplinkDataPlacement string            `json:"uplinkDataPlacement,omitempty"`
+	UplinkDataKey       string            `json:"uplinkDataKey,omitempty"`
+	UplinkChunkSize     *XHTTPRangeConfig `json:"uplinkChunkSize,omitempty"`
+}
+
 type XHTTPSettings struct {
+	XHTTPExtra
 	Path                 string            `json:"path,omitempty"`
 	Host                 string            `json:"host,omitempty"`
 	Mode                 string            `json:"mode,omitempty"`
@@ -474,7 +493,7 @@ type XHTTPSettings struct {
 // WireGuard 出站配置
 type WireGuardSettings struct {
 	SecretKey  string          `json:"secretKey"`
-	Address    []string        `json:"address"`
+	Address    []string        `json:"address,omitempty"`
 	Workers    int             `json:"workers,omitempty"`
 	Mtu        int             `json:"mtu,omitempty"`
 	Reserved   []int           `json:"reserved,omitempty"`

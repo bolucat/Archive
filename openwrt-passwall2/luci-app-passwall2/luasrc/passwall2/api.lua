@@ -37,11 +37,19 @@ if lang == "auto" then
 end
 if lang == "auto" then
 	lang = i18n.default
+	for k in util.kspairs(uci:get_all("luci", "languages") or {}) do
+		if k:sub(1, 1) ~= "." and k ~= "en" then
+			lang = k
+			break
+		end
+	end
 end
 i18n.setlanguage(lang)
 
 function echolog(...)
 	local result = table.concat({...}, " ")
+	-- Subscription URLs may contain credentials in the path or query.
+	result = result:gsub("[Hh][Tt][Tt][Pp][Ss]?://%S+", "[URL]")
 	local f, err = io.open(LOG_FILE, "a")
 	if f and err == nil then
 		f:write(result .. "\n")
@@ -2064,6 +2072,16 @@ function set_type_cbi(s)
 end
 
 function type_cbi_section(s, s2)
+	if not s2.fields.protocol then
+		local type_option = s.fields.type
+		local write_type = type_option.write
+		function type_option.write(self, section, value)
+			if value == s2.type_name then
+				self.map:del(section, "protocol")
+			end
+			return write_type(self, section, value)
+		end
+	end
 	for i, v in ipairs(s2.children) do
 		local o = s2.children[i]
 		o.section = s

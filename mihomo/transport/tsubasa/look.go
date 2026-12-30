@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
-	"net"
 	"net/netip"
 	"sort"
 	"sync"
@@ -18,10 +17,14 @@ import (
 // A client keeps a stable order of names for the same server. Distinct
 // paths can use distinct names once the server announces CapElsewhere.
 var lookNames = [...]string{
-	"developer.mozilla.org", "getbootstrap.com", "www.canva.com", "www.decathlon.com",
-	"www.deepl.com", "www.dell.com", "www.evernote.com", "www.fastly.com",
-	"www.hubspot.com", "www.jsdelivr.com", "www.kayak.com", "www.mozilla.org",
-	"www.shopify.com", "www.w3.org", "www.wireshark.org", "www.wix.com",
+	"www.balenciaga.com", "www.beneteau.com", "www.bottegaveneta.com", "www.choicehotels.com",
+	"www.concur.com", "www.dell.com", "www.etam.com", "www.frenchbee.com",
+	"www.fullertonhotels.com", "www.hansgrohe.com", "www.hitachi-hightech.com", "www.intervalworld.com",
+	"www.keurigdrpepper.com", "www.lacoste.com", "www.loewe.com", "www.maersk.com",
+	"www.maxongroup.com", "www.moet.com", "www.parkhotelgroup.com", "www.repsol.com",
+	"www.scalemates.com", "www.sephora.fr", "www.siriusxm.com", "www.statsperform.com",
+	"www.swarovski.com", "www.trivago.com", "www.trivago.hk", "www.trivago.jp",
+	"www.weatherford.com",
 }
 
 const siteBan = 24 * time.Hour
@@ -190,7 +193,7 @@ func (c *clientPeer) recordQUIC(s *session, failures int, next netip.AddrPort) {
 	h.cache.record(h.server, s.wire.peerCaps&capTwoKeys != 0, 0)
 }
 
-func (c *clientPeer) openQUIC(ctx context.Context, conn net.Conn, site siteChoice, invited *invitation) (*session, error) {
+func (c *clientPeer) openQUIC(ctx context.Context, conn dialedSocket, site siteChoice, invited *invitation) (*session, error) {
 	stop := contextutils.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stop()
 	x, err := c.owner.keys.initiate(quic, c.config.capabilities())
@@ -198,7 +201,7 @@ func (c *clientPeer) openQUIC(ctx context.Context, conn net.Conn, site siteChoic
 		return nil, err
 	}
 	x.oneKey, x.returning = site.oneKey, site.returning
-	v := c.look.sent(addrPort(conn.RemoteAddr()), site.name)
+	v := c.look.sent(addrPort(conn.remote), site.name)
 	w, err := x.quicHandshake(ctx, conn, site.name, invited, 0)
 	if err != nil {
 		return nil, err
@@ -256,8 +259,8 @@ func (c *clientPeer) quicTargets(server netip.AddrPort, r *renewal) (first, othe
 	return
 }
 
-func (c *clientPeer) connectQUIC(ctx context.Context, conn net.Conn, r *renewal) (*session, error) {
-	server := addrPort(conn.RemoteAddr())
+func (c *clientPeer) connectQUIC(ctx context.Context, conn dialedSocket, r *renewal) (*session, error) {
+	server := addrPort(conn.remote)
 	primary := c.siteFor(server, 0, true)
 	first, other, next, places := c.quicTargets(server, r)
 	var invited *invitation
@@ -284,7 +287,7 @@ func (c *clientPeer) connectQUIC(ctx context.Context, conn net.Conn, r *renewal)
 		if err == nil {
 			s, err = c.openQUIC(ctx, socket, site, invited)
 		}
-		if err != nil && socket != nil {
+		if err != nil && socket.PacketConn != nil {
 			_ = socket.Close()
 		}
 		return result{s, err}

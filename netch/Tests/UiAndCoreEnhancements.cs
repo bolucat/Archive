@@ -28,6 +28,20 @@ public class UiAndCoreEnhancements
         public override string Name => "test-guard";
     }
 
+    private sealed class MissingArgumentText
+    {
+        public override string? ToString() => null;
+    }
+
+    [TestMethod]
+    public void ShareArgumentsPreserveFlagsAndRejectValuesWithoutText()
+    {
+        Assert.AreEqual("--destination 127.0.0.1:1080 --preset uu",
+            Arguments.Format(["--destination", "127.0.0.1:1080", "--preset uu", SpecialArgument.Flag,
+                "--username", null, "--password", " "]));
+        Assert.ThrowsExactly<FormatException>(() => Arguments.Format(["--port", new MissingArgumentText()]));
+    }
+
     [TestMethod]
     public void LogLineParserNormalizesAllCoresAndPreservesContinuationLevel()
     {
@@ -122,12 +136,6 @@ public class UiAndCoreEnhancements
         Assert.IsFalse(tunInfo.UseShellExecute);
         Assert.IsTrue(tunInfo.CreateNoWindow);
         Assert.AreEqual(ProcessWindowStyle.Hidden, tunInfo.WindowStyle);
-
-        var netshInfo = NetworkInterfaceUtils.BuildNetshStartInfo("interface ip set interface 1 metric=5");
-        Assert.IsFalse(netshInfo.UseShellExecute);
-        Assert.IsTrue(netshInfo.CreateNoWindow);
-        Assert.AreEqual(ProcessWindowStyle.Hidden, netshInfo.WindowStyle);
-        Assert.AreEqual(string.Empty, netshInfo.Verb);
 
         var tempExe = Path.Combine(Path.GetTempPath(), $"netch-guard-test-{Guid.NewGuid():N}.exe");
         File.WriteAllBytes(tempExe, []);

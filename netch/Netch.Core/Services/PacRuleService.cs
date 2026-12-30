@@ -170,6 +170,26 @@ public static class PacRuleService
             out timestamp);
     }
 
+    public static Dictionary<string, string> RestoreVersions(Dictionary<string, string>? versions)
+    {
+        var restored = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (versions == null)
+            return restored;
+
+        // Older manifests can list the same Windows file twice. Never lower the rollback floor.
+        foreach (var (file, tag) in versions)
+        {
+            if (!restored.TryAdd(file, tag) && TryParseReleaseTagTimestampUtc(tag, out _) &&
+                !IsRollback(restored[file], tag))
+                restored[file] = tag;
+        }
+        return restored;
+    }
+
+    public static bool IsRollback(string? installedVersion, string? remoteVersion) =>
+        TryParseReleaseTagTimestampUtc(installedVersion, out var installed) &&
+        TryParseReleaseTagTimestampUtc(remoteVersion, out var remote) && remote < installed;
+
     public static bool IsUpdateAvailable(PacRuleStatus status, string? installedVersion, string? remoteVersion)
     {
         ArgumentNullException.ThrowIfNull(status);
@@ -180,7 +200,8 @@ public static class PacRuleService
             return false;
 
         if (!string.IsNullOrWhiteSpace(installedVersion))
-            return !string.Equals(installedVersion.Trim(), remoteVersion.Trim(), StringComparison.OrdinalIgnoreCase);
+            return !IsRollback(installedVersion, remoteVersion) &&
+                   !string.Equals(installedVersion.Trim(), remoteVersion.Trim(), StringComparison.OrdinalIgnoreCase);
 
         if (status.LastWriteTime is { } localWrite && TryParseReleaseTagTimestampUtc(remoteVersion, out var remoteUtc))
             return remoteUtc > localWrite.ToUniversalTime().AddHours(1);

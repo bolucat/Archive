@@ -1,6 +1,7 @@
 package serverObj
 
 import (
+	"cmp"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -56,6 +57,8 @@ type V2Ray struct {
 	VerifyPeerCertByName   string `json:"verifyPeerCertByName,omitempty"`
 	Key                    string `json:"key,omitempty"`
 	QuicSecurity           string `json:"quicSecurity"`
+	KcpMtu                 int    `json:"kcpMtu,omitempty"`
+	KcpTti                 int    `json:"kcpTti,omitempty"`
 	XHTTPMode              string `json:"xhttpMode,omitempty"`
 	XHTTPHeaders           string `json:"xhttpHeaders,omitempty"` // JSON-encoded map[string]string
 	NoGRPCHeader           bool   `json:"noGRPCHeader,omitempty"`
@@ -89,6 +92,7 @@ type V2Ray struct {
 	MaxEarlyData           string `json:"maxEarlyData,omitempty"`        // WebSocket Early Data 最大字节数
 	EarlyDataHeaderName    string `json:"earlyDataHeaderName,omitempty"` // WebSocket Early Data 头部名称
 	MultiMode              string `json:"multiMode,omitempty"`           // gRPC MultiMode
+	Authority              string `json:"authority,omitempty"`
 	IdleTimeout            string `json:"idleTimeout,omitempty"`         // gRPC IdleTimeout (秒)
 	HealthCheckTimeout     string `json:"healthCheckTimeout,omitempty"`  // gRPC HealthCheckTimeout (秒)
 	PermitWithoutStream    string `json:"permitWithoutStream,omitempty"` // gRPC PermitWithoutStream
@@ -96,7 +100,8 @@ type V2Ray struct {
 	V                      string `json:"v"`
 	Protocol               string `json:"protocol"`
 
-	FinalMask *coreObj.FinalMask `json:"finalmask,omitempty"`
+	XHTTPExtra *coreObj.XHTTPExtra `json:"xhttpExtra,omitempty"`
+	FinalMask  *coreObj.FinalMask  `json:"finalmask,omitempty"`
 }
 
 // queryInt parses an integer query parameter; returns 0 if missing or invalid.
@@ -154,6 +159,12 @@ func apply3XuiXHTTPParams(data *V2Ray, q url.Values) {
 	extra := q.Get("extra")
 	if extra == "" {
 		return
+	}
+	var fields coreObj.XHTTPExtra
+	// Skip values of the wrong type, as the lookups below do.
+	_ = json.Unmarshal([]byte(extra), &fields)
+	if fields != (coreObj.XHTTPExtra{}) {
+		data.XHTTPExtra = &fields
 	}
 	get := func(path string) string { return gjson.Get(extra, path).String() }
 	if data.ScMaxEachPostBytesFrom == 0 && data.ScMaxEachPostBytesTo == 0 {
@@ -221,9 +232,9 @@ func apply3XuiXHTTPParams(data *V2Ray, q url.Values) {
 			data.XmuxHMaxReusableFrom, data.XmuxHMaxReusableTo = from, to
 		}
 	}
-	if data.XmuxHKeepAlive == 0 {
-		if v, _, ok := parse3XuiXHTTPRange(get("xmux.hKeepAlivePeriod")); ok && v > 0 {
-			data.XmuxHKeepAlive = int64(v)
+	if !q.Has("xmuxHKeepAlive") {
+		if v, err := strconv.ParseInt(get("xmux.hKeepAlivePeriod"), 10, 64); err == nil {
+			data.XmuxHKeepAlive = v
 		}
 	}
 	if data.XHTTPHeaders == "" {
@@ -282,7 +293,7 @@ func ParseVlessURL(vless string) (data *V2Ray, err error) {
 		Port:                 u.Port(),
 		ID:                   u.User.Username(),
 		Aid:                  u.Query().Get("aid"),
-		Net:                  u.Query().Get("type"),
+		Net:                  strings.ToLower(u.Query().Get("type")),
 		Type:                 u.Query().Get("headerType"),
 		Host:                 u.Query().Get("host"),
 		SNI:                  u.Query().Get("sni"),
@@ -297,31 +308,58 @@ func ParseVlessURL(vless string) (data *V2Ray, err error) {
 		Flow:                  u.Query().Get("flow"),
 		Alpn:                 u.Query().Get("alpn"),
 		ECHConfigList:        rawQueryValue(u.RawQuery, "ech"),
-		PinnedPeerCertSha256: u.Query().Get("pinnedPeerCertSha256"),
-		VerifyPeerCertByName: u.Query().Get("verifyPeerCertByName"),
+		PinnedPeerCertSha256: firstNonEmpty(rawQueryValue(u.RawQuery, "pcs"), u.Query().Get("pinnedPeerCertSha256")),
+		VerifyPeerCertByName: firstNonEmpty(u.Query().Get("vcn"), u.Query().Get("verifyPeerCertByName")),
 		Key:                  u.Query().Get("key"),
 		V:                    vless,
 		Protocol:             "vless",
 	}
 	if data.Net == "" {
 		data.Net = "tcp"
+	} else if data.Net == "websocket" {
+		data.Net = "ws"
+	} else if data.Net == "splithttp" {
+		data.Net = "xhttp"
 	}
-	if fm := u.Query().Get("fm"); fm != "" && (strings.EqualFold(data.Net, "tcp") || strings.EqualFold(data.Net, "raw")) {
+	kcp := strings.EqualFold(data.Net, "mkcp") || strings.EqualFold(data.Net, "kcp")
+	if fm := u.Query().Get("fm"); fm != "" && (kcp || strings.EqualFold(data.Net, "tcp") || strings.EqualFold(data.Net, "raw")) {
 		var mask *coreObj.FinalMask
 		if err := json.Unmarshal([]byte(fm), &mask); err != nil || mask == nil {
 			return nil, fmt.Errorf("%w: invalid vless fm object", ErrInvalidParameter)
+		}
+		if kcp {
+			mask.Tcp = nil
+		} else {
+			mask.Udp = nil
 		}
 		for _, layer := range mask.Tcp {
 			if strings.TrimSpace(layer.Type) == "" || (len(layer.Settings) > 0 && layer.Settings[0] != '{') {
 				return nil, fmt.Errorf("%w: invalid vless fm TCP layer", ErrInvalidParameter)
 			}
 		}
-		if len(mask.Tcp) > 0 {
-			data.FinalMask = &coreObj.FinalMask{Tcp: mask.Tcp}
+		for _, layer := range mask.Udp {
+			// The other UDP layers can run scripts or change the destination.
+			switch strings.ToLower(layer.Type) {
+			case "mkcp-legacy", "header-custom", "salamander", "sudoku":
+			default:
+				return nil, fmt.Errorf("%w: unsupported mKCP UDP layer %q", ErrInvalidParameter, layer.Type)
+			}
+			if len(layer.Settings) > 0 && layer.Settings[0] != '{' {
+				return nil, fmt.Errorf("%w: invalid settings for mKCP UDP layer %q", ErrInvalidParameter, layer.Type)
+			}
+		}
+		if len(mask.Tcp)+len(mask.Udp) > 0 {
+			data.FinalMask = mask
 		}
 	}
-	if data.Net == "grpc" {
-		data.Path = u.Query().Get("serviceName")
+	if strings.EqualFold(data.Net, "grpc") {
+		q := u.Query()
+		data.Path = q.Get("serviceName")
+		data.Authority = q.Get("authority")
+		data.MultiMode = q.Get("multiMode")
+		if data.MultiMode == "" && q.Get("mode") == "multi" {
+			data.MultiMode = "true"
+		}
 	}
 	if data.Type == "" {
 		data.Type = "none"
@@ -332,8 +370,14 @@ func ParseVlessURL(vless string) (data *V2Ray, err error) {
 	if data.TLS == "" {
 		data.TLS = "none"
 	}
-	if data.Net == "mkcp" || data.Net == "kcp" {
+	if kcp {
 		data.Path = u.Query().Get("seed")
+		data.KcpMtu = queryInt(u, "mtu")
+		data.KcpTti = queryInt(u, "tti")
+		// The core refuses to start outside these limits.
+		if data.KcpMtu != 0 && data.KcpMtu < 21 || data.KcpTti != 0 && (data.KcpTti < 10 || data.KcpTti > 1000) {
+			return nil, fmt.Errorf("%w: invalid mKCP mtu or tti", ErrInvalidParameter)
+		}
 	}
 	if data.Net == "quic" {
 		data.QuicSecurity = u.Query().Get("quicSecurity")
@@ -376,7 +420,6 @@ func ParseVlessURL(vless string) (data *V2Ray, err error) {
 	}
 	data.MaxEarlyData = u.Query().Get("maxEarlyData")
 	data.EarlyDataHeaderName = u.Query().Get("earlyDataHeaderName")
-	data.MultiMode = u.Query().Get("multiMode")
 	data.IdleTimeout = u.Query().Get("idleTimeout")
 	data.HealthCheckTimeout = u.Query().Get("healthCheckTimeout")
 	data.PermitWithoutStream = u.Query().Get("permitWithoutStream")
@@ -473,6 +516,9 @@ func ParseVmessURL(vmess string) (data *V2Ray, err error) {
 			err = fmt.Errorf("%w: vmess link payload is not a JSON object; expected vmess://BASE64(JSON)", ErrInvalidParameter)
 			return
 		}
+		info.Fingerprint = firstNonEmpty(gjson.Get(raw, "fp").String(), info.Fingerprint)
+		info.PinnedPeerCertSha256 = firstNonEmpty(gjson.Get(raw, "pcs").String(), info.PinnedPeerCertSha256)
+		info.VerifyPeerCertByName = firstNonEmpty(gjson.Get(raw, "vcn").String(), info.VerifyPeerCertByName)
 	}
 	// correct the wrong vmess as much as possible
 	if strings.HasPrefix(info.Host, "/") && info.Path == "" {
@@ -617,11 +663,14 @@ func (v *V2Ray) Configuration(info PriorInfo) (c Configuration, err error) {
 		//TODO: QUIC
 		switch strings.ToLower(v.Net) {
 		case "grpc":
-			if v.Path == "" {
-				v.Path = "GunService"
-			}
 			grpcSettings := coreObj.GrpcSettings{
 				ServiceName: v.Path,
+				Authority:   v.Authority,
+			}
+			// Keep the legacy VMess default. An empty VLESS service name
+			// selects a different RPC method from an explicit GunService.
+			if v.Protocol == "vmess" && v.Path == "" {
+				grpcSettings.ServiceName = "GunService"
 			}
 			// 解析 gRPC MultiMode
 			if v.MultiMode != "" {
@@ -673,17 +722,17 @@ func (v *V2Ray) Configuration(info PriorInfo) (c Configuration, err error) {
 			core.StreamSettings.WsSettings = &wsSettings
 		case "mkcp", "kcp":
 			core.StreamSettings.KcpSettings = &coreObj.KcpSettings{
-				Mtu:              1350,
-				Tti:              50,
+				Mtu:              cmp.Or(v.KcpMtu, 1350),
+				Tti:              cmp.Or(v.KcpTti, 50),
 				UplinkCapacity:   12,
 				DownlinkCapacity: 100,
 				Congestion:       false,
 				ReadBufferSize:   2,
 				WriteBufferSize:  2,
-				Header: coreObj.KcpHeader{
-					Type: v.Type,
-				},
-				Seed: v.Path,
+			}
+			core.StreamSettings.FinalMask = v.FinalMask
+			if v.FinalMask == nil {
+				core.StreamSettings.FinalMask = legacyKcpMask(v.Type, v.Path)
 			}
 		case "tcp":
 			if strings.ToLower(v.Type) == "http" {
@@ -730,6 +779,8 @@ func (v *V2Ray) Configuration(info PriorInfo) (c Configuration, err error) {
 				}
 				core.StreamSettings.TCPSettings = &tcpSetting
 			}
+		case "httpupgrade":
+			core.StreamSettings.HTTPUpgrade = &coreObj.HTTPUpgrade{Host: v.Host, Path: v.Path}
 		case "h2", "http":
 			if v.Host != "" {
 				core.StreamSettings.HTTPSettings = &coreObj.HttpSettings{
@@ -763,6 +814,9 @@ func (v *V2Ray) Configuration(info PriorInfo) (c Configuration, err error) {
 				XPaddingMethod:    v.XPaddingMethod,
 				UplinkHTTPMethod:  v.UplinkHTTPMethod,
 			}
+			if v.XHTTPExtra != nil {
+				xs.XHTTPExtra = *v.XHTTPExtra
+			}
 			// Parse custom headers
 			if v.XHTTPHeaders != "" {
 				var hdrs map[string]string
@@ -772,7 +826,7 @@ func (v *V2Ray) Configuration(info PriorInfo) (c Configuration, err error) {
 			}
 			// Range configs. The core panics on a non-positive
 			// scMaxEachPostBytes, a negative scMaxBufferedPosts (channel
-			// size) and a negative xPaddingBytes (repeat count); emit those
+			// size) and rejects non-positive xPaddingBytes; emit those
 			// only when the core accepts them, and let its defaults apply
 			// otherwise. The bounds are checked on the int32 the core
 			// receives, since the model keeps 64-bit values and a link value
@@ -791,7 +845,7 @@ func (v *V2Ray) Configuration(info PriorInfo) (c Configuration, err error) {
 			if v.ScStreamUpServerFrom != 0 || v.ScStreamUpServerTo != 0 {
 				xs.ScStreamUpServerSecs = &coreObj.XHTTPRangeConfig{From: int32(v.ScStreamUpServerFrom), To: int32(v.ScStreamUpServerTo)}
 			}
-			if from, to := int32(v.XPaddingBytesFrom), int32(v.XPaddingBytesTo); (from != 0 || to != 0) && min(from, to) >= 0 {
+			if from, to := int32(v.XPaddingBytesFrom), int32(v.XPaddingBytesTo); min(from, to) > 0 {
 				xs.XPaddingBytes = &coreObj.XHTTPRangeConfig{From: from, To: to}
 			}
 			// Xmux
@@ -897,6 +951,23 @@ func (v *V2Ray) Configuration(info PriorInfo) (c Configuration, err error) {
 	}, nil
 }
 
+// legacyKcpMask builds the layers for a header and seed, which Xray no longer
+// reads from kcpSettings. Older servers expect the seed layer first, even when empty.
+func legacyKcpMask(header, seed string) *coreObj.FinalMask {
+	layers := []map[string]string{{"value": seed}}
+	if header != "" && header != "none" {
+		layers = append(layers, map[string]string{"header": strings.TrimSuffix(header, "-video")})
+	} else if seed == "" {
+		return nil
+	}
+	var mask coreObj.FinalMask
+	for _, layer := range layers {
+		settings, _ := json.Marshal(layer)
+		mask.Udp = append(mask.Udp, coreObj.UdpMask{Type: "mkcp-legacy", Settings: settings})
+	}
+	return &mask
+}
+
 func (v *V2Ray) ExportToURL() string {
 	switch v.Protocol {
 	case "vless":
@@ -904,8 +975,12 @@ func (v *V2Ray) ExportToURL() string {
 		var query = make(url.Values)
 		setValue(&query, "type", v.Net)
 		setValue(&query, "security", v.TLS)
+		if v.FinalMask != nil {
+			fm, _ := json.Marshal(v.FinalMask)
+			setValue(&query, "fm", string(fm))
+		}
 		switch strings.ToLower(v.Net) {
-		case "websocket", "ws", "http", "h2":
+		case "websocket", "ws", "http", "h2", "httpupgrade":
 			setValue(&query, "path", v.Path)
 			setValue(&query, "host", v.Host)
 			if v.MaxEarlyData != "" {
@@ -917,18 +992,18 @@ func (v *V2Ray) ExportToURL() string {
 		case "mkcp", "kcp":
 			setValue(&query, "headerType", v.Type)
 			setValue(&query, "seed", v.Path)
+			setIntQuery(&query, "mtu", v.KcpMtu)
+			setIntQuery(&query, "tti", v.KcpTti)
 		case "tcp", "raw":
-			if v.FinalMask != nil {
-				fm, _ := json.Marshal(v.FinalMask)
-				setValue(&query, "fm", string(fm))
-			}
 			setValue(&query, "headerType", v.Type)
 			setValue(&query, "host", v.Host)
 			setValue(&query, "path", v.Path)
 		case "grpc":
 			setValue(&query, "serviceName", v.Path)
-			if v.MultiMode != "" {
-				setValue(&query, "multiMode", v.MultiMode)
+			setValue(&query, "authority", v.Authority)
+			setValue(&query, "multiMode", v.MultiMode)
+			if multi, _ := strconv.ParseBool(v.MultiMode); multi {
+				setValue(&query, "mode", "multi")
 			}
 			setValue(&query, "idleTimeout", v.IdleTimeout)
 			setValue(&query, "healthCheckTimeout", v.HealthCheckTimeout)
@@ -942,6 +1017,10 @@ func (v *V2Ray) ExportToURL() string {
 			setValue(&query, "path", v.Path)
 			setValue(&query, "host", v.Host)
 			setValue(&query, "xhttpMode", v.XHTTPMode)
+			if v.XHTTPExtra != nil {
+				extra, _ := json.Marshal(v.XHTTPExtra)
+				query.Set("extra", string(extra))
+			}
 			if v.XHTTPHeaders != "" {
 				setValue(&query, "xhttpHeaders", v.XHTTPHeaders)
 			}

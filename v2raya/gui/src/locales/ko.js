@@ -89,6 +89,8 @@ export default {
     expires: "만료일 {date}",
   },
   common: {
+    storageBlocked:
+      "v2rayA를 열려면 이 사이트가 브라우저에 데이터를 저장하도록 허용한 다음 페이지를 새로고침하세요.",
     optional: "선택",
     dashboard: "대시보드",
     proxies: "프록시",
@@ -640,6 +642,9 @@ export default {
     saveFailed: "RoutingA 저장 실패: {message}",
   },
   outbound: {
+    autoAdd: "목록의 모든 노드 포함",
+    autoAddHelp:
+      "모든 구독 노드와 개별 서버를 포함합니다. 끄면 현재 구성원을 유지하고 수동으로 편집할 수 있습니다.",
     addMessage: "추가할 프록시 그룹 이름을 입력하세요:",
     deleteMessage:
       '프록시 그룹 "{outboundName}"을(를) 삭제하시겠습니까? 해당 그룹의 노드 연결이 해제됩니다. 이 작업은 취소할 수 없습니다.',
@@ -651,7 +656,7 @@ export default {
     settingSaveFailed: "프록시 그룹 설정 저장 실패: {message}",
     probeUrl: "탐색 URL",
     probeInterval: "탐색 간격",
-    type: "유형",
+    type: "자동 선택 전략",
     strategies: {
       leastLoad: "최소 부하",
       roundRobin: "순차 선택",

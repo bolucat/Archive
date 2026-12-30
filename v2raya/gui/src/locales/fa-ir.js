@@ -90,6 +90,8 @@ export default {
     expires: "انقضا {date}",
   },
   common: {
+    storageBlocked:
+      "برای باز کردن v2rayA، به این سایت اجازه دهید داده‌ها را در مرورگر ذخیره کند و سپس صفحه را دوباره بارگیری کنید.",
     optional: "اختیاری",
     dashboard: "داشبورد",
     proxies: "پروکسی‌ها",
@@ -643,6 +645,9 @@ export default {
     saveFailed: "ذخیره RoutingA ناموفق بود: {message}",
   },
   outbound: {
+    autoAdd: "افزودن همه گره‌های فهرست",
+    autoAddHelp:
+      "همه گره‌های اشتراک‌ها و سرورهای مستقل را شامل می‌شود. با خاموش کردن، اعضای فعلی برای ویرایش دستی حفظ می‌شوند.",
     addMessage: "نام گروه پروکسی را که می‌خواهید اضافه کنید وارد کنید:",
     deleteMessage:
       "گروه پروکسی «{outboundName}» حذف شود؟ اتصال گره‌های آن قطع خواهد شد. این عمل قابل بازگشت نیست.",
@@ -654,7 +659,7 @@ export default {
     settingSaveFailed: "ذخیره تنظیمات گروه پروکسی ناموفق بود: {message}",
     probeUrl: "نشانی آزمون",
     probeInterval: "فاصله آزمون",
-    type: "نوع",
+    type: "راهبرد انتخاب خودکار",
     strategies: {
       leastLoad: "کمترین بار",
       roundRobin: "چرخشی",

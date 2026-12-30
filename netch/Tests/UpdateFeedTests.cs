@@ -43,7 +43,7 @@ public sealed class UpdateFeedTests
 
     private SignedEnvelope Sign(UpdateManifest manifest)
     {
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(manifest, SignedEnvelope.Json);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(manifest, SignedUpdateJson.Default.UpdateManifest);
         return new("one", Convert.ToBase64String(bytes), Convert.ToBase64String(key.SignData(bytes, HashAlgorithmName.SHA256)));
     }
 
@@ -55,9 +55,49 @@ public sealed class UpdateFeedTests
 
     private static HttpResponseMessage Ok(SignedEnvelope data) => new()
     {
-        Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(data, SignedEnvelope.Json)),
+        Content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(data, SignedUpdateJson.Default.SignedEnvelope)),
         Headers = { ETag = new("\"v2\"") }
     };
+
+    [TestMethod]
+    public async Task MirrorOnlyCannotFallBackToDirectForInvalidRoutes()
+    {
+        var count = 0;
+        Task<int> Fetch(string url) => Task.FromResult(++count);
+        await Assert.ThrowsAsync<HttpRequestException>(() => GitHubDownload.FetchAsync(
+            "https://github.com/netchx/netch/releases", DownloadChannel.GitHubMirror, "", Fetch));
+        await Assert.ThrowsAsync<HttpRequestException>(() => GitHubDownload.FetchAsync(
+            "https://www.wintun.net/builds/wintun-0.14.1.zip", DownloadChannel.GitHubMirror, Mirror, Fetch));
+        Assert.AreEqual(0, count);
+    }
+
+    [TestMethod]
+    public async Task SignedSizeBoundsHeadersAndChunkedTransfers()
+    {
+        var copy = new UpdateStreamTransfer(TimeSpan.FromSeconds(2));
+        using var target = new MemoryStream();
+        using var source = new MemoryStream([1, 2, 3, 4]);
+        await Assert.ThrowsAsync<InvalidDataException>(() => copy.CopyAsync(source, target, 4, _ => { }, default, 3));
+        Assert.AreEqual(0L, source.Position);
+        await Assert.ThrowsAsync<InvalidDataException>(() => copy.CopyAsync(source, target, null, _ => { }, default, 3));
+        Assert.AreEqual(0L, target.Length);
+        source.Position = 0;
+        await copy.CopyAsync(source, target, null, _ => { }, default, 4);
+        Assert.AreEqual(4L, target.Length);
+    }
+
+    [TestMethod]
+    public void StaleHistoryAndPacNeverAuthorizeOlderTargets()
+    {
+        var history = new CoreHistory(now.AddDays(-14), true, []);
+        Assert.IsFalse(history.CanInstall(now));
+        Assert.IsTrue(history.CanInstall(now.AddTicks(-1)));
+        var status = new PacRuleStatus(true, null, true, null, 5);
+        Assert.IsFalse(PacRuleService.IsUpdateAvailable(status, "202612300344", "202612290344"));
+        Assert.IsTrue(PacRuleService.IsRollback("202612300344", "202612290344"));
+        Assert.IsFalse(PacRuleService.IsRollback("202612300344", "202612300344"));
+        Assert.IsFalse(PacRuleService.IsRollback("202612300344", null));
+    }
 
     [TestMethod]
     public void SelectionAndKeySeparation()
@@ -101,6 +141,31 @@ public sealed class UpdateFeedTests
         var path = Path.Combine(dir.FullName, "update.json");
         File.WriteAllText(path, File.ReadAllText(path).Replace("\"one\"", "\"two\""));
         await Assert.ThrowsAsync<CryptographicException>(Get);
+    }
+
+    [TestMethod]
+    public async Task RetiredKeyRequiresFullNewerSignedResponse()
+    {
+        var old = new UpdateFeed(dir.FullName, Keys);
+        using var initial = new HttpClient(new Handler(_ => Ok(Sign(Document))));
+        await old.FetchAsync("update", initial, DownloadChannel.Direct, Mirror);
+        using var replacement = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var roots = Keys;
+        roots["update"] = new() { ["two"] = Convert.ToBase64String(replacement.ExportSubjectPublicKeyInfo()) };
+        var feed = new UpdateFeed(dir.FullName, roots);
+        Assert.Throws<CryptographicException>(() => feed.Restore("update"));
+        var revision = 2L;
+        using var client = new HttpClient(new Handler(request =>
+        {
+            Assert.AreEqual(0, request.Headers.IfNoneMatch.Count);
+            var data = JsonSerializer.SerializeToUtf8Bytes(Document with { Revision = revision }, SignedUpdateJson.Default.UpdateManifest);
+            return Ok(new SignedEnvelope("two", Convert.ToBase64String(data),
+                Convert.ToBase64String(replacement.SignData(data, HashAlgorithmName.SHA256))));
+        }));
+        await Assert.ThrowsAsync<InvalidDataException>(() => feed.FetchAsync("update", client, DownloadChannel.Direct, Mirror));
+        revision++;
+        await feed.FetchAsync("update", client, DownloadChannel.Direct, Mirror);
+        Assert.AreEqual(3L, feed.Restore("update").Revision);
     }
 
     [TestMethod]
@@ -160,7 +225,7 @@ public sealed class UpdateFeedTests
         var envelopes = new Dictionary<string, SignedEnvelope>();
         foreach (var doc in new[] { Document, cores, rules })
         {
-            var data = JsonSerializer.SerializeToUtf8Bytes(doc, SignedEnvelope.Json);
+            var data = JsonSerializer.SerializeToUtf8Bytes(doc, SignedUpdateJson.Default.UpdateManifest);
             var signer = doc.Type == "update" ? key : components;
             envelopes.Add(doc.Type, new("one", Convert.ToBase64String(data),
                 Convert.ToBase64String(signer.SignData(data, HashAlgorithmName.SHA256))));
@@ -227,7 +292,7 @@ public sealed class UpdateFeedTests
             Assert.IsNotNull(root);
             var vector = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root.FullName, "Tests", "UpdateVector.json")));
             var testKeys = vector.RootElement.GetProperty("public").Deserialize<Dictionary<string, Dictionary<string, string>>>();
-            var app = vector.RootElement.GetProperty("update").Deserialize<SignedEnvelope>(SignedEnvelope.Json);
+            var app = vector.RootElement.GetProperty("update").Deserialize(SignedUpdateJson.Default.SignedEnvelope);
             Assert.AreEqual("2.3.1", app.Verify("update", testKeys).Stable.Version);
             vector.Dispose();
             return;
@@ -235,7 +300,7 @@ public sealed class UpdateFeedTests
         var keys = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(
             File.ReadAllText(Path.Combine(path, "public.json")));
         var signed = new[] { "update", "cores", "rules" }.ToDictionary(type => type, type =>
-            JsonSerializer.Deserialize<SignedEnvelope>(File.ReadAllText(Path.Combine(path, type + ".json")), SignedEnvelope.Json));
+            JsonSerializer.Deserialize(File.ReadAllText(Path.Combine(path, type + ".json")), SignedUpdateJson.Default.SignedEnvelope));
         await CheckRound(keys, signed);
         Assert.AreEqual("2.3.1", signed["update"].Verify("update", keys).Stable.Version);
         Assert.AreEqual(6, signed["cores"].Verify("cores", keys).Cores.Count);

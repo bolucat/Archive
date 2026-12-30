@@ -36,6 +36,7 @@ type outputStripe struct {
 	on                                *lane
 	sent, quiet, rideBy               time.Time
 	sources                           [][]byte
+	buffers                           []*packetBuffer
 	numbers                           []uint64
 	flying                            []repairFlight
 	size, longest                     int
@@ -196,15 +197,18 @@ func (m *mux) closeStripe(g *outputStripe, now time.Time, ahead bool) {
 	}
 }
 
+// The first pause fixes the deadline. A pause counts as window pressure
+// only if the application has had data queued for the entire interval.
 func (m *mux) pause(l *lane, now time.Time, held bool) {
-	if l.quietDone || len(m.tx.pending) == 0 {
+	switch {
+	case l.quietDone || len(m.tx.pending) == 0:
 		return
-	}
-	if l.quietAt.IsZero() {
-		l.quietAt, l.quietHeld = now.Add(stripePause), held
+	case !l.quietAt.IsZero():
+		l.quietHeld = l.quietHeld && held
+	default:
+		l.quietHeld = held
+		l.quietAt = now.Add(stripePause)
 		m.reschedule()
-	} else if !held {
-		l.quietHeld = false
 	}
 }
 
@@ -365,6 +369,10 @@ func (m *mux) releaseStripes(now time.Time) {
 		g.sentFrames = nil
 		t.inFlight -= len(g.sources)
 		t.bytes -= g.size
+		for _, b := range g.buffers {
+			b.release()
+		}
+		g.buffers = nil
 		g.sources, g.numbers, g.flying = nil, nil, nil
 	}
 	if len(left) == len(t.pending) {
