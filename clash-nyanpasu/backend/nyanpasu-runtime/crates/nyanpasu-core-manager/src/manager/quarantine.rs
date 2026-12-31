@@ -86,6 +86,7 @@ impl CoreManager {
         // Every uncertain epoch is now proven dead; nothing may keep holding
         // the DNS override.
         self.dns_restore(&mut ctrl).await;
+        self.tun_converge(&mut ctrl).await;
         Ok(())
     }
 }

@@ -66,7 +66,7 @@ impl VersionCache {
         if let Some(version) = entries.get(&key) {
             return Ok(version.clone());
         }
-        let version = probe_version(&spec.binary_path).await?;
+        let version = probe_version(spec).await?;
         if binary_modified(spec).await? != key.modified {
             return Err(Error::CoreVersionProbeFailed {
                 binary_path: spec.binary_path.clone(),
@@ -92,9 +92,15 @@ async fn binary_modified(spec: &CoreSpec) -> Result<SystemTime, Error> {
         })
 }
 
-async fn probe_version(binary_path: &camino::Utf8Path) -> Result<String, Error> {
+async fn probe_version(spec: &CoreSpec) -> Result<String, Error> {
+    let _locked = spec.acquire()?;
+    let binary_path = &spec.binary_path;
     let output = nyanpasu_utils::process::Command::new(binary_path.as_str())
-        .arg("-v")
+        .arg(if spec.kind == crate::CoreKind::ClashRust {
+            "-V"
+        } else {
+            "-v"
+        })
         .timeout(Duration::from_secs(5))
         .output()
         .await
@@ -165,4 +171,25 @@ fn resolve_runtime(
         }
         (LocalIpcPolicy::Prefer, false) | (LocalIpcPolicy::Disable, _) => Ok(EnumSet::new()),
     }
+}
+
+#[tokio::test]
+async fn denied_version_probe_stops_before_opening_the_command() {
+    #[derive(Debug)]
+    struct Deny;
+    impl crate::spec::ExecutionGuard for Deny {
+        fn acquire(&self, _: &camino::Utf8Path) -> std::io::Result<Box<dyn Send + Sync>> {
+            Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied))
+        }
+    }
+    let spec = CoreSpec {
+        kind: crate::CoreKind::Mihomo,
+        binary_path: "missing".into(),
+        execution_guard: Some(std::sync::Arc::new(Deny)),
+        version: None,
+        features: vec![],
+    };
+    assert!(
+        matches!(probe_version(&spec).await,Err(Error::Io(error)) if error.kind()==std::io::ErrorKind::PermissionDenied)
+    );
 }

@@ -8,10 +8,27 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{health::HealthPolicy, kind::CoreKind};
 
+/// A host can retain an OS handle across each execution. A failed
+/// revalidation terminates the attempt, including supervisor respawns.
+pub trait ExecutionGuard: std::fmt::Debug + Send + Sync {
+    fn acquire(&self, path: &camino::Utf8Path) -> std::io::Result<Box<dyn Send + Sync>>;
+}
+
+impl CoreSpec {
+    pub(crate) fn acquire(&self) -> std::io::Result<Option<Box<dyn Send + Sync>>> {
+        self.execution_guard
+            .as_ref()
+            .map(|guard| guard.acquire(&self.binary_path))
+            .transpose()
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct CoreSpec {
     pub kind: CoreKind,
-    /// Resolved by the caller (the service keeps `find_binary_path`).
+    /// The service binds this path to a private, hash-verified record.
+    pub execution_guard: Option<std::sync::Arc<dyn ExecutionGuard>>,
+    /// Absolute path of the executable.
     pub binary_path: Utf8PathBuf,
     /// Authoritative capability version. The manager probes `-v` when absent.
     pub version: Option<String>,

@@ -56,6 +56,22 @@ async fn memory_and_structured_logs_use_distinct_typed_streams() {
 }
 
 #[tokio::test]
+async fn default_connections_stream_leaves_the_sampling_interval_to_the_core() {
+    async fn websocket(uri: axum::http::Uri, ws: WebSocketUpgrade) -> impl IntoResponse {
+        assert_eq!(uri.query(), None);
+        ws.on_upgrade(|_| async {})
+    }
+
+    let (address, server) = spawn_server(Router::new().route("/connections", get(websocket))).await;
+    let client = Client::new_http(address).unwrap();
+    client
+        .connections_ws(ConnectionStreamQuery::default())
+        .await
+        .unwrap();
+    server.abort();
+}
+
+#[tokio::test]
 async fn connections_http_is_a_snapshot_and_websocket_honors_interval() {
     const SNAPSHOT: &str = r#"{"downloadTotal":-1,"uploadTotal":2,"connections":null,"memory":3}"#;
 

@@ -211,6 +211,7 @@ pub(crate) struct ConfigClassificationView<'a> {
     pub source: &'a Mapping,
     pub effective: &'a Mapping,
     pub spec: &'a InstanceSpec,
+    pub host_tun_generation: Option<u64>,
 }
 
 pub(crate) fn classify(
@@ -249,7 +250,23 @@ pub(crate) fn classify(
     }) {
         return Ok(ConfigChange::Switch);
     }
+    if current.host_tun_generation != desired.host_tun_generation
+        || inherited_tun_changed(current.effective, desired.effective)
+    {
+        return Ok(ConfigChange::Switch);
+    }
     classify_documents(current.effective, desired.effective)
+}
+
+/// A core inherits a TUN descriptor when it starts and closes it with the listener, so any change
+/// to a device it was given needs a new process.
+fn inherited_tun_changed(current: &Mapping, desired: &Mapping) -> bool {
+    let [current, desired] = [current, desired].map(|document| document.get("tun"));
+    current != desired
+        && [current, desired]
+            .into_iter()
+            .flatten()
+            .any(|tun| tun.get("file-descriptor").is_some())
 }
 
 fn process_spec_changed(current: &InstanceSpec, desired: &InstanceSpec) -> bool {
@@ -478,6 +495,7 @@ mod tests {
     fn spec(kind: CoreKind, binary: &str) -> InstanceSpec {
         InstanceSpec {
             core: CoreSpec {
+                execution_guard: None,
                 kind,
                 binary_path: binary.into(),
                 version: None,
@@ -587,11 +605,13 @@ mod tests {
                             source: &mapping("mixed-port: 7890"),
                             effective: &Mapping::new(),
                             spec: &spec,
+                            host_tun_generation: None,
                         },
                         ConfigClassificationView {
                             source: &mapping("mixed-port: 7890"),
                             effective: &Mapping::new(),
                             spec: &spec,
+                            host_tun_generation: None,
                         },
                     )
                     .unwrap(),
@@ -617,11 +637,13 @@ mod tests {
                     source: &old,
                     effective: &old,
                     spec: &spec,
+                    host_tun_generation: None,
                 },
                 ConfigClassificationView {
                     source,
                     effective,
                     spec: desired_spec,
+                    host_tun_generation: None,
                 },
             )
             .unwrap()
@@ -678,11 +700,13 @@ mod tests {
                     source: &mapping("mixed-port: 7890"),
                     effective: &mapping("external-controller: 127.0.0.1:9090"),
                     spec: &spec,
+                    host_tun_generation: None,
                 },
                 ConfigClassificationView {
                     source: &mapping("mixed-port: 7890"),
                     effective: &mapping("external-controller-pipe: /tmp/core-1.sock"),
                     spec: &spec,
+                    host_tun_generation: None,
                 },
             )
             .unwrap(),
@@ -702,11 +726,37 @@ mod tests {
                     source: &mapping("mixed-port: 7890"),
                     effective: &mapping("external-controller: 127.0.0.1:9090"),
                     spec: &spec,
+                    host_tun_generation: None,
                 },
                 ConfigClassificationView {
                     source: &mapping("mixed-port: 7890"),
                     effective: &mapping("external-controller-pipe: /tmp/core-1.sock"),
                     spec: &spec,
+                    host_tun_generation: None,
+                },
+            )
+            .unwrap(),
+            ConfigChange::Switch
+        ));
+    }
+
+    #[test]
+    fn new_host_tun_generation_switches_even_when_descriptor_number_is_reused() {
+        let spec = spec(CoreKind::Mihomo, "mihomo");
+        let effective = mapping("tun: {enable: true, file-descriptor: 42}");
+        assert!(matches!(
+            classify(
+                ConfigClassificationView {
+                    source: &mapping("dns: {fake-ip-range: 198.18.0.1/16}\ntun: {enable: true}"),
+                    effective: &effective,
+                    spec: &spec,
+                    host_tun_generation: Some(1),
+                },
+                ConfigClassificationView {
+                    source: &mapping("dns: {fake-ip-range: 28.0.0.1/8}\ntun: {enable: true}"),
+                    effective: &effective,
+                    spec: &spec,
+                    host_tun_generation: Some(2),
                 },
             )
             .unwrap(),
@@ -725,11 +775,13 @@ mod tests {
                     source: &mapping("external-controller: 127.0.0.1:9090"),
                     effective: &Mapping::new(),
                     spec: &current,
+                    host_tun_generation: None,
                 },
                 ConfigClassificationView {
                     source: &mapping("external-controller: 127.0.0.1:9091"),
                     effective: &Mapping::new(),
                     spec: &current,
+                    host_tun_generation: None,
                 },
             )
             .unwrap(),
@@ -741,11 +793,13 @@ mod tests {
                     source: &Mapping::new(),
                     effective: &Mapping::new(),
                     spec: &current,
+                    host_tun_generation: None,
                 },
                 ConfigClassificationView {
                     source: &Mapping::new(),
                     effective: &Mapping::new(),
                     spec: &changed_binary,
+                    host_tun_generation: None,
                 },
             )
             .unwrap(),
@@ -757,11 +811,13 @@ mod tests {
                     source: &Mapping::new(),
                     effective: &Mapping::new(),
                     spec: &current,
+                    host_tun_generation: None,
                 },
                 ConfigClassificationView {
                     source: &Mapping::new(),
                     effective: &Mapping::new(),
                     spec: &spec(CoreKind::ClashRust, "clash-rs"),
+                    host_tun_generation: None,
                 },
             )
             .unwrap(),

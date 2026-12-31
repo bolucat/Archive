@@ -39,6 +39,7 @@ impl CoreManager {
         let result = self
             .reconcile_locked(&mut ctrl, spec, expected_applied)
             .await;
+        self.tun_converge(&mut ctrl).await;
         // DNS rides the same transaction (fixed converge tail): applied while
         // the desired runtime is up, restored when nothing survived.
         //

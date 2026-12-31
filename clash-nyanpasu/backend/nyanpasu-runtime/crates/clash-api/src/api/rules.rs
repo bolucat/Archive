@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
 use reqwest::Method;
+use serde::{Deserialize as _, Deserializer, de};
 
 use crate::{Client, OffsetTimestamp, ProviderType, Result, VehicleType, retry::RequestMetadata};
 
@@ -136,10 +137,24 @@ pub struct RuleProvider {
     pub provider_type: Option<ProviderType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vehicle_type: Option<VehicleType>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "provider_timestamp",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub updated_at: Option<OffsetTimestamp>,
     #[serde(default)]
     pub payload: Option<Vec<String>>,
+}
+
+// Meow writes an empty string when a rule provider has no update time.
+fn provider_timestamp<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Option<OffsetTimestamp>, D::Error> {
+    Option::<String>::deserialize(deserializer)?
+        .filter(|value| !value.is_empty())
+        .map(|value| value.parse().map_err(de::Error::custom))
+        .transpose()
 }
 
 #[derive(serde::Deserialize)]
@@ -156,7 +171,7 @@ impl Client {
     pub async fn rules(&self) -> Result<Vec<Rule>> {
         let result: RuleList = self
             .send_json(RequestMetadata::new("rules", Method::GET, true), || {
-                self.get("/rules/")
+                self.get("/rules")
             })
             .await?;
         Ok(result.rules)
@@ -174,14 +189,14 @@ impl Client {
         let result: RuleProviderMap = self
             .send_json(
                 RequestMetadata::new("rule_providers", Method::GET, true),
-                || self.get("/providers/rules/"),
+                || self.get("/providers/rules"),
             )
             .await?;
         Ok(result.providers)
     }
 
     pub async fn update_rule_provider(&self, provider: &RuleProviderName) -> Result<()> {
-        let url = self.endpoint_with_segments("/providers/rules", [provider.as_str(), ""])?;
+        let url = self.endpoint_with_segments("/providers/rules", [provider.as_str()])?;
         self.send_empty(
             RequestMetadata::new("update_rule_provider", Method::PUT, false),
             || Ok(self.request_url(Method::PUT, url.clone())),
@@ -208,6 +223,17 @@ mod tests {
 #[cfg(test)]
 mod provider_tests {
     use super::RuleProvider;
+
+    #[test]
+    fn empty_and_null_provider_timestamps_are_absent() {
+        for updated_at in [serde_json::json!(""), serde_json::Value::Null] {
+            let provider: RuleProvider = serde_json::from_value(serde_json::json!({
+                "name": "provider", "updatedAt": updated_at
+            }))
+            .unwrap();
+            assert_eq!(provider.updated_at, None);
+        }
+    }
 
     #[test]
     fn optional_metadata_does_not_accept_invalid_present_values() {

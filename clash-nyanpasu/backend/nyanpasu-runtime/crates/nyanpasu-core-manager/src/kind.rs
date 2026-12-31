@@ -141,6 +141,7 @@ async fn run_check(
         .config_path
         .parent()
         .ok_or_else(|| Error::ConfigNotFound(spec.config_path.clone()))?;
+    let _locked = spec.core.acquire()?;
     let output = nyanpasu_utils::process::Command::new(spec.core.binary_path.as_str())
         .args(check_args(spec.core_paths()))
         .env(

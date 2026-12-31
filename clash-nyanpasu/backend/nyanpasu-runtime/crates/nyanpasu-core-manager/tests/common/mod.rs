@@ -68,6 +68,7 @@ pub fn write_config(dir: &Utf8Path, body: &str) -> Utf8PathBuf {
 pub fn mihomo_spec(dir: &Utf8Path, config_path: Utf8PathBuf) -> InstanceSpec {
     InstanceSpec {
         core: CoreSpec {
+            execution_guard: None,
             kind: CoreKind::Mihomo,
             binary_path: fake_core_bin(),
             version: Some("v1.18.9".into()),

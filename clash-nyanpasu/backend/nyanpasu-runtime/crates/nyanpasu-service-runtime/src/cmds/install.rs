@@ -58,10 +58,9 @@ pub fn install_with(manager: &dyn ServiceManager, ctx: InstallCommand) -> Result
     tracing::info!("suggested service data dir: {:?}", service_data_dir);
     tracing::info!("suggested service config dir: {:?}", service_config_dir);
     // copy nyanpasu service binary to the service data dir
-    if !service_data_dir.exists() {
+    #[cfg(not(windows))]
+    {
         std::fs::create_dir_all(&service_data_dir)?;
-    }
-    if !service_config_dir.exists() {
         std::fs::create_dir_all(&service_config_dir)?;
     }
     #[cfg(unix)]

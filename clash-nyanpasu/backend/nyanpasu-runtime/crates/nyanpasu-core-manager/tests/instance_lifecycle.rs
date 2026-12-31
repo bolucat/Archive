@@ -186,6 +186,15 @@ async fn immediate_exit_reports_a_stdout_fatal() {
     }
 }
 
+#[derive(Debug, Default)]
+struct CountExecutions(AtomicUsize);
+impl nyanpasu_core_manager::spec::ExecutionGuard for CountExecutions {
+    fn acquire(&self, _: &camino::Utf8Path) -> std::io::Result<Box<dyn Send + Sync>> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Ok(Box::new(()))
+    }
+}
+
 #[tokio::test]
 async fn crash_recovers_through_restart_and_reprobe() {
     let (_guard, dir) = common::utf8_tempdir();
@@ -197,7 +206,13 @@ async fn crash_recovers_through_restart_and_reprobe() {
             "external-controller: 127.0.0.1:{port}\nx-fake-core:\n  crash-after-ms: 1200\n  crash-times: 1\n  state-file: {state_file}\n"
         ),
     );
-    let spec = common::mihomo_spec(&dir, config);
+    let executions = Arc::new(CountExecutions::default());
+    let mut spec = common::mihomo_spec(&dir, config);
+    spec.core.execution_guard = Some(executions.clone());
+    nyanpasu_core_manager::kind::check_config(&spec)
+        .await
+        .unwrap();
+    assert_eq!(executions.0.load(Ordering::SeqCst), 1);
 
     let instance = Instance::spawn(
         spec,
@@ -241,6 +256,11 @@ async fn crash_recovers_through_restart_and_reprobe() {
     .await
     .expect("replacement never became ready");
 
+    assert_eq!(
+        executions.0.load(Ordering::SeqCst),
+        3,
+        "check, first spawn, respawn"
+    );
     let replacement_id = instance
         .state()
         .borrow()

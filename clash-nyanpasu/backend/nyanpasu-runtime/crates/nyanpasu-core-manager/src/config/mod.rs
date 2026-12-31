@@ -42,11 +42,21 @@ impl PreparedConfig {
         kind: crate::CoreKind,
         source: &Utf8Path,
     ) -> Result<(), Error> {
-        crate::native_store::rewrite_paths(kind, &mut self.document, source);
-        self.bytes = serialize_mapping(&self.document)?;
-        self.effective_hash = semantic_hash(&self.document)?;
+        self.edit(|document| crate::native_store::rewrite_paths(kind, document, source))
+    }
+
+    /// Changes the document and refreshes what is derived from it.
+    pub(crate) fn edit(&mut self, change: impl FnOnce(&mut Mapping)) -> Result<(), Error> {
+        change(&mut self.document);
+        let (bytes, effective_hash) = serialize_and_hash(&self.document)?;
+        self.bytes = bytes;
+        self.effective_hash = effective_hash;
         Ok(())
     }
+}
+
+pub(crate) fn serialize_and_hash(document: &Mapping) -> Result<(Vec<u8>, String), Error> {
+    Ok((serialize_mapping(document)?, semantic_hash(document)?))
 }
 
 #[derive(Debug)]

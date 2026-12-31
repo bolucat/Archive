@@ -571,11 +571,17 @@ fn refresh_page(
         let value = serde_json::from_str::<serde_json::Value>(&raw).ok();
         let message = value
             .as_ref()
-            .and_then(|v| v["fields"]["message"].as_str())
+            .and_then(|v| match v["t"].as_str() {
+                Some("log") => v["message"].as_str(),
+                Some("gap") => Some(""),
+                _ => v["fields"]["message"].as_str(),
+            })
             .unwrap_or(&raw)
             .to_string();
         if text.as_ref().is_some_and(|text| {
-            !message.to_lowercase().contains(text) && !target.to_lowercase().contains(text)
+            !message.to_lowercase().contains(text)
+                && !target.to_lowercase().contains(text)
+                && !(name.ends_with(".jsonl") && raw.to_lowercase().contains(text))
         }) {
             page.cursor = cursor(if reverse { entry.start } else { entry.end });
             continue;

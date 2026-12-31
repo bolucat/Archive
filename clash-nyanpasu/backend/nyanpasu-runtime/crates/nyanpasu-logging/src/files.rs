@@ -19,19 +19,38 @@ pub trait LogFiles: Send + Sync + 'static {
 }
 pub struct FsLogFiles {
     directory: PathBuf,
-    prefix: String,
+    prefix: Option<String>,
 }
 impl FsLogFiles {
     pub fn new(directory: PathBuf, prefix: String) -> Self {
-        Self { directory, prefix }
+        Self {
+            directory,
+            prefix: Some(prefix),
+        }
+    }
+
+    /// Only accept canonical sequence names emitted by the core manager.
+    #[must_use]
+    pub fn core_process(directory: PathBuf) -> Self {
+        Self {
+            directory,
+            prefix: None,
+        }
     }
     /// Accepts both `tracing-appender`'s `{prefix}.{date}.app.log` and
     /// `flexi_logger`'s `{prefix}_{timestamp}[.restart-NNNN].log`. Both sort by
     /// name in write order, and `_` sorts after `.`, so the newer scheme's
     /// files come first in a descending catalog.
     fn valid(&self, name: &str) -> bool {
-        let appender = name.starts_with(&format!("{}.", self.prefix)) && name.ends_with(".app.log");
-        let flexi = name.starts_with(&format!("{}_", self.prefix)) && name.ends_with(".log");
+        let Some(prefix) = &self.prefix else {
+            return name
+                .strip_prefix("core-")
+                .and_then(|s| s.strip_suffix(".jsonl"))
+                .and_then(|s| s.parse::<u64>().ok())
+                .is_some_and(|seq| name == format!("core-{seq:06}.jsonl"));
+        };
+        let appender = name.starts_with(&format!("{}.", prefix)) && name.ends_with(".app.log");
+        let flexi = name.starts_with(&format!("{}_", prefix)) && name.ends_with(".log");
         (appender || flexi)
             && name.len() <= 255
             && !name.contains(['/', '\\', ':'])
@@ -40,6 +59,9 @@ impl FsLogFiles {
 }
 impl LogFiles for FsLogFiles {
     fn catalog(&self) -> LogResult<Vec<LogFileInfo>> {
+        if self.prefix.is_none() && self.directory.is_symlink() {
+            return Err(LogError::InvalidRequest);
+        }
         let directory = match fs::read_dir(&self.directory) {
             Ok(d) => d,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
@@ -64,14 +86,31 @@ impl LogFiles for FsLogFiles {
                 id: name.clone(),
                 name,
                 bytes: meta.len().to_string(),
+                modified_ms: meta
+                    .modified()
+                    .ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map(|d| d.as_millis().to_string()),
             });
         }
-        files.sort_by(|a, b| b.name.cmp(&a.name));
+        if self.prefix.is_none() {
+            files.sort_by(|a, b| {
+                b.name
+                    .len()
+                    .cmp(&a.name.len())
+                    .then_with(|| b.name.cmp(&a.name))
+            });
+        } else {
+            files.sort_by(|a, b| b.name.cmp(&a.name));
+        }
         files.truncate(128);
         Ok(files)
     }
     fn read(&self, file: &str, offset: u64, length: usize) -> LogResult<FileRead> {
-        if !self.valid(file) || length > MAX_BATCH {
+        if !self.valid(file)
+            || length > MAX_BATCH
+            || (self.prefix.is_none() && self.directory.is_symlink())
+        {
             return Err(LogError::InvalidRequest);
         }
         let path = self.directory.join(file);
@@ -120,6 +159,46 @@ impl LogFiles for FsLogFiles {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn process_catalog_accepts_only_canonical_sequences() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in [
+            "core-999999.jsonl",
+            "core-1000000.jsonl",
+            "core-1.jsonl",
+            "core-0000001.jsonl",
+            "core-00000a.jsonl",
+            "core-x.log",
+        ] {
+            fs::write(dir.path().join(name), b"{}\n").unwrap();
+        }
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(
+            dir.path().join("core-x.log"),
+            dir.path().join("core-000002.jsonl"),
+        )
+        .unwrap();
+        let files = FsLogFiles::core_process(dir.path().to_owned());
+        let catalog = files.catalog().unwrap();
+        assert_eq!(catalog.len(), 2);
+        assert_eq!(catalog[0].id, "core-1000000.jsonl");
+        assert_eq!(files.read(&catalog[0].id, 1, 1).unwrap().bytes, b"}");
+        for name in [
+            "../core-999999.jsonl",
+            r"..\core-999999.jsonl",
+            "core-999999.jsonl:stream",
+            "core-1.jsonl",
+            "core-+00001.jsonl",
+        ] {
+            assert_eq!(files.read(name, 0, 1).err(), Some(LogError::InvalidRequest));
+        }
+        #[cfg(unix)]
+        assert_eq!(
+            files.read("core-000002.jsonl", 0, 1).err(),
+            Some(LogError::InvalidRequest)
+        );
+    }
 
     #[test]
     fn catalog_lists_both_naming_schemes_newest_first() {

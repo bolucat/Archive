@@ -65,6 +65,10 @@ jobs:
         run: cargo test --manifest-path vendor/service-manager/Cargo.toml --lib sc::
       - name: Orphan sweep across reused pids
         run: cargo test -p nyanpasu-core-manager --test manager_orchestration --locked manager_sweeps
+      - name: Host TUN lifecycle
+        run: |
+          cargo test -p nyanpasu-core-manager --lib --locked host_tun::
+          cargo test -p nyanpasu-core-manager --test host_tun --locked
       - name: Run linters
         uses: wearerequired/lint-action@master
         with:

@@ -3,6 +3,11 @@ name: '[Reusable] Build Windows NSIS and Portable Packages'
 on:
   workflow_dispatch:
     inputs:
+      use-nyanpasu-installer:
+        description: 'Also build isolated installer candidates (requires Nightly)'
+        type: boolean
+        default: false
+
       portable:
         description: 'Build Portable pkg'
         required: true
@@ -41,6 +46,11 @@ on:
 
   workflow_call:
     inputs:
+      use-nyanpasu-installer:
+        description: 'Also build isolated installer candidates (requires Nightly)'
+        type: boolean
+        default: false
+
       portable:
         description: 'Build Portable pkg'
         required: true
@@ -225,6 +235,7 @@ jobs:
             pnpm run ops release sign-nightly-updater
             if ($LASTEXITCODE -ne 0) { throw 'Failed to sign nightly updater' }
           }
+          pnpm run ops release sign-core-compat ${{ inputs.nightly && '--nightly' || '' }}
 
       - name: Portable Bundle
         if: ${{ inputs.portable == true && inputs.bundle-type != 'fixed-webview' }}
@@ -243,6 +254,7 @@ jobs:
             ./backend/target/**/bundle/**/*.exe
             ./backend/target/**/bundle/**/*.zip
             ./backend/target/**/bundle/**/*.zip.sig
+            ./backend/target/**/bundle/**/*.nsis.zip.core-compat.json
 
       - name: Upload portable
         if: ${{ inputs.portable == true && inputs.bundle-type != 'fixed-webview' }}
@@ -316,6 +328,9 @@ jobs:
 
       - name: Rename fixed webview bundle name
         if: ${{ inputs.bundle-type != 'standard' }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
         run: |
           $files = Get-ChildItem -Path "./backend/target" -Recurse -Include "*.exe", "*.zip", "*.zip.sig" | Where-Object { $_.FullName -like "*\bundle\*" }
           $condition = '${{ inputs.arch }}'
@@ -333,6 +348,7 @@ jobs:
             $newname = $file.Name -replace $arch, "fixed-webview-$arch"
             Rename-Item -LiteralPath $file.FullName -NewName $newname
           }
+          pnpm run ops release sign-core-compat ${{ inputs.nightly && '--nightly' || '' }}
 
       - name: Portable Bundle with fixed WebView
         if: ${{ inputs.portable == true && inputs.bundle-type != 'standard' }}
@@ -351,6 +367,7 @@ jobs:
             ./backend/target/**/bundle/**/*.exe
             ./backend/target/**/bundle/**/*.zip
             ./backend/target/**/bundle/**/*.zip.sig
+            ./backend/target/**/bundle/**/*.nsis.zip.core-compat.json
 
       - name: Upload portable with fixed WebView
         if: ${{ inputs.portable == true && inputs.bundle-type != 'standard' }}
@@ -379,3 +396,40 @@ jobs:
           name: upload-diagnostics-windows-${{ inputs.arch }}-fixed-webview
           path: ./upload-report.json
           if-no-files-found: error
+
+      # Keep candidate failures visible without blocking Nightly publication.
+      # Direct workflow dispatch is the strict test path.
+      - name: Bundle Nightly installer candidates
+        id: candidates
+        timeout-minutes: 15
+        if: ${{ inputs.nightly && inputs.use-nyanpasu-installer }}
+        continue-on-error: ${{ contains(github.workflow_ref, '/target-dev-build.yaml@') }}
+        env:
+          ARCH: ${{ inputs.arch }}
+          BUNDLE_TYPE: ${{ inputs.bundle-type }}
+        run: |
+          pnpm run prepare:check --only nyanpasu-installer --arch "$env:ARCH"
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to verify installer tools' }
+          pnpm run ops release bundle-windows --arch "$env:ARCH" --app-dir "$env:BUILD_DIR" --bundle-type "$env:BUNDLE_TYPE"
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to pack installer candidates' }
+          $version = (Get-Content -Raw -LiteralPath ./package.json | ConvertFrom-Json).version
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      # Release and mirror collectors download Clash.Nyanpasu-* only.
+      - name: Upload Nightly installer candidates
+        id: upload-candidates
+        timeout-minutes: 5
+        if: ${{ steps.candidates.outcome == 'success' }}
+        continue-on-error: ${{ contains(github.workflow_ref, '/target-dev-build.yaml@') }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: nyanpasu-installer-candidates-${{ inputs.arch }}
+          path: backend/tauri/tmp/installer-candidates/${{ steps.candidates.outputs.version }}/${{ inputs.arch == 'aarch64' && 'arm64' || 'x64' }}/*.exe
+          if-no-files-found: error
+
+      - name: Report missing Nightly candidates
+        if: ${{ !cancelled() && (steps.candidates.outcome == 'failure' || steps.upload-candidates.outcome == 'failure') }}
+        env:
+          ARCH: ${{ inputs.arch == 'aarch64' && 'arm64' || 'x64' }}
+        run: |
+          Write-Output "::warning title=Nightly installer candidates::Build or upload failed for $env:ARCH. Check the candidate steps for errors or timeouts."

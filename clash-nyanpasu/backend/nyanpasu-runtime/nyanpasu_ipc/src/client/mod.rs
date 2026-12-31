@@ -11,6 +11,7 @@ use crate::{
     },
 };
 
+mod ingest;
 pub mod shortcuts;
 
 pub type Result<T> = std::result::Result<T, ClientError>;
@@ -24,6 +25,8 @@ const LOCAL_TRANSPORT_BASE_URL: &str = "http://nyanpasu-service.localipc/";
 #[derive(Debug, thiserror::Error)]
 #[non_exhaustive]
 pub enum ClientError {
+    #[error("invalid core ingest frame")]
+    InvalidIngest,
     #[error("failed to build the IPC client: {0}")]
     BuildClient(#[source] reqwest::Error),
     #[error("IPC request `{operation}` failed: {source}")]

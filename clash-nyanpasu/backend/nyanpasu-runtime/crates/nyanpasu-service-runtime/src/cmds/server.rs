@@ -66,17 +66,16 @@ pub async fn server_inner(
     // check dirs accessibility
     let nyanpasu_config_dir = dunce::canonicalize(&ctx.nyanpasu_config_dir)?;
     let nyanpasu_data_dir = dunce::canonicalize(&ctx.nyanpasu_data_dir)?;
-    let nyanpasu_app_dir = dunce::canonicalize(&ctx.nyanpasu_app_dir)?;
+    let nyanpasu_app_dir = ctx.nyanpasu_app_dir;
 
     let service_data_dir = crate::utils::dirs::service_data_dir();
     let service_config_dir = crate::utils::dirs::service_config_dir();
     tracing::info!("suggested service data dir: {:?}", service_data_dir);
     tracing::info!("suggested service config dir: {:?}", service_config_dir);
 
-    if !service_data_dir.exists() {
+    #[cfg(not(windows))]
+    {
         std::fs::create_dir_all(&service_data_dir)?;
-    }
-    if !service_config_dir.exists() {
         std::fs::create_dir_all(&service_config_dir)?;
     }
 
@@ -110,7 +109,20 @@ pub async fn server_inner(
     #[cfg(windows)]
     tracing::info!(sids = ?sids_str, "Loaded acl file");
 
-    crate::server::run(runtime_infos, ctx.local_ipc_policy.into(), token, sids_str).await?;
+    // Inspect the configured path before canonicalization can hide a redirect.
+    let store = crate::core_store::Store::new(
+        runtime_infos.service_data_dir.clone(),
+        runtime_infos.nyanpasu_app_dir.clone(),
+    );
+    store.recover()?;
+    crate::server::run(
+        runtime_infos,
+        store,
+        ctx.local_ipc_policy.into(),
+        token,
+        sids_str,
+    )
+    .await?;
     Ok(())
 }
 

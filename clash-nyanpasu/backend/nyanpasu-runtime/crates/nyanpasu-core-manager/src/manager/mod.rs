@@ -7,8 +7,12 @@ mod publish;
 mod quarantine;
 mod reconcile;
 mod switching;
+mod tun_sync;
 
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
 use enumset::EnumSet;
 use nyanpasu_utils::process::AtomicStopStrategy;
@@ -21,6 +25,7 @@ use crate::{
     config::{self, ConfigSnapshot, mihomo},
     dns::{DnsController, DnsOverrideRecord},
     error::Error,
+    host_tun::{self, HostTun},
     log::{LOG_CHANNEL_CAPACITY, LogFrame},
     log_sink::{self, SinkOptions},
     probe::ProbeHandle,
@@ -106,6 +111,7 @@ pub struct CoreManagerBuilder {
     probes: ProbePlan,
     backend: Option<Arc<dyn RuntimeBackend>>,
     dns: Option<Arc<dyn DnsController>>,
+    tun: Option<Arc<dyn HostTun>>,
     controller_access: Option<Arc<dyn crate::ControllerAccess>>,
     native_store: Option<Arc<dyn crate::native_store::NativeStore>>,
     stop_strategy: Option<Arc<AtomicStopStrategy>>,
@@ -114,7 +120,10 @@ pub struct CoreManagerBuilder {
 struct Inner {
     options: ManagerOptions,
     backend: Arc<dyn RuntimeBackend>,
+    uses_process_backend: bool,
     dns: Option<Arc<dyn DnsController>>,
+    tun: Option<Arc<dyn HostTun>>,
+    tun_inheritable_launch: Arc<AtomicBool>,
     config_commits: watch::Sender<Option<crate::EffectiveConfigSnapshot>>,
     controller_access: Option<Arc<dyn crate::ControllerAccess>>,
     native_store: Option<Arc<dyn crate::native_store::NativeStore>>,
@@ -145,6 +154,7 @@ struct Ctrl {
     /// The persisted-and-live DNS override, when a controller is injected and
     /// an override is in place. Serialized by the control lock like the rest.
     dns_record: Option<DnsOverrideRecord>,
+    tun: tun_sync::TunState,
 }
 
 impl Ctrl {
@@ -155,6 +165,7 @@ impl Ctrl {
             last_spec: None,
             quarantine: Vec::new(),
             dns_record: None,
+            tun: tun_sync::TunState::default(),
         }
     }
 }
@@ -193,6 +204,7 @@ struct QuarantinedEpoch {
 /// every consumer moves or borrows it; a clone would be two sources of truth
 /// for one epoch.
 struct EpochPlan {
+    caller_spec: InstanceSpec,
     source_spec: InstanceSpec,
     effective_spec: InstanceSpec,
     controller: ResolvedController,
@@ -201,6 +213,7 @@ struct EpochPlan {
     runtime_features: EnumSet<RuntimeFeature>,
     source_document: Mapping,
     effective_document: Arc<Mapping>,
+    host_tun: Option<host_tun::OpenTun>,
 }
 
 impl EpochPlan {
@@ -209,6 +222,7 @@ impl EpochPlan {
             source: &self.source_document,
             effective: &self.effective_document,
             spec: &self.source_spec,
+            host_tun_generation: self.host_tun.as_ref().map(|tun| tun.generation),
         }
     }
 }
@@ -284,6 +298,12 @@ impl CoreManagerBuilder {
         self
     }
 
+    /// Injects the host's TUN device. Without one the core opens its own.
+    pub fn host_tun(mut self, tun: Arc<dyn HostTun>) -> Self {
+        self.tun = Some(tun);
+        self
+    }
+
     pub fn controller_access(mut self, access: Arc<dyn crate::ControllerAccess>) -> Self {
         self.controller_access = Some(access);
         self
@@ -314,6 +334,7 @@ impl CoreManager {
             probes: ProbePlan::default(),
             backend: None,
             dns: None,
+            tun: None,
             controller_access: None,
             native_store: None,
             stop_strategy: None,
@@ -330,6 +351,7 @@ impl CoreManager {
             mut probes,
             backend,
             dns,
+            tun,
             controller_access,
             native_store,
             stop_strategy,
@@ -434,11 +456,15 @@ impl CoreManager {
                 Some(Arc::new(nyanpasu_utils::process::BoundSpawner::new()?))
             }
         };
+        let tun_inheritable_launch = Arc::new(AtomicBool::new(false));
+        let uses_process_backend = backend.is_none();
         let backend = backend.unwrap_or_else(|| {
             Arc::new(ProcessRuntimeBackend::new(
                 probes,
                 options.cancel_token.clone(),
                 native_store.clone(),
+                tun.clone(),
+                tun_inheritable_launch.clone(),
                 options.windows_shutdown_helper.clone(),
                 stop_strategy,
                 bound_spawner,
@@ -448,7 +474,10 @@ impl CoreManager {
             inner: Arc::new(Inner {
                 options,
                 backend,
+                uses_process_backend,
                 dns,
+                tun,
+                tun_inheritable_launch,
                 config_commits: watch::Sender::new(None),
                 controller_access,
                 native_store,
@@ -525,7 +554,9 @@ impl CoreManager {
             return Err(Error::AlreadyRunning);
         }
         self.discard_stale(&mut ctrl).await?;
-        self.start_locked(&mut ctrl, spec).await
+        let result = self.start_locked(&mut ctrl, spec).await;
+        self.tun_converge(&mut ctrl).await;
+        result
     }
 
     async fn start_locked(&self, ctrl: &mut Ctrl, spec: InstanceSpec) -> Result<(), Error> {
@@ -537,7 +568,10 @@ impl CoreManager {
                 return Err(error);
             }
         };
-        let prepared = match self.prepare_launch(&spec, epoch, &snapshot).await {
+        let prepared = match self
+            .prepare_launch(&mut ctrl.tun, &spec, epoch, &snapshot)
+            .await
+        {
             Ok(prepared) => prepared,
             Err(error) => {
                 let _ = self.cleanup_epoch(epoch).await;
@@ -596,6 +630,12 @@ impl CoreManager {
         // Restore at the head of the stop transaction: resolution must never
         // point at a core that is being torn down.
         self.dns_restore(&mut ctrl).await;
+        let result = self.stop_locked(&mut ctrl).await;
+        self.tun_converge(&mut ctrl).await;
+        result
+    }
+
+    async fn stop_locked(&self, ctrl: &mut Ctrl) -> Result<(), Error> {
         let Some(active) = ctrl.current.take() else {
             return Err(Error::NotStarted);
         };
@@ -617,7 +657,7 @@ impl CoreManager {
                 .await
             {
                 if matches!(error, Error::StopUnconfirmed(_)) {
-                    return Err(self.latch_quarantine(&mut ctrl, epoch, error));
+                    return Err(self.latch_quarantine(ctrl, epoch, error));
                 }
                 return Err(error);
             }
@@ -635,7 +675,7 @@ impl CoreManager {
             .await
         {
             if matches!(error, Error::StopUnconfirmed(_)) {
-                return Err(self.latch_quarantine(&mut ctrl, epoch, error));
+                return Err(self.latch_quarantine(ctrl, epoch, error));
             }
             self.publish_terminal_error(&error);
             return Err(error);
@@ -793,6 +833,7 @@ impl CoreManager {
             Ok(())
         }
         .await;
+        self.tun_converge(&mut ctrl).await;
         let log_sink = self.inner.log_sink.lock().await.take();
         if let Some(log_sink) = log_sink {
             log_sink.shutdown().await;
@@ -801,7 +842,17 @@ impl CoreManager {
     }
 
     async fn spawn_instance(&self, plan: &EpochPlan) -> Result<Box<dyn RuntimeInstance>, Error> {
+        let inherit_tun = plan.host_tun.is_some();
         self.inner
+            .tun_inheritable_launch
+            .store(inherit_tun, Ordering::SeqCst);
+        if !self.inner.uses_process_backend
+            && let Some(tun) = &self.inner.tun
+        {
+            tun.set_inheritable(inherit_tun);
+        }
+        let result = self
+            .inner
             .backend
             .launch(RuntimeLaunchRequest {
                 capabilities: plan.capabilities,
@@ -810,7 +861,13 @@ impl CoreManager {
                 controller: plan.controller.clone(),
                 log_tx: self.inner.log_tx.clone(),
             })
-            .await
+            .await;
+        if !self.inner.uses_process_backend
+            && let Some(tun) = &self.inner.tun
+        {
+            tun.set_inheritable(false);
+        }
+        result
     }
 
     /// The one place an epoch enters the slot: forwarder, retained spec,
@@ -826,7 +883,7 @@ impl CoreManager {
         plan: EpochPlan,
     ) -> &'c mut Active {
         let forwarder = spawn_forwarder(&self.inner, instance.state(), plan.revision.epoch);
-        ctrl.last_spec = Some(plan.source_spec.clone());
+        ctrl.last_spec = Some(plan.caller_spec.clone());
         ctrl.current.insert(Active {
             instance,
             forwarder,
@@ -898,7 +955,9 @@ fn spawn_forwarder(
             };
             inner.publish_epoch_status(epoch, status);
             if terminal {
-                CoreManager { inner }.dns_restore_after_exit().await;
+                let manager = CoreManager { inner };
+                manager.dns_restore_after_exit().await;
+                manager.tun_close_after_exit().await;
                 break;
             }
         }

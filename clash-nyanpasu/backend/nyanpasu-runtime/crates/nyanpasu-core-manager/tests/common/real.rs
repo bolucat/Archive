@@ -79,6 +79,7 @@ pub fn real_core_bin(core: &RealCore) -> Utf8PathBuf {
 pub fn real_spec(core: &RealCore, dir: &Utf8Path, config_path: Utf8PathBuf) -> InstanceSpec {
     InstanceSpec {
         core: CoreSpec {
+            execution_guard: None,
             kind: core.kind,
             binary_path: real_core_bin(core),
             version: None,

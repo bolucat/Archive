@@ -3,7 +3,7 @@ name = "nyanpasu-service-runtime"
 # Must stay equal to the `nyanpasu-service` bin version: `consts::APP_VERSION` is
 # this crate's CARGO_PKG_VERSION and is what `status` reports over IPC.
 # publish.yml bumps every workspace member together, so they stay in lockstep.
-version = "2.0.5"
+version = "3.0.0-rc.2"
 edition.workspace = true
 repository.workspace = true
 license.workspace = true
@@ -17,6 +17,18 @@ build = "build.rs"
 name = "nyanpasu_service"
 
 [dependencies]
+nyanpasu-core-metadata = { path = "../nyanpasu-core-metadata" }
+sha2 = "0.10"
+hex = "0.4"
+flate2 = "1"
+tar = "0.4"
+zip = { version = "0.6.6", default-features = false, features = ["deflate"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+strum.workspace = true
+tempfile = "3"
+manifest-core.workspace = true
+manifest-metadata.workspace = true
+manifest-signature.workspace = true
 nyanpasu-logging = { path = "../nyanpasu-logging" }
 nyanpasu-core-manager = { path = "../nyanpasu-core-manager" }
 nyanpasu-ipc = {
@@ -70,7 +82,7 @@ sysinfo = "0.39.0"
 thiserror.workspace = true
 timeago = { version = "0.6", default-features = false }
 tokio = { workspace = true, features = ["full", "test-util"] }
-tokio-util = { workspace = true }
+tokio-util = { workspace = true, features = ["io"] }
 tower-http = { version = "0.7", features = ["catch-panic", "request-id", "trace"] }
 tracing.workspace = true
 tracing-appender.workspace = true
@@ -88,7 +100,6 @@ tracing-subscriber = {
 }
 
 [dev-dependencies]
-tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
 
 [build-dependencies]
@@ -97,13 +108,12 @@ rustc_version = "0.4"
 
 [target."cfg(unix)".dependencies]
 libc = "0.2"
-tempfile = "3"
 whoami = "2"
 
 [target."cfg(windows)".dependencies]
 nyanpasu-windows-security = { path = "../nyanpasu-windows-security" }
 check_elevation = "0.2.4"
-windows = { workspace = true }
+windows = { workspace = true, features = ["Win32_Storage_FileSystem"] }
 
 [features]
 deadlock_detection = [

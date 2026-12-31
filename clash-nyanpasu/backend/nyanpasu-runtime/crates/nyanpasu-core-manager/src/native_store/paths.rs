@@ -100,17 +100,25 @@ fn rebase(value: Option<&mut Value>, source: &Utf8Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn source() -> &'static Utf8Path {
+        Utf8Path::new(if cfg!(windows) { "C:/data" } else { "/data" })
+    }
+
     #[test]
     fn rebases_file_inputs_without_rewriting_transport_paths_or_pem() {
         let mut doc: Mapping = yaml_serde::from_str("external-ui: ui\nproxy-providers:\n  p: {type: http, path: providers/p.yaml, url: 'https://example.org/p'}\nproxies:\n  - {type: vmess, ws-opts: {path: /ws}}\ntls:\n  certificate: cert.pem\n  private-key: '-----BEGIN PRIVATE KEY-----'\n").unwrap();
-        rewrite_paths(CoreKind::Mihomo, &mut doc, Utf8Path::new("/data"));
-        assert_eq!(doc["external-ui"], "/data/ui");
+        rewrite_paths(CoreKind::Mihomo, &mut doc, source());
+        assert_eq!(doc["external-ui"], source().join("ui").as_str());
         assert_eq!(doc["proxy-providers"]["p"]["path"], "providers/p.yaml");
         assert_eq!(doc["proxies"][0]["ws-opts"]["path"], "/ws");
-        assert_eq!(doc["tls"]["certificate"], "/data/cert.pem");
+        assert_eq!(
+            doc["tls"]["certificate"],
+            source().join("cert.pem").as_str()
+        );
         assert_eq!(doc["tls"]["private-key"], "-----BEGIN PRIVATE KEY-----");
         let before = doc.clone();
-        rewrite_paths(CoreKind::Mihomo, &mut doc, Utf8Path::new("/data"));
+        rewrite_paths(CoreKind::Mihomo, &mut doc, source());
         assert_eq!(before, doc);
     }
 
@@ -136,23 +144,35 @@ proxies:
 "#,
         )
         .unwrap();
-        rewrite_paths(CoreKind::Mihomo, &mut doc, Utf8Path::new("/data"));
+        rewrite_paths(CoreKind::Mihomo, &mut doc, source());
         assert_eq!(
             doc["proxy-providers"]["local"]["path"],
-            "/data/providers/local.yaml"
+            source().join("providers/local.yaml").as_str()
         );
-        assert_eq!(doc["tls"]["client-auth-cert"], "/data/client-ca.pem");
+        assert_eq!(
+            doc["tls"]["client-auth-cert"],
+            source().join("client-ca.pem").as_str()
+        );
         let proxies = &doc["proxies"];
-        assert_eq!(proxies[0]["certificate"], "/data/client.pem");
-        assert_eq!(proxies[0]["private-key"], "/data/client.key");
+        assert_eq!(
+            proxies[0]["certificate"],
+            source().join("client.pem").as_str()
+        );
+        assert_eq!(
+            proxies[0]["private-key"],
+            source().join("client.key").as_str()
+        );
         assert_eq!(proxies[0]["xhttp-opts"]["path"], "/tunnel");
         assert_eq!(
             proxies[0]["xhttp-opts"]["download-settings"]["private-key"],
-            "/data/download.key"
+            source().join("download.key").as_str()
         );
         assert_eq!(proxies[1]["private-key"], "CAsAAABhYmM=");
-        assert_eq!(proxies[2]["private-key"], "/data/ssh.key");
-        assert_eq!(proxies[3]["realm-opts"]["certificate"], "/data/realm.pem");
-        assert_eq!(proxies[4]["planet"], "/data/planet.bin");
+        assert_eq!(proxies[2]["private-key"], source().join("ssh.key").as_str());
+        assert_eq!(
+            proxies[3]["realm-opts"]["certificate"],
+            source().join("realm.pem").as_str()
+        );
+        assert_eq!(proxies[4]["planet"], source().join("planet.bin").as_str());
     }
 }

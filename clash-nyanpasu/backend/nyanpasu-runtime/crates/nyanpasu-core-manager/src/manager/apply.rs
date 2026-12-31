@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use crate::{
     config::{
         ConfigSnapshot,
@@ -9,7 +7,7 @@ use crate::{
     probe::ProbePhase,
     runtime::RuntimeInstance,
     spec::InstanceSpec,
-    state::{ConfigRevision, CoreState, RevisionId},
+    state::{CoreState, RevisionId},
 };
 
 use super::{
@@ -25,7 +23,9 @@ impl CoreManager {
     ) -> Result<ApplyOutcome, Error> {
         let mut ctrl = self.inner.ctrl.lock().await;
         reject_quarantine(&ctrl)?;
-        self.apply_locked(&mut ctrl, input, expected_revision).await
+        let result = self.apply_locked(&mut ctrl, input, expected_revision).await;
+        self.tun_converge(&mut ctrl).await;
+        result
     }
 
     /// The running-core apply transaction, entered with the control lock held.
@@ -51,9 +51,23 @@ impl CoreManager {
         }
 
         let snapshot = ConfigSnapshot::load(&input.config_path).await?;
+        if self.desired_tun_changes_device(&current.plan, input.core.kind, snapshot.document()) {
+            return self.switch_with_compensation(ctrl, input, snapshot).await;
+        }
+        let current_epoch = current.plan.revision.epoch;
+        let next_generation = current.plan.revision.generation + 1;
+        let runtime_path = current.plan.revision.runtime_path.clone();
         let prepared = self
-            .prepare_apply(current, input.clone(), &snapshot)
+            .prepare_apply(
+                &mut ctrl.tun,
+                current_epoch,
+                next_generation,
+                runtime_path,
+                &input,
+                &snapshot,
+            )
             .await?;
+        let current = ctrl.current.as_ref().expect("checked above");
         let change = mihomo::classify(
             current.plan.classification_view(),
             prepared.plan.classification_view(),
@@ -63,7 +77,8 @@ impl CoreManager {
             // Policy can change while the resolved controller stays identical.
             // Retain it for explicit restarts without changing the live revision.
             let current = ctrl.current.as_mut().expect("checked above");
-            current.plan.source_spec = input.clone();
+            current.plan.caller_spec = input.clone();
+            current.plan.source_spec = prepared.plan.source_spec;
             ctrl.last_spec = Some(input);
             return Ok(ApplyOutcome::Noop { revision });
         }
@@ -124,7 +139,7 @@ impl CoreManager {
                     pid: active.instance.pid().unwrap_or_default(),
                 },
             );
-            ctrl.last_spec = Some(active.plan.source_spec.clone());
+            ctrl.last_spec = Some(active.plan.caller_spec.clone());
             if let Err(error) = self.inner.store.remove_backup(backup).await {
                 tracing::warn!("failed to remove successful apply backup: {error}");
             }
@@ -137,59 +152,25 @@ impl CoreManager {
 
     async fn prepare_apply(
         &self,
-        current: &Active,
-        input: InstanceSpec,
+        tun_state: &mut super::tun_sync::TunState,
+        epoch: crate::Epoch,
+        generation: u64,
+        runtime_path: camino::Utf8PathBuf,
+        input: &InstanceSpec,
         snapshot: &ConfigSnapshot,
     ) -> Result<PreparedApply, Error> {
-        self.validate_launchable(&input).await?;
-        let resolved = self.resolve_features(&input).await?;
-        let epoch = current.plan.revision.epoch;
-        let mut prepared = snapshot.prepare_full(
-            self.inner.options.controller_template.as_deref(),
-            self.controller_dir(),
+        let staged_epoch = self
+            .prepare_staged_epoch(tun_state, input, epoch, snapshot)
+            .await?;
+        let (plan, staged) = staged_epoch.into_parts(
             epoch,
-            resolved.runtime,
-            Some(self.local_ipc_settings(&input)),
-        )?;
-        if let Some(store) = &self.inner.native_store {
-            prepared.native_paths(input.core.kind, store.data_dir())?;
-        }
-        self.warn_http_fallback(
-            &input,
-            resolved.version.as_deref(),
-            prepared.rewrote_controller,
+            generation,
+            runtime_path,
+            snapshot,
+            self.inner.native_store.as_deref(),
+            self.inner.store.pid_path(epoch),
         );
-        let staged = self.inner.store.stage(epoch, &prepared.bytes).await?;
-        let mut check_spec = input.clone();
-        check_spec.config_path = staged.path().to_owned();
-        self.inner.backend.check_config(&check_spec).await?;
-
-        let runtime_path = current.plan.revision.runtime_path.clone();
-        let mut effective_spec = input.clone();
-        if let Some(store) = &self.inner.native_store {
-            effective_spec.working_dir = store.home(input.core.kind);
-        }
-        effective_spec.config_path = runtime_path.clone();
-        effective_spec.pid_file = Some(self.inner.store.pid_path(epoch));
-        Ok(PreparedApply {
-            plan: EpochPlan {
-                source_spec: input,
-                effective_spec,
-                controller: prepared.controller,
-                revision: ConfigRevision {
-                    epoch,
-                    generation: current.plan.revision.generation + 1,
-                    source_hash: prepared.source_hash,
-                    effective_hash: prepared.effective_hash,
-                    runtime_path,
-                },
-                capabilities: resolved.capabilities,
-                runtime_features: resolved.runtime,
-                source_document: snapshot.document().clone(),
-                effective_document: Arc::new(prepared.document),
-            },
-            staged,
-        })
+        Ok(PreparedApply { plan, staged })
     }
 
     async fn reconcile_in_place(
@@ -406,8 +387,10 @@ impl CoreManager {
         snapshot: ConfigSnapshot,
     ) -> Result<ApplyOutcome, Error> {
         let epoch = ctrl.epochs.next();
-        let desired = self.prepare_launch(&input, epoch, &snapshot).await?;
-        let old_plan = match self.retire_current(ctrl).await {
+        let desired = self
+            .prepare_launch(&mut ctrl.tun, &input, epoch, &snapshot)
+            .await?;
+        let mut old_plan = match self.retire_current(ctrl).await {
             Ok(retired) => retired.expect("current held by control lock"),
             Err(RetireFailure {
                 epoch: retired_epoch,
@@ -456,6 +439,18 @@ impl CoreManager {
                 if let Err(error) = self.cleanup_epoch(epoch).await {
                     tracing::warn!("failed to clean rejected desired epoch: {error}");
                 }
+                let restore_warning =
+                    match self.restore_plan_tun(&mut ctrl.tun, &mut old_plan).await {
+                        Ok(warning) => warning,
+                        Err(restore_error) => {
+                            let error = Error::ApplyRollbackFailed {
+                                apply: apply_text,
+                                rollback: format!("runtime restore failed: {restore_error}"),
+                            };
+                            self.publish_terminal_error(&error);
+                            return Err(error);
+                        }
+                    };
                 self.inner.publish(
                     CoreState::Restarting {
                         epoch: old_plan.revision.epoch,
@@ -463,7 +458,7 @@ impl CoreManager {
                     },
                     Some(&old_plan),
                 );
-                match self.spawn_replacement(&old_plan).await {
+                let rollback = match self.spawn_replacement(&old_plan).await {
                     Ok(instance) => {
                         let revision = old_plan.revision.clone();
                         let pid = instance.pid().unwrap_or_default();
@@ -494,7 +489,8 @@ impl CoreManager {
                         self.publish_terminal_error(&error);
                         Err(error)
                     }
-                }
+                };
+                with_durability_result(rollback, restore_warning)
             }
         }
     }

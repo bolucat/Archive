@@ -115,7 +115,7 @@ function buildTrayTemplate(): MenuItemConstructorOptions[] {
       label: translate("Stop"),
       click: () => ignoreErrors(managedService?.stopService({})),
     });
-  } else {
+  } else if (daemonState.status !== null) {
     template.push({
       label: translate("Start"),
       enabled: daemonState.connection.phase === "connected",

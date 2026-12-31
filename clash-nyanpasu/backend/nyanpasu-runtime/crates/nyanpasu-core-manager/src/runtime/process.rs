@@ -1,7 +1,13 @@
 //! The desktop execution mechanism: supervised child processes with PID-file
 //! death confirmation, fronted by the [`RuntimeBackend`] boundary.
 
-use std::{sync::Arc, time::Duration};
+use std::{
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
+};
 
 use nyanpasu_utils::process::{AtomicStopStrategy, BoundSpawner};
 use tokio::sync::watch;
@@ -32,16 +38,24 @@ pub(crate) struct ProcessRuntimeBackend {
     probes: ProbePlan,
     cancel_token: CancellationToken,
     native_store: Option<std::sync::Arc<dyn crate::native_store::NativeStore>>,
+    host_tun: Option<Arc<dyn crate::HostTun>>,
+    tun_inheritable_launch: Arc<AtomicBool>,
     windows_shutdown_helper: Option<std::path::PathBuf>,
     stop_strategy: Option<Arc<AtomicStopStrategy>>,
     bound_spawner: Option<Arc<BoundSpawner>>,
 }
 
 impl ProcessRuntimeBackend {
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "internal composition boundary collecting manager-owned runtime ports"
+    )]
     pub(crate) fn new(
         probes: ProbePlan,
         cancel_token: CancellationToken,
         native_store: Option<std::sync::Arc<dyn crate::native_store::NativeStore>>,
+        host_tun: Option<Arc<dyn crate::HostTun>>,
+        tun_inheritable_launch: Arc<AtomicBool>,
         windows_shutdown_helper: Option<std::path::PathBuf>,
         stop_strategy: Option<Arc<AtomicStopStrategy>>,
         bound_spawner: Option<Arc<BoundSpawner>>,
@@ -50,6 +64,8 @@ impl ProcessRuntimeBackend {
             probes,
             cancel_token,
             native_store,
+            host_tun,
+            tun_inheritable_launch,
             windows_shutdown_helper,
             stop_strategy,
             bound_spawner,
@@ -91,6 +107,15 @@ impl RuntimeBackend for ProcessRuntimeBackend {
             } else {
                 crate::ControllerAuthorization::Host
             };
+            let inherit_tun = self.tun_inheritable_launch.load(Ordering::SeqCst);
+            let instance_tun = if inherit_tun {
+                self.host_tun.clone()
+            } else {
+                if let Some(tun) = &self.host_tun {
+                    tun.set_inheritable(false);
+                }
+                None
+            };
             let mut builder = Instance::builder(
                 effective_spec,
                 epoch,
@@ -104,7 +129,8 @@ impl RuntimeBackend for ProcessRuntimeBackend {
                 self.native_store
                     .as_ref()
                     .map(|store| store.data_dir().to_owned()),
-            );
+            )
+            .host_tun(instance_tun);
             builder = builder.windows_shutdown_helper(self.windows_shutdown_helper.clone());
             if let Some(spawner) = &self.bound_spawner {
                 builder = builder.bound_spawner(Arc::clone(spawner));

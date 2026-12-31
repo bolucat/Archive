@@ -8,7 +8,22 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Type, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    Type,
+    Serialize,
+    Deserialize,
+    strum::Display,
+    strum::EnumString,
+    strum::IntoStaticStr,
+    strum::VariantArray,
+)]
+#[strum(serialize_all = "snake_case")]
 #[serde(rename_all = "snake_case")]
 pub enum CoreErrorKind {
     NativeStoreUnavailable,
@@ -26,6 +41,14 @@ pub enum CoreErrorKind {
     ConfigCheckFailed,
     ConfigNotFound,
     BinaryNotFound,
+    CoreNotIngested,
+    Busy,
+    UnsupportedSlot,
+    BinaryHashMismatch,
+    IngestRejected,
+    UnknownBuild,
+    TooOld,
+    TooNew,
     /// The config could not be parsed or canonicalized.
     InvalidConfig,
     /// The config declares no external controller, so the core cannot be
@@ -54,54 +77,8 @@ pub enum CoreErrorKind {
 }
 
 impl CoreErrorKind {
-    /// Every kind, in wire-declaration order. The single place a new kind has to
-    /// be listed besides the enum itself; `from_wire` and the golden test both
-    /// walk it.
-    pub const ALL: &'static [Self] = &[
-        Self::NativeStoreUnavailable,
-        Self::NotStarted,
-        Self::AlreadyRunning,
-        Self::RevisionConflict,
-        Self::Quarantined,
-        Self::ConfigCheckFailed,
-        Self::ConfigNotFound,
-        Self::BinaryNotFound,
-        Self::InvalidConfig,
-        Self::ControllerMissing,
-        Self::ApplyFailed,
-        Self::ApplyRollbackFailed,
-        Self::StopUnconfirmed,
-        Self::ShuttingDown,
-        Self::QueueFull,
-        Self::OperationConflict,
-        Self::BackendUnavailable,
-        Self::Internal,
-    ];
-
-    /// The wire string. `serde` derives the same spelling from
-    /// `rename_all = "snake_case"`; the two are pinned equal by this module's
-    /// tests, and this one exists because an envelope needs a `&'static str`.
-    pub const fn as_str(&self) -> &'static str {
-        match self {
-            Self::NativeStoreUnavailable => "native_store_unavailable",
-            Self::NotStarted => "not_started",
-            Self::AlreadyRunning => "already_running",
-            Self::RevisionConflict => "revision_conflict",
-            Self::Quarantined => "quarantined",
-            Self::ConfigCheckFailed => "config_check_failed",
-            Self::ConfigNotFound => "config_not_found",
-            Self::BinaryNotFound => "binary_not_found",
-            Self::InvalidConfig => "invalid_config",
-            Self::ControllerMissing => "controller_missing",
-            Self::ApplyFailed => "apply_failed",
-            Self::ApplyRollbackFailed => "apply_rollback_failed",
-            Self::StopUnconfirmed => "stop_unconfirmed",
-            Self::ShuttingDown => "shutting_down",
-            Self::QueueFull => "queue_full",
-            Self::OperationConflict => "operation_conflict",
-            Self::BackendUnavailable => "backend_unavailable",
-            Self::Internal => "internal",
-        }
+    pub fn as_str(&self) -> &'static str {
+        (*self).into()
     }
 
     /// Whether a failure of this kind is retryable regardless of what produced
@@ -109,7 +86,10 @@ impl CoreErrorKind {
     /// where it knows better, which is why this is a default and not the
     /// answer: the retryability that reaches the wire is the producer's.
     pub const fn default_retryable(&self) -> bool {
-        matches!(self, Self::QueueFull | Self::BackendUnavailable)
+        matches!(
+            self,
+            Self::Busy | Self::QueueFull | Self::BackendUnavailable
+        )
     }
 
     /// The kind a wire string names, or `None` when this build does not know it.
@@ -117,18 +97,11 @@ impl CoreErrorKind {
     /// `None` is not an error: a newer service may classify a failure this build
     /// has no variant for, and the raw string stays available to the caller.
     pub fn from_wire(value: &str) -> Option<Self> {
-        Self::ALL
-            .iter()
-            .copied()
-            .find(|kind| kind.as_str() == value)
+        value.parse().ok()
     }
 }
 
-impl std::fmt::Display for CoreErrorKind {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
+impl std::error::Error for CoreErrorKind {}
 
 #[cfg(test)]
 mod tests {
@@ -136,7 +109,7 @@ mod tests {
 
     #[test]
     fn every_kind_serializes_to_its_wire_string() {
-        for kind in CoreErrorKind::ALL {
+        for kind in <CoreErrorKind as strum::VariantArray>::VARIANTS {
             assert_eq!(
                 serde_json::to_string(kind).unwrap(),
                 format!("\"{}\"", kind.as_str())
@@ -182,7 +155,7 @@ mod tests {
 
     #[test]
     fn every_wire_string_parses_back() {
-        for kind in CoreErrorKind::ALL {
+        for kind in <CoreErrorKind as strum::VariantArray>::VARIANTS {
             assert_eq!(CoreErrorKind::from_wire(kind.as_str()), Some(*kind));
             assert_eq!(
                 serde_json::from_str::<CoreErrorKind>(&format!("\"{}\"", kind.as_str())).unwrap(),

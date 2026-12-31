@@ -44,13 +44,19 @@ fn core_from_config(
         nyanpasu_migration::modules::application::ApplicationFormat::default()
             .deserialize(file)
             .map_err(|e| e.to_string())?;
-    let version = runtime.block_on(
-        nyanpasu_os::core_version::ProcessCoreVersionReader::new(std::sync::Arc::new(
-            crate::adapters::core_version::TauriCoreBinarySource,
-        ))
-        .read(config.core),
-    );
-    add_core(report, config.core, version.map_err(|e| e.to_string()))
+    read_core(paths, runtime, report, config.core)
+}
+fn read_core(
+    paths: &PathResolver,
+    runtime: &tokio::runtime::Handle,
+    report: &mut Report,
+    core: nyanpasu_config::application::ClashCore,
+) -> Result<(), String> {
+    let version = runtime
+        .block_on(nyanpasu_os::core_version::CorePrograms::filesystem(paths.clone()).resolve(core))
+        .map(|program| program.identity.version().to_owned())
+        .map_err(|e| e.to_string());
+    add_core(report, core, version)
 }
 fn add_core(
     report: &mut Report,
@@ -126,13 +132,7 @@ pub fn diagnose(
                         .block_on(client.get_app_config())
                         .map_err(|e| e.to_string())?
                         .core;
-                    add_core(
-                        report,
-                        core,
-                        runtime
-                            .block_on(client.get_core_version(core))
-                            .map_err(|e| e.to_string()),
-                    )
+                    read_core(paths, &runtime, report, core)
                 } else {
                     core_from_config(paths, &runtime, report)
                 }
@@ -153,6 +153,12 @@ pub fn diagnose(
         steps.push((
             Step::CoreLogs,
             Box::new(|archive, report, fraction| {
+                nyanpasu_rpc::commands::archive::write_process(
+                    archive,
+                    report,
+                    client.as_ref(),
+                    paths,
+                )?;
                 let export = if let Some(client) = &client {
                     runtime
                         .block_on(client.export_core_logs(home()))

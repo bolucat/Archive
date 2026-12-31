@@ -2,6 +2,7 @@
 
 mod cmds;
 pub mod consts;
+pub mod core_store;
 mod logging;
 mod server;
 pub mod utils;

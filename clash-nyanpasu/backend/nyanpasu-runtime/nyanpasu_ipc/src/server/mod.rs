@@ -154,7 +154,7 @@ pub trait RegisterOperation<S> {
     /// Mount `handler` at `op`'s path and method.
     ///
     /// `op` is a value rather than a turbofish so the call sites read as
-    /// `.register(CoreStart, start::start)`.
+    /// `.register(CoreCheck, check::check)`.
     fn register<Op, H, T>(self, op: Op, handler: H) -> Self
     where
         Op: crate::api::contract::IpcOperation,

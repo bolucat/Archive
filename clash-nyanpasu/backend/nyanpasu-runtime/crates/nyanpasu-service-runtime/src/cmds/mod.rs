@@ -158,6 +158,14 @@ pub async fn process() -> Result<(), CommandError> {
     if !is_unprivileged(&cli.command) && !crate::utils::must_check_elevation() {
         return Err(CommandError::PermissionDenied);
     }
+    // File logging can create the data directory before server startup.
+    #[cfg(windows)]
+    if matches!(
+        cli.command,
+        Some(Commands::Install(_) | Commands::Server(_))
+    ) {
+        crate::core_store::ensure_service_dirs()?;
+    }
     if matches!(cli.command, Some(Commands::Server(_))) {
         logging::init(cli.verbose, true)?;
     } else {
@@ -323,15 +331,6 @@ mod tests {
             "--skip-service-check",
         ],
         &["nyanpasu-service", "update"],
-        &[
-            "nyanpasu-service",
-            "rpc",
-            "start-core",
-            "--core-type",
-            r#"{"clash":"mihomo"}"#,
-            "--config-file",
-            "config.yaml",
-        ],
         &["nyanpasu-service", "rpc", "stop-core"],
         &["nyanpasu-service", "rpc", "inspect-logs"],
         &["nyanpasu-service", "rpc", "set-dns"],
@@ -355,16 +354,9 @@ mod tests {
         &[
             "nyanpasu-service",
             "rpc",
-            "start-core",
-            "--core-type",
-            "mihomo",
-            "--config-file",
-            "config.yaml",
-        ],
-        &[
-            "nyanpasu-service",
-            "rpc",
             "check-config",
+            "--binary-sha256",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "--core-type",
             "mihomo",
             "--config-file",

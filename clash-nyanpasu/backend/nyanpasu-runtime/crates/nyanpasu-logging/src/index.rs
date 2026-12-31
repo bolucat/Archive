@@ -175,10 +175,12 @@ impl Index {
     fn insert(&mut self, line: &[u8]) {
         let parsed = serde_json::from_slice::<serde_json::Value>(line).ok();
         let object = parsed.as_ref().filter(|v| v.is_object());
+        let frame = object.filter(|v| matches!(v["t"].as_str(), Some("log" | "gap")));
         let timestamp = object
             .and_then(|v| v["timestamp"].as_str())
             .and_then(|s| s.parse::<jiff::Timestamp>().ok())
-            .map(|t| t.as_millisecond());
+            .map(|t| t.as_millisecond())
+            .or_else(|| frame.and_then(|v| v["at"].as_i64()));
         let level = object
             .and_then(|v| v["level"].as_str())
             .map(Level::parse)
@@ -194,6 +196,9 @@ impl Index {
                 truncated = true;
             }
         }
+        truncated |= frame
+            .and_then(|v| v["truncated"].as_bool())
+            .unwrap_or_default();
         let key = self.targets.get(target).unwrap_or_else(|| {
             self.target_bytes += target.len();
             self.targets.get_or_intern(target)

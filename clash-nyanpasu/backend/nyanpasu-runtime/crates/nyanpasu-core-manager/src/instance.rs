@@ -50,6 +50,7 @@ pub struct Instance {
 
 struct Shared {
     native_store: Option<Arc<dyn crate::native_store::StoreLease>>,
+    host_tun: Option<Arc<dyn crate::HostTun>>,
     core_kind: crate::CoreKind,
     // Output callbacks and health publication share only this sticky diagnostic.
     persistence_error: parking_lot::Mutex<Option<String>>,
@@ -67,6 +68,12 @@ struct Shared {
 }
 
 impl Shared {
+    fn clear_tun_inheritable(&self) {
+        if let Some(tun) = &self.host_tun {
+            tun.set_inheritable(false);
+        }
+    }
+
     fn publish(&self, state: InstanceState) {
         self.state_tx.send_modify(|status| {
             status.state = state.clone();
@@ -168,6 +175,7 @@ pub struct InstanceBuilder {
     log_tx: Option<broadcast::Sender<Arc<LogFrame>>>,
     pipe_security_descriptor: Option<String>,
     native_store: Option<Arc<dyn crate::native_store::StoreLease>>,
+    host_tun: Option<Arc<dyn crate::HostTun>>,
     source_data_dir: Option<camino::Utf8PathBuf>,
     windows_shutdown_helper: Option<std::path::PathBuf>,
     stop_strategy: Option<Arc<AtomicStopStrategy>>,
@@ -192,6 +200,7 @@ impl Instance {
             log_tx: None,
             pipe_security_descriptor: None,
             native_store: None,
+            host_tun: None,
             source_data_dir: None,
             windows_shutdown_helper: None,
             stop_strategy: None,
@@ -220,6 +229,7 @@ impl Instance {
             log_tx,
             pipe_security_descriptor,
             native_store,
+            host_tun,
             source_data_dir,
             windows_shutdown_helper,
             stop_strategy,
@@ -254,6 +264,7 @@ impl Instance {
         let (probe_request_tx, probe_request_rx) = mpsc::unbounded_channel();
         let shared = Arc::new(Shared {
             native_store,
+            host_tun,
             core_kind: spec.core.kind,
             persistence_error: parking_lot::Mutex::new(None),
             state_tx,
@@ -293,6 +304,7 @@ impl Instance {
             let shared = shared.clone();
             let pid_file = epoch_pid_path(&spec, epoch).map(ToOwned::to_owned);
             move |event| {
+                shared.clear_tun_inheritable();
                 // Record this process before the supervisor can start another run.
                 if matches!(event, SupervisorEvent::Started { .. })
                     && let (Some(store), Some(path)) = (&shared.native_store, &pid_file)
@@ -327,20 +339,35 @@ impl Instance {
         } else {
             supervisor
         };
-        let supervisor = if let Some(store) = shared.native_store.clone() {
+        let supervisor = {
             let shared = shared.clone();
+            let core = spec.core.clone();
+            // The preparation hook returns before spawn. Keep the lease in
+            // the hook itself through launch and the lifetime of this run.
+            let lease = parking_lot::Mutex::new(None);
             supervisor.before_spawn(move || {
-                *shared.persistence_error.lock() = None;
-                store
-                    .prepare_spawn()
-                    .map_err(|error| ProcessError::Engine(error.to_string()))
+                if let Some(store) = &shared.native_store {
+                    *shared.persistence_error.lock() = None;
+                    store
+                        .prepare_spawn()
+                        .map_err(|error| ProcessError::Engine(error.to_string()))?;
+                }
+                *lease.lock() = core
+                    .acquire()
+                    .map_err(|error| ProcessError::Engine(error.to_string()))?;
+                if let Some(tun) = &shared.host_tun {
+                    tun.set_inheritable(true);
+                }
+                Ok(())
             })
-        } else {
-            supervisor
         };
         let supervisor = match supervisor.spawn().await {
-            Ok(supervisor) => supervisor,
+            Ok(supervisor) => {
+                shared.clear_tun_inheritable();
+                supervisor
+            }
             Err(error) => {
+                shared.clear_tun_inheritable();
                 if let Some(store) = &shared.native_store {
                     if let Some(pid_file) = epoch_pid_path(&spec, epoch) {
                         reap_epoch_pid_file(
@@ -586,6 +613,11 @@ impl InstanceBuilder {
         self
     }
 
+    pub(crate) fn host_tun(mut self, tun: Option<Arc<dyn crate::HostTun>>) -> Self {
+        self.host_tun = tun;
+        self
+    }
+
     pub(crate) fn pipe_security_descriptor(mut self, descriptor: Option<String>) -> Self {
         self.pipe_security_descriptor = descriptor;
         self
@@ -625,6 +657,7 @@ impl InstanceBuilder {
 /// tasks hold `Arc<Shared>`, so drop alone would never reach them).
 impl Drop for Instance {
     fn drop(&mut self) {
+        self.shared.clear_tun_inheritable();
         self.shared.probe_cancel.cancel();
         self.shared.cancel.cancel();
     }
@@ -1118,6 +1151,7 @@ mod tests {
         let (log_tx, mut logs) = broadcast::channel(LOG_CHANNEL_CAPACITY);
         let shared = Shared {
             native_store: None,
+            host_tun: None,
             core_kind: crate::CoreKind::Mihomo,
             persistence_error: parking_lot::Mutex::new(None),
             state_tx,
@@ -1207,6 +1241,7 @@ mod tests {
         let (probe_request_tx, _probe_request_rx) = mpsc::unbounded_channel();
         let shared = Shared {
             native_store: None,
+            host_tun: None,
             core_kind: crate::CoreKind::Mihomo,
             persistence_error: parking_lot::Mutex::new(None),
             state_tx,

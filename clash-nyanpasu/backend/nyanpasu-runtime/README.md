@@ -38,7 +38,23 @@ CLI subcommands:
 - `server` — the actual service body, invoked by the service manager (SCM / systemd / launchd).
 - `status` — service status and health check (if running), supports `--json`.
 - `update` — self-update (`--check` works without elevation).
-- `rpc` — debug RPC shortcuts: `start-core` / `stop-core` / `restart-core` / `apply-config` / `check-config` / `recover-core` / `inspect-logs` / `set-dns`.
+- `rpc` — debug RPC shortcuts for `stop-core`, `check-config`, `inspect-logs` and `set-dns`.
+
+Service v3 executes only confirmed copies under `<service_data>/cores`.
+Check `/status` for `version` and `core_compat_sha256`. The policy snapshot
+comes from [the application](https://github.com/libnyanpasu/clash-nyanpasu/blob/18ce3b7c757f41ecd83d6b7f54aaa6acdc3a6605/core-compat.json).
+The initial alpha allowlists are empty. Updates preserve the store and uninstall removes it.
+
+1. Use `Client::ingest_core` to stream a signed static release or request a protected installation copy.
+   The body contains a big-endian u32 header size, a format-1 JSON header, then the unmodified manifest,
+   signature and payload. Limits are 16 KiB, 2 MiB, 64 KiB and 128 MiB respectively.
+2. Compare the returned executable digest, call `/core/check` with the transaction UUID,
+   then use `finish_core` to commit or discard. Candidates expire after ten minutes.
+   If the reply is lost, query `current_core` before retrying.
+3. Supply `binary_sha256` (64 lowercase hex digits) on each check and Reconcile.
+   A regular check omits the transaction. Use `/v2/core/submit` for both Reconcile and Stop.
+
+These checks cover the executable only. DLLs and runtime resources remain outside this guarantee.
 
 View the service info:
 
@@ -53,8 +69,8 @@ An IPC bridge crate between the service and the client. It defines the local IPC
 
 Structure:
 
-- `api` — the protocol contract (`IpcOperation`), response envelope `R<'a, T>`, request/response bodies for core lifecycle (`/core/start|stop|check`, and the v2 control plane `/v2/core/submit|operation|status`), logs, `set_dns`, `status`, and a WebSocket event stream (`/ws/events`).
-- `client` (feature `client`) — a reqwest-based `Client` plus a `shortcuts` mod for swift client rpc calls (`status()`, `start_core()`, `submit_core()`, ...).
+- `api` — the protocol contract (`IpcOperation`), response envelope `R<'a, T>`, request/response bodies for core lifecycle (`/core/check` and `/v2/core/ingest|finish|current|submit|operation|status`), logs, `set_dns`, `status`, and a WebSocket event stream (`/ws/events`).
+- `client` (feature `client`) — a reqwest-based `Client` with shortcuts including `status()`, `ingest_core()` and `submit_core()`.
 - `server` (feature `server`) — a `create_server` fn to hold an axum server on the local transport.
 - `types` — wire status types (`CoreState`, `CoreInfos`, ...).
 - `utils` — socket path resolution and endpoint permissions.
@@ -95,8 +111,8 @@ See `crates/nyanpasu-core-manager/README.md` for state machine diagrams and the 
 
 A pure data/metadata crate — the shared "vocabulary" between the core manager and the IPC layer:
 
-- `CoreKind` / `ClashCoreKind` and `ClashCoreResourceVariant` (with platform-aware `binary_name()`).
-- `CoreDistribution` / `VariantTag` — identity of an installed core build.
+- `CoreKind` / `ClashCoreKind` for runtime behavior.
+- `Sha256Hex` and `CoreIdentity` for executable digests and normalized versions.
 - `Feature` / `FeatureSupport` — version-gated capability checks (e.g. `NamedPipeIpc`, `UnixSocketIpc`).
 - `LogFrame` / `LogLevel` — normalized core console log records shared by the log pipeline.
 

@@ -30,6 +30,9 @@ test('files map to the parts that check them', () => {
     ['backend/Cargo.toml', ['backend', 'frontend']],
     ['backend/nyanpasu-theme-wasm/src/lib.rs', ['backend', 'frontend']],
     ['backend/tauri/src/main.rs', ['backend']],
+    ['backend/tauri/installer.toml', ['scripts']],
+    ['backend/tauri/overrides/nyanpasu-installer.conf.json', ['scripts']],
+    ['backend/tauri/Cargo.toml', ['backend']],
     ['backend/nyanpasu-runtime', ['backend']],
     ['backend/enable-loopback', ['backend']],
     ['backend/README.md', ['backend']],
@@ -39,6 +42,12 @@ test('files map to the parts that check them', () => {
     [
       'scripts/src/generate/theme-wasm/generate-theme-wasm.ts',
       ['frontend', 'scripts'],
+    ],
+    ['core-compat.json', ['backend', 'scripts']],
+    ['scripts/src/prepare/check.ts', ['backend', 'scripts']],
+    [
+      'backend/nyanpasu-updater/src/bin/nyanpasu-manifest-prepare.rs',
+      ['backend', 'scripts'],
     ],
     ['scripts/src/ci/changed-parts.ts', ['scripts']],
     ['scripts/package.json', ['scripts']],

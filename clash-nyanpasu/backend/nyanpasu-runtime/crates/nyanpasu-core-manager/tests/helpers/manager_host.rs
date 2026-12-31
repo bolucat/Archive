@@ -26,6 +26,7 @@ async fn main() {
     manager
         .start(InstanceSpec {
             core: CoreSpec {
+                execution_guard: None,
                 kind: CoreKind::Mihomo,
                 binary_path: core_binary,
                 version: None,

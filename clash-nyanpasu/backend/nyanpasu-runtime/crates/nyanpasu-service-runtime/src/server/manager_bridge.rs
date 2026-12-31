@@ -1,10 +1,13 @@
 use std::{
     borrow::Cow,
     path::{Path, PathBuf},
-    sync::Arc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
-use camino::{Utf8Path, Utf8PathBuf};
+use camino::Utf8PathBuf;
 use nyanpasu_core_manager::{
     ApplyOutcome, ConfigInput, ConfigRevision, ControlOptions, CoreCommand, CoreCommandEnvelope,
     CoreControl, CoreError as ControlError, CoreErrorKind, CoreKind, CoreManager as Manager,
@@ -31,6 +34,8 @@ use tokio::sync::{Semaphore, broadcast::error::RecvError, watch};
 use tracing::instrument;
 
 use super::{consts::RuntimeInfos, events::EventHub};
+use crate::core_store::{Store, policy::Binding};
+use nyanpasu_core_metadata::Sha256Hex;
 
 const CORE_LOG_TARGET: &str = "nyanpasu_service::core";
 
@@ -52,18 +57,9 @@ const MAX_OPERATION_WAIT_MS: u64 = 90_000;
 /// construction's orphan sweep, a hung daemon exit is not collected by anything.
 const CORE_SHUTDOWN_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(90);
 
-/// Legacy wire strings the GUI branches on. These are protocol, not
-/// diagnostics: changing any of them is a breaking change to clash-nyanpasu.
-pub(crate) const MSG_CORE_ALREADY_RUNNING: &str = "core is already running";
-pub(crate) const MSG_CORE_ALREADY_STOPPED: &str = "core is already stopped";
 pub(crate) const MSG_CORE_NOT_STARTED: &str = "core have not been started yet";
 
 /// A failed operation, carrying its wire `error_kind` next to its message.
-///
-/// `start`/`stop`/`restart` predate `error_kind` and keep returning
-/// `anyhow::Error`; the S8 operations need the classification, and the only
-/// place it can be derived without downcasting is where the `ManagerError` is
-/// still typed.
 pub(crate) struct OpError {
     kind: Option<CoreErrorKind>,
     message: String,
@@ -75,6 +71,17 @@ pub(crate) struct OpError {
 }
 
 impl OpError {
+    fn from_store(core: &CoreType, error: anyhow::Error) -> Self {
+        let kind = error
+            .downcast_ref()
+            .copied()
+            .unwrap_or(CoreErrorKind::CoreNotIngested);
+        Self::with_kind(
+            kind,
+            format!("{} unavailable: {error}", core.get_executable_name()),
+        )
+    }
+
     /// A failure the service cannot classify. Omitting the kind is correct
     /// here: a guessed one is worse than none.
     fn plain(message: impl Into<String>) -> Self {
@@ -136,8 +143,7 @@ impl From<anyhow::Error> for OpError {
 struct Inner {
     manager: Manager,
     /// The v2 control plane over the same manager: bounded queue, idempotency
-    /// registry, cancellation isolation. The v1 methods below keep calling the
-    /// manager directly until the bridge stage deletes them.
+    /// registry, cancellation isolation.
     control: CoreControl,
     /// Wire-type echo: the manager knows nothing about the alpha variants.
     ///
@@ -155,14 +161,10 @@ struct Inner {
     /// has. Guarding the read-compare-write together is what makes the echo
     /// last-writer-by-execution-order rather than last-observer-wins.
     echo_applied: parking_lot::Mutex<Option<u64>>,
-    /// Serializes adapter-level control ops and carries the closing latch.
-    control_state: tokio::sync::Mutex<ControlState>,
+    /// Refuse new config checks once shutdown starts.
+    closing: AtomicBool,
     /// F2 lands here too; see §2.2.
     check_slots: Semaphore,
-}
-
-struct ControlState {
-    closing: bool,
 }
 
 #[derive(Clone)]
@@ -223,7 +225,7 @@ impl CoreManagerService {
                 control: core_control,
                 requested_core: watch::Sender::new(None),
                 echo_applied: parking_lot::Mutex::new(None),
-                control_state: tokio::sync::Mutex::new(ControlState { closing: false }),
+                closing: AtomicBool::new(false),
                 check_slots: Semaphore::new(MAX_CONCURRENT_CHECKS),
             }),
         })
@@ -268,16 +270,11 @@ impl CoreManagerService {
     /// The stop goes through the v2 executor, which owns the closing latch:
     /// calling the manager directly would leave the executor accepting work,
     /// and a reconcile queued a moment earlier would put a core back up behind
-    /// the shutdown that was supposed to end it. The v1 latch below is kept
-    /// only as the v1 routing mirror it always was.
+    /// the shutdown that was supposed to end it.
     pub async fn shutdown(&self) {
-        let mut control = self.inner.control_state.lock().await;
-        if control.closing {
+        if self.inner.closing.swap(true, Ordering::Relaxed) {
             return;
         }
-        control.closing = true;
-        drop(control);
-
         match tokio::time::timeout(CORE_SHUTDOWN_TIMEOUT, self.inner.control.shutdown()).await {
             Ok(Ok(())) => {}
             Ok(Err(error)) if self.inner.control.executor_is_closed() => {
@@ -305,72 +302,19 @@ impl CoreManagerService {
         self.inner.control.until_closed().await
     }
 
-    #[instrument(skip(self, infos))]
-    pub async fn start(
-        &self,
-        infos: &RuntimeInfos,
-        core_type: &CoreType,
-        config_path: &Utf8Path,
-    ) -> Result<(), anyhow::Error> {
-        let control = self.inner.control_state.lock().await;
-        if control.closing {
-            anyhow::bail!("service is shutting down");
-        }
-        let config_path = config_path.canonicalize_utf8()?;
-        let config_path =
-            Utf8PathBuf::from_path_buf(dunce::simplified(config_path.as_std_path()).to_path_buf())
-                .expect("a canonical UTF-8 path stays UTF-8 after simplification");
-        tokio::fs::metadata(&config_path).await?; // check if the file exists
-        if !matches!(
-            self.inner.manager.status().state,
-            ManagerCoreState::Stopped { .. }
-        ) {
-            anyhow::bail!(MSG_CORE_ALREADY_RUNNING);
-        }
-        let spec = self
-            .instance_spec(infos, core_type, config_path)
-            .map_err(|error| anyhow::anyhow!(error.message))?;
-        tracing::info!(
-            core_type = %core_type,
-            kind = %spec.core.kind,
-            working_dir = %spec.working_dir,
-            binary_path = %spec.core.binary_path,
-            config_path = %spec.config_path,
-            "Starting Core"
-        );
-        self.inner.manager.start(spec).await?;
-        self.publish_requested_core(Some(core_type));
-        Ok(())
-    }
-
-    pub async fn stop(&self) -> Result<(), anyhow::Error> {
-        let control = self.inner.control_state.lock().await;
-        if control.closing {
-            anyhow::bail!("service is shutting down");
-        }
-        match self.inner.manager.stop().await {
-            Ok(()) => Ok(()),
-            Err(ManagerError::NotStarted) => anyhow::bail!(MSG_CORE_ALREADY_STOPPED),
-            Err(error) => Err(error.into()),
-        }
-    }
-
     /// Dry-run a config against a core binary. Never touches the running core.
-    #[instrument(skip(self, infos))]
+    #[instrument(skip(self, infos, store, transaction))]
     pub async fn check(
         &self,
         infos: &RuntimeInfos,
+        store: &Store,
         core_type: &CoreType,
+        hash: Sha256Hex,
+        transaction: Option<uuid::Uuid>,
         config_file: &Path,
     ) -> Result<(), OpError> {
-        {
-            // Released before the check runs: it spawns the core binary, and
-            // holding the adapter latch across an external process would block
-            // start/stop/restart for as long as that takes.
-            let control = self.inner.control_state.lock().await;
-            if control.closing {
-                return Err(OpError::plain("service is shutting down"));
-            }
+        if self.inner.closing.load(Ordering::Relaxed) {
+            return Err(OpError::plain("service is shutting down"));
         }
         // Refused, not queued: waiting would convert a flood into a backlog of
         // futures that each still intend to spawn a core, and the caller would
@@ -381,8 +325,11 @@ impl CoreManagerService {
             ))
         })?;
         let config_path = canonical_config_path(config_file).await?;
-        let spec = self.instance_spec(infos, core_type, config_path)?;
+        let spec = self.instance_spec(infos, store, core_type, hash, transaction, config_path)?;
         self.inner.manager.check_config(&spec).await?;
+        if let Some(id) = transaction {
+            store.checked(core_type, hash, id)?;
+        }
         Ok(())
     }
 
@@ -447,6 +394,7 @@ impl CoreManagerService {
     pub fn submit_v2(
         &self,
         infos: &RuntimeInfos,
+        store: &Store,
         request: &CoreSubmitReq<'_>,
     ) -> Result<OperationInfo, OpError> {
         let id: OperationId = request.operation_id.parse().map_err(|_| {
@@ -455,17 +403,24 @@ impl CoreManagerService {
         let mut echoed_core = None;
         let command = match &request.command {
             CoreCommandInfo::Reconcile {
+                binary_sha256,
                 core_type,
                 local_ipc,
                 config,
                 expected_digest,
                 expected_applied,
             } => {
-                // Binary resolution and kind mapping are host policy; reuse
-                // the v1 spec builder for both. The placeholder config path is
+                // The placeholder config path is
                 // never read — the config ships as bytes and the control plane
                 // materializes it itself.
-                let mut spec = self.instance_spec(infos, core_type, Utf8PathBuf::new())?;
+                let mut spec = self.instance_spec(
+                    infos,
+                    store,
+                    core_type,
+                    *binary_sha256,
+                    None,
+                    Utf8PathBuf::new(),
+                )?;
                 spec.options.local_ipc =
                     local_ipc.map(|settings| nyanpasu_core_manager::LocalIpcSettings {
                         policy: match settings.policy {
@@ -599,17 +554,13 @@ impl CoreManagerService {
         });
     }
 
-    /// The manager-facing spec for a wire request.
-    ///
-    /// Returns `OpError` rather than `anyhow::Error` because this is where the
-    /// binary lookup fails, and `find_binary_path`'s only possible error is a
-    /// missing binary (`:601-616`) — a fact worth classifying. The other two
-    /// failures here (a non-UTF-8 directory, an unsupported core kind) stay
-    /// unclassified on purpose.
     fn instance_spec(
         &self,
         infos: &RuntimeInfos,
+        store: &Store,
         core_type: &CoreType,
+        hash: Sha256Hex,
+        transaction: Option<uuid::Uuid>,
         config_path: Utf8PathBuf,
     ) -> Result<InstanceSpec, OpError> {
         let working_dir =
@@ -619,16 +570,21 @@ impl CoreManagerService {
                     path.display()
                 ))
             })?;
-        let binary_path = find_binary_path(infos, core_type)
-            .map_err(|error| OpError::with_kind(CoreErrorKind::BinaryNotFound, error.to_string()))
-            .and_then(|path| {
-                Utf8PathBuf::from_path_buf(path).map_err(|path| {
-                    OpError::plain(format!("core binary path is not UTF-8: {}", path.display()))
-                })
-            })?;
+        let (_, locked) = store
+            .resolve(core_type, hash, transaction)
+            .map_err(|err| OpError::from_store(core_type, err))?;
+        let binary_path = Utf8PathBuf::from_path_buf(locked.path.clone())
+            .map_err(|_| OpError::plain("non-UTF-8 binary path"))?;
+        let binding = Binding {
+            store: store.clone(),
+            core: core_type.clone(),
+            hash,
+            transaction,
+        };
         let kind = core_kind(core_type).map_err(|error| OpError::plain(error.to_string()))?;
         Ok(InstanceSpec {
             core: CoreSpec {
+                execution_guard: Some(Arc::new(binding)),
                 kind,
                 binary_path,
                 version: None,
@@ -1011,31 +967,9 @@ fn forward_log(frame: &LogFrame) {
     }
 }
 
-// TODO: support system path search via a config or flag
-/// Search the binary path of the core: Data Dir -> Sidecar Dir
-fn find_binary_path(infos: &RuntimeInfos, core_type: &CoreType) -> std::io::Result<PathBuf> {
-    // An Android app must not choose what runs as root, and it owns its data directory.
-    if cfg!(not(target_os = "android")) {
-        let data_dir = &infos.nyanpasu_data_dir;
-        let binary_path = data_dir.join(core_type.get_executable_name());
-        if binary_path.exists() {
-            return Ok(binary_path);
-        }
-    }
-    let app_dir = &infos.nyanpasu_app_dir;
-    let binary_path = app_dir.join(core_type.get_executable_name());
-    if binary_path.exists() {
-        return Ok(binary_path);
-    }
-    Err(std::io::Error::new(
-        std::io::ErrorKind::NotFound,
-        format!("{} not found", core_type.get_executable_name()),
-    ))
-}
-
 /// The absolute, non-verbatim, UTF-8 path the manager is handed for a config.
 ///
-/// Same shape as `start`'s inline version: canonicalizing makes the source path
+/// Canonicalizing makes the source path
 /// a stable identity, and `dunce::simplified` strips the Windows `\\?\` prefix
 /// the core's own command line cannot use. Canonicalization is also the
 /// existence check, which is why `NotFound` is classified here and nothing else
@@ -1063,6 +997,19 @@ async fn canonical_config_path(config_file: &Path) -> Result<Utf8PathBuf, OpErro
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn unsupported_slot_is_not_reported_as_missing() {
+        let store = super::Store::new(Default::default(), Default::default());
+        let core = super::CoreType::SingBox;
+        let error = store
+            .resolve(&core, super::Sha256Hex([0; 32]), None)
+            .unwrap_err();
+        assert_eq!(
+            super::OpError::from_store(&core, error).kind,
+            Some(super::CoreErrorKind::UnsupportedSlot)
+        );
+    }
+
     /// The epoch a test means when it writes a number. Production code keeps
     /// paying the nonzero check at every boundary; a test that skipped it
     /// would stop exercising the barrier it is meant to prove.
@@ -1791,7 +1738,17 @@ mod tests {
             })
             .collect();
         let refused = service
-            .check(&infos, &mihomo(), &missing)
+            .check(
+                &infos,
+                &Store::new(
+                    infos.service_data_dir.clone(),
+                    infos.nyanpasu_app_dir.clone(),
+                ),
+                &mihomo(),
+                Sha256Hex([0; 32]),
+                None,
+                &missing,
+            )
             .await
             .expect_err("the overflow must be refused");
         assert!(
@@ -1803,7 +1760,17 @@ mod tests {
 
         drop(held);
         let resolved = service
-            .check(&infos, &mihomo(), &missing)
+            .check(
+                &infos,
+                &Store::new(
+                    infos.service_data_dir.clone(),
+                    infos.nyanpasu_app_dir.clone(),
+                ),
+                &mihomo(),
+                Sha256Hex([0; 32]),
+                None,
+                &missing,
+            )
             .await
             .expect_err("the path does not exist");
         assert_eq!(resolved.kind, Some(CoreErrorKind::ConfigNotFound));
@@ -1814,9 +1781,6 @@ mod tests {
         );
     }
 
-    /// A missing core binary is the only failure `find_binary_path` can produce,
-    /// so `apply`/`check` classify it instead of sending an unclassified
-    /// envelope the GUI has to string-match.
     #[tokio::test]
     async fn a_missing_core_binary_is_classified_on_the_check_path() {
         let (dir, service) = test_service().await;
@@ -1826,10 +1790,20 @@ mod tests {
         std::fs::write(&config, b"mixed-port: 7890\n").unwrap();
 
         let error = service
-            .check(&infos, &mihomo(), &config)
+            .check(
+                &infos,
+                &Store::new(
+                    infos.service_data_dir.clone(),
+                    infos.nyanpasu_app_dir.clone(),
+                ),
+                &mihomo(),
+                Sha256Hex([0; 32]),
+                None,
+                &config,
+            )
             .await
             .expect_err("no binary exists under either dir");
-        assert_eq!(error.kind, Some(CoreErrorKind::BinaryNotFound));
+        assert_eq!(error.kind, Some(CoreErrorKind::CoreNotIngested));
         assert!(
             error.message.contains(mihomo().get_executable_name()),
             "the failure must name the binary: {}",
@@ -2019,14 +1993,8 @@ mod tests {
 
 #[cfg(test)]
 mod wire_strings {
-    /// One of these three ("core is already running") cannot be produced by a
-    /// route-level unit test — it requires an actually-running core — so the
-    /// producer constants themselves are pinned here, and the two siblings'
-    /// route tests prove the bail→envelope pipeline delivers them verbatim.
     #[test]
     fn the_legacy_core_error_strings_are_protocol() {
-        assert_eq!(super::MSG_CORE_ALREADY_RUNNING, "core is already running");
-        assert_eq!(super::MSG_CORE_ALREADY_STOPPED, "core is already stopped");
         assert_eq!(
             super::MSG_CORE_NOT_STARTED,
             "core have not been started yet"

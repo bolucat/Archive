@@ -748,6 +748,7 @@ mod tests {
     fn a_corrected_declared_digest_is_a_different_payload() {
         let request = |expected_digest: Option<&str>| ReconcileRequest {
             core: CoreSpec {
+                execution_guard: None,
                 kind: crate::kind::CoreKind::Mihomo,
                 binary_path: Utf8PathBuf::from("core"),
                 version: None,

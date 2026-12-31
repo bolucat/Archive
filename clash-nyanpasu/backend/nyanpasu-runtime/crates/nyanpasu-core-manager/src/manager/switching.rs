@@ -45,13 +45,17 @@ impl CoreManager {
         let mut ctrl = self.inner.ctrl.lock().await;
         reject_quarantine(&ctrl)?;
         let spec = ctrl.last_spec.clone().ok_or(Error::NotStarted)?;
-        self.switch_locked(&mut ctrl, spec).await
+        let result = self.switch_locked(&mut ctrl, spec).await;
+        self.tun_converge(&mut ctrl).await;
+        result
     }
 
     pub async fn switch(&self, spec: InstanceSpec) -> Result<SwitchOutcome, Error> {
         let mut ctrl = self.inner.ctrl.lock().await;
         reject_quarantine(&ctrl)?;
-        self.switch_locked(&mut ctrl, spec).await
+        let result = self.switch_locked(&mut ctrl, spec).await;
+        self.tun_converge(&mut ctrl).await;
+        result
     }
 
     async fn switch_locked(
@@ -72,6 +76,14 @@ impl CoreManager {
         }
 
         let snapshot = ConfigSnapshot::load(&spec.config_path).await?;
+        if self.inner.tun.is_some()
+            && (ctrl.tun.open.is_some() || crate::host_tun::tun_enabled(snapshot.document()))
+        {
+            self.hard_switch_tun(ctrl, spec, snapshot).await?;
+            return Ok(SwitchOutcome::Hard {
+                reason: DegradeReason::InboundConflict,
+            });
+        }
         self.validate_launchable(&spec).await?;
         let resolved = self.resolve_features(&spec).await?;
         let local_controller = resolved.runtime.contains(RuntimeFeature::LocalIpc);
@@ -109,6 +121,27 @@ impl CoreManager {
         }
     }
 
+    async fn hard_switch_tun(
+        &self,
+        ctrl: &mut Ctrl,
+        spec: InstanceSpec,
+        snapshot: ConfigSnapshot,
+    ) -> Result<(), Error> {
+        let epoch = ctrl.epochs.next();
+        let plan = match self
+            .prepare_launch(&mut ctrl.tun, &spec, epoch, &snapshot)
+            .await
+        {
+            Ok(plan) => plan,
+            Err(error) => {
+                let _ = self.cleanup_epoch(epoch).await;
+                self.republish_retained(ctrl);
+                return Err(error);
+            }
+        };
+        self.finish_hard_switch(ctrl, epoch, plan).await
+    }
+
     async fn hard_switch(
         &self,
         ctrl: &mut Ctrl,
@@ -128,6 +161,15 @@ impl CoreManager {
                 return Err(error);
             }
         };
+        self.finish_hard_switch(ctrl, epoch, plan).await
+    }
+
+    async fn finish_hard_switch(
+        &self,
+        ctrl: &mut Ctrl,
+        epoch: Epoch,
+        plan: EpochPlan,
+    ) -> Result<(), Error> {
         let old_epoch = ctrl.current.as_ref().map(|active| active.instance.epoch());
         self.inner.publish(
             CoreState::Switching {
@@ -359,14 +401,26 @@ impl CoreManager {
 
     pub(super) async fn prepare_launch(
         &self,
+        tun_state: &mut super::tun_sync::TunState,
         spec: &InstanceSpec,
         epoch: Epoch,
         snapshot: &ConfigSnapshot,
     ) -> Result<EpochPlan, Error> {
-        self.validate_launchable(spec).await?;
-        let resolved = self.resolve_features(spec).await?;
-        self.prepare_launch_with_features(spec, epoch, snapshot, resolved)
-            .await
+        let staged_epoch = self
+            .prepare_staged_epoch(tun_state, spec, epoch, snapshot)
+            .await?;
+        let (mut plan, staged) = staged_epoch.into_parts(
+            epoch,
+            1,
+            self.inner.store.runtime_path(epoch),
+            snapshot,
+            self.inner.native_store.as_deref(),
+            self.inner.store.pid_path(epoch),
+        );
+        let runtime_path = self.inner.store.commit_new(staged, epoch).await?;
+        plan.effective_spec.config_path = runtime_path.clone();
+        plan.revision.runtime_path = runtime_path;
+        Ok(plan)
     }
 
     async fn prepare_launch_with_features(
@@ -406,6 +460,7 @@ impl CoreManager {
         effective_spec.config_path = runtime_path.clone();
         effective_spec.pid_file = Some(self.inner.store.pid_path(epoch));
         Ok(EpochPlan {
+            caller_spec: spec.clone(),
             source_spec: spec.clone(),
             effective_spec,
             controller: prepared.controller,
@@ -420,6 +475,7 @@ impl CoreManager {
             runtime_features: resolved.runtime,
             source_document: snapshot.document().clone(),
             effective_document: Arc::new(prepared.document),
+            host_tun: None,
         })
     }
 
@@ -473,6 +529,7 @@ impl CoreManager {
         effective_spec.pid_file = Some(self.inner.store.pid_path(epoch));
         Ok(PreparedGraceful {
             plan: EpochPlan {
+                caller_spec: spec.clone(),
                 source_spec: spec.clone(),
                 effective_spec,
                 controller: full.controller,
@@ -487,6 +544,7 @@ impl CoreManager {
                 runtime_features: resolved.runtime,
                 source_document: snapshot.document().clone(),
                 effective_document: Arc::new(full.document),
+                host_tun: None,
             },
             full_staged,
             restoration,

@@ -12,19 +12,31 @@ use super::AppState;
 
 use nyanpasu_ipc::api::{
     R,
-    contract::{LogClose, LogFiles, LogOpen, LogQuery},
+    contract::{
+        CoreLogClose, CoreLogFiles, CoreLogOpen, CoreLogQuery, LogClose, LogFiles, LogOpen,
+        LogQuery,
+    },
     log::OwnedLogRequest,
 };
 use nyanpasu_logging::{
-    LogError, LogFileInfo, LogPage, LogResult, LogSession, OpenLogs, QueryLogs,
+    LogError, LogFileInfo, LogPage, LogResult, LogSession, LogsClient, OpenLogs, QueryLogs,
 };
 
-pub fn sessions() -> Router<AppState> {
+pub fn sessions(state: &AppState) -> Router<AppState> {
     Router::new()
         .register(LogFiles, list_files)
         .register(LogOpen, open_session)
         .register(LogQuery, query_session)
         .register(LogClose, close_session)
+        .with_state(state.logs.clone())
+        .merge(
+            Router::new()
+                .register(CoreLogFiles, list_files)
+                .register(CoreLogOpen, open_session)
+                .register(CoreLogQuery, query_session)
+                .register(CoreLogClose, close_session)
+                .with_state(state.core_logs.clone()),
+        )
         .layer(axum::extract::DefaultBodyLimit::max(16 * 1024))
 }
 async fn bounded<T: serde::Serialize + serde::de::DeserializeOwned + std::fmt::Debug>(
@@ -37,27 +49,27 @@ async fn bounded<T: serde::Serialize + serde::de::DeserializeOwned + std::fmt::D
     ))
 }
 async fn list_files(
-    State(state): State<AppState>,
+    State(logs): State<LogsClient>,
 ) -> Json<R<'static, LogResult<Vec<LogFileInfo>>>> {
-    bounded(state.logs.catalog()).await
+    bounded(logs.catalog()).await
 }
 async fn open_session(
-    State(state): State<AppState>,
+    State(logs): State<LogsClient>,
     Json(req): Json<OwnedLogRequest<OpenLogs>>,
 ) -> Json<R<'static, LogResult<LogSession>>> {
-    bounded(state.logs.open(req.owner, req.request)).await
+    bounded(logs.open(req.owner, req.request)).await
 }
 async fn query_session(
-    State(state): State<AppState>,
+    State(logs): State<LogsClient>,
     Json(req): Json<OwnedLogRequest<QueryLogs>>,
 ) -> Json<R<'static, LogResult<LogPage>>> {
-    bounded(state.logs.query(req.owner, req.request)).await
+    bounded(logs.query(req.owner, req.request)).await
 }
 async fn close_session(
-    State(state): State<AppState>,
+    State(logs): State<LogsClient>,
     Json(req): Json<OwnedLogRequest<String>>,
 ) -> Json<R<'static, LogResult<()>>> {
-    bounded(state.logs.close(req.owner, req.request)).await
+    bounded(logs.close(req.owner, req.request)).await
 }
 
 pub fn setup() -> Router<AppState> {

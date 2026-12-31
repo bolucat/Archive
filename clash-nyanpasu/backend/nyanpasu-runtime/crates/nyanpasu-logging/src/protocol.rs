@@ -28,6 +28,8 @@ pub struct LogFileInfo {
     pub id: String,
     pub name: String,
     pub bytes: String,
+    #[serde(default)]
+    pub modified_ms: Option<String>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]

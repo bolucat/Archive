@@ -14,7 +14,7 @@ use std::{
 
 use nyanpasu_ipc::api::{
     CoreErrorKind, R, RBuilder, ResponseCode,
-    core::{check::CoreCheckReq, start::CoreStartReq, v2::ReconcileOutcomeKind},
+    core::{check::CoreCheckReq, v2::ReconcileOutcomeKind},
     log::LogsResBody,
     network::set_dns::NetworkSetDnsReq,
     status::{
@@ -225,33 +225,15 @@ fn the_unit_response_envelope_is_pinned() {
     );
 }
 
-/// The three legacy core error strings are protocol, not diagnostics: the GUI
-/// branches on them.
 #[test]
 fn the_legacy_core_error_envelopes_are_pinned() {
-    for msg in [
-        "core is already running",
-        "core is already stopped",
-        "core have not been started yet",
-    ] {
+    for msg in ["core is already running", "core have not been started yet"] {
         let envelope: R<'static, ()> = error_envelope(msg);
         assert_eq!(
             serde_json::to_string(&envelope).unwrap(),
             format!(r#"{{"code":"OtherError","msg":"{msg}","data":null,"ts":1700000000}}"#)
         );
     }
-}
-
-#[test]
-fn the_core_start_request_is_pinned() {
-    let request = CoreStartReq {
-        core_type: Cow::Owned(CoreType::Clash(ClashCoreType::Mihomo)),
-        config_file: Cow::Owned(PathBuf::from("/etc/nyanpasu/config.yaml")),
-    };
-    assert_eq!(
-        serde_json::to_string(&request).unwrap(),
-        r#"{"core_type":{"clash":"mihomo"},"config_file":"/etc/nyanpasu/config.yaml"}"#
-    );
 }
 
 #[test]
@@ -313,6 +295,7 @@ fn the_logs_response_is_pinned() {
 #[test]
 fn the_status_response_is_pinned() {
     let body = StatusResBody {
+        core_compat_sha256: None,
         log_query_version: None,
         version: Cow::Borrowed("9.9.9-golden"),
         core_infos: CoreInfos {
@@ -451,10 +434,11 @@ fn a_degraded_core_log_event_is_pinned() {
 
 #[test]
 fn the_error_envelope_decodes_back() {
-    let encoded = serde_json::to_string(&error_envelope::<()>("core is already stopped")).unwrap();
+    let encoded =
+        serde_json::to_string(&error_envelope::<()>("core have not been started yet")).unwrap();
     let decoded: R<'static, ()> = serde_json::from_str(&encoded).unwrap();
     assert_eq!(decoded.code, ResponseCode::OtherError);
-    assert_eq!(decoded.msg, "core is already stopped");
+    assert_eq!(decoded.msg, "core have not been started yet");
     assert!(decoded.data.is_none());
     assert_eq!(decoded.ts, TS);
 }
@@ -583,6 +567,7 @@ fn the_config_revision_info_is_pinned() {
 #[test]
 fn the_enriched_status_response_is_pinned() {
     let body = StatusResBody {
+        core_compat_sha256: None,
         log_query_version: None,
         version: Cow::Borrowed("9.9.9-golden"),
         core_infos: CoreInfos {
@@ -683,7 +668,9 @@ fn a_pre_s7_status_payload_still_decodes() {
         r#""nyanpasu_data_dir":"/home/data"}},"ts":1700000000}"#
     );
     let decoded: R<'static, StatusResBody<'static>> = serde_json::from_str(legacy).unwrap();
-    let core_infos = decoded.data.unwrap().core_infos;
+    let body = decoded.data.unwrap();
+    assert!(body.core_compat_sha256.is_none());
+    let core_infos = body.core_infos;
     assert!(core_infos.controller.is_none());
     assert!(core_infos.health.is_none());
     assert!(core_infos.revision.is_none());
@@ -743,8 +730,11 @@ fn the_error_kind_strings_are_pinned() {
     ] {
         assert_eq!(serde_json::to_string(&kind).unwrap(), expected);
     }
-    // Every kind is covered above; a new one must be added here too.
-    assert_eq!(CoreErrorKind::ALL.len(), 18);
+    // Cover v3 additions through the same derived spelling the client consumes.
+    for kind in <CoreErrorKind as strum::VariantArray>::VARIANTS {
+        assert_eq!(serde_json::to_value(kind).unwrap(), kind.as_str());
+        assert_eq!(CoreErrorKind::from_wire(kind.as_str()), Some(*kind));
+    }
 }
 
 /// The new field is appended, so no existing key moves; the absent case is
@@ -820,11 +810,13 @@ fn the_revision_id_info_is_pinned() {
 #[test]
 fn the_core_check_request_is_pinned() {
     let request = CoreCheckReq {
+        binary_sha256: nyanpasu_core_metadata::Sha256Hex([0xab; 32]),
+        transaction: None,
         core_type: Cow::Owned(CoreType::Clash(ClashCoreType::Mihomo)),
         config_file: Cow::Owned(PathBuf::from("/etc/nyanpasu/config.yaml")),
     };
     assert_eq!(
         serde_json::to_string(&request).unwrap(),
-        r#"{"core_type":{"clash":"mihomo"},"config_file":"/etc/nyanpasu/config.yaml"}"#
+        r#"{"core_type":{"clash":"mihomo"},"binary_sha256":"abababababababababababababababababababababababababababababababab","config_file":"/etc/nyanpasu/config.yaml"}"#
     );
 }

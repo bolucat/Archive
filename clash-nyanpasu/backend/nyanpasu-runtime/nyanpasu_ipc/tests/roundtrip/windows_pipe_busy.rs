@@ -7,7 +7,7 @@ use std::error::Error;
 
 use nyanpasu_ipc::{
     api::{
-        contract::{CoreStop, CoreV2ApiConnection, CoreV2Status, IpcOperation},
+        contract::{CoreV2ApiConnection, CoreV2Status, CoreV2Submit, IpcOperation},
         core::v2::CoreApiConnection,
         status::CoreControllerInfo,
     },
@@ -98,13 +98,14 @@ async fn concurrent_requests_wait_for_a_busy_pipe_without_resubmission() {
         .unwrap();
     let occupant = ClientOptions::new().open(&path).unwrap();
     let client = Client::new(&name).unwrap();
+    let stop = stop_payload();
     let requests = async {
         tokio::join!(
             futures_util::future::join_all(
                 (0..4).map(|_| client.call::<CoreV2ApiConnection>(None))
             ),
             client.call::<CoreV2Status>(None),
-            client.call::<CoreStop>(None),
+            client.submit_core(&stop),
             client.events(),
         )
     };
@@ -135,10 +136,13 @@ async fn concurrent_requests_wait_for_a_busy_pipe_without_resubmission() {
         .register(CoreV2Status, || async {
             Json(RBuilder::success(test_snapshot()))
         })
-        .register(CoreStop, move || {
-            handler_count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            async { Json(RBuilder::success(())) }
-        })
+        .register(
+            CoreV2Submit,
+            move |Json(req): Json<CoreSubmitReq<'static>>| {
+                handler_count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                async move { Json(RBuilder::success(stopped(req))) }
+            },
+        )
         .route(
             EVENT_URI,
             get(|ws: WebSocketUpgrade| async {
@@ -192,7 +196,7 @@ async fn pipe_ipc_does_not_follow_redirects() {
     let handler_followed = followed.clone();
     let router = Router::new()
         .route(
-            CoreStop::PATH,
+            CoreV2Submit::PATH,
             post(|| async { (StatusCode::TEMPORARY_REDIRECT, [(LOCATION, "/redirected")]) }),
         )
         .route(
@@ -203,7 +207,11 @@ async fn pipe_ipc_does_not_follow_redirects() {
             }),
         );
     let shutdown = spawn_server(&name, router).unwrap();
-    let result = timeout(DEADLINE, Client::new(&name).unwrap().call::<CoreStop>(None)).await;
+    let result = timeout(
+        DEADLINE,
+        Client::new(&name).unwrap().submit_core(&stop_payload()),
+    )
+    .await;
     let _ = shutdown.send(());
     assert!(matches!(
         result.unwrap(),

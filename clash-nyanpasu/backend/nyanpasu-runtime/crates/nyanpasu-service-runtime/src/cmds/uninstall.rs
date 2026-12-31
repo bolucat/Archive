@@ -8,7 +8,9 @@ use super::CommandError;
 
 pub fn uninstall() -> Result<(), CommandError> {
     let manager = crate::utils::get_service_manager()?;
-    uninstall_with(manager.as_ref())
+    uninstall_with(manager.as_ref())?;
+    crate::core_store::Store::clear(&crate::utils::dirs::service_data_dir())?;
+    Ok(())
 }
 
 pub fn uninstall_with(manager: &dyn ServiceManager) -> Result<(), CommandError> {

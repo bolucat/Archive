@@ -10,6 +10,7 @@ authors.workspace = true
 test-support = ['dep:mockall']
 
 [dependencies]
+nyanpasu-core-metadata = { path = '../nyanpasu-runtime/crates/nyanpasu-core-metadata' }
 nyanpasu-config = { path = '../nyanpasu-config', default-features = false, features = [
   'nesting'
 ] }
@@ -21,9 +22,11 @@ serde_json = '1'
 async-trait = '0.1'
 mockall = { version = '0.15', optional = true }
 serde = { version = '1.0', features = ['derive'] }
-semver = '1.0'
+hex = '0.4'
+semver = { version = '1.0', features = ['serde'] }
 sha1 = '0.11'
 sha2 = '0.11'
+hmac = '0.13'
 snafu = { workspace = true }
 strum = '0.28'
 specta = { version = '^2.0.0-rc.28' }

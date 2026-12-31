@@ -22,6 +22,10 @@ repository = "https://github.com/LibNyanpasu/clash-nyanpasu-service.git"
 license = "GPL-3.0"
 
 [workspace.dependencies]
+strum = { version = "0.28", features = ["derive"] }
+manifest-core = { git = "https://github.com/libnyanpasu/resources-manifest.git", rev = "94bef8d335abad4ebb0fda861fac2cefc47c047f", default-features = false }
+manifest-metadata = { git = "https://github.com/libnyanpasu/resources-manifest.git", rev = "94bef8d335abad4ebb0fda861fac2cefc47c047f", default-features = false }
+manifest-signature = { git = "https://github.com/libnyanpasu/resources-manifest.git", rev = "94bef8d335abad4ebb0fda861fac2cefc47c047f", default-features = false }
 anyhow = "1"
 axum = "0.8"
 futures-util = "0.3"

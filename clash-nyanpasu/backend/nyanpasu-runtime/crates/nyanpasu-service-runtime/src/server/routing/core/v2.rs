@@ -1,5 +1,5 @@
 //! The v2 control-plane routes: thin adapters over the bridge's submit /
-//! operation / status methods. Additive next to the v1 routes.
+//! operation / status methods.
 
 use axum::{Json, extract::State, http::StatusCode};
 use nyanpasu_ipc::api::{
@@ -14,7 +14,10 @@ pub async fn submit(
     State(state): State<AppState>,
     Json(payload): Json<CoreSubmitReq<'_>>,
 ) -> (StatusCode, Json<CoreSubmitRes<'static>>) {
-    match state.core_manager.submit_v2(&state.runtime, &payload) {
+    match state
+        .core_manager
+        .submit_v2(&state.runtime, &state.store, &payload)
+    {
         Ok(info) => (StatusCode::OK, Json(RBuilder::success(info))),
         Err(error) => (
             StatusCode::INTERNAL_SERVER_ERROR,

@@ -299,10 +299,6 @@ impl ConnectionStreamQuery {
     pub const fn interval(self) -> Duration {
         self.interval
     }
-
-    fn milliseconds(self) -> u128 {
-        self.interval.as_millis()
-    }
 }
 
 impl Default for ConnectionStreamQuery {
@@ -328,10 +324,17 @@ impl Client {
         &self,
         query: ConnectionStreamQuery,
     ) -> Result<crate::WebSocketStream<ConnectionsSnapshot>> {
-        let interval = query.milliseconds().to_string();
         self.websocket(
             RequestMetadata::new("connections_ws", Method::GET, true),
-            || Ok(self.get("/connections")?.query(&[("interval", &interval)])),
+            || {
+                let request = self.get("/connections")?;
+                // Clash Rust reads seconds, Mihomo and Meow read milliseconds.
+                // All three default to one second when the parameter is absent.
+                if query == ConnectionStreamQuery::default() {
+                    return Ok(request);
+                }
+                Ok(request.query(&[("interval", query.interval().as_millis().to_string())]))
+            },
         )
         .await
         .map(|socket| crate::WebSocketStream::new(socket, "connections_ws"))

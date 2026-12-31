@@ -40,6 +40,7 @@ fn real_mihomo_bin() -> Utf8PathBuf {
 fn real_spec(dir: &Utf8Path, config_path: Utf8PathBuf) -> InstanceSpec {
     InstanceSpec {
         core: CoreSpec {
+            execution_guard: None,
             kind: CoreKind::Mihomo,
             binary_path: real_mihomo_bin(),
             version: None,

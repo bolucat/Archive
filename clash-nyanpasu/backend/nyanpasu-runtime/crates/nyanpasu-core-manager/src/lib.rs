@@ -12,6 +12,7 @@ pub mod dns;
 mod epoch;
 mod error;
 mod health;
+pub mod host_tun;
 pub mod instance;
 pub mod kind;
 mod log;
@@ -36,6 +37,7 @@ pub use dns::{DnsController, DnsError, DnsIntent, DnsOverrideRecord, DnsOverride
 pub use epoch::Epoch;
 pub use error::{CoreErrorKind, Error};
 pub use health::{HealthPolicy, HealthPolicySpec, HealthThresholds, probe};
+pub use host_tun::{HostTun, HostTunError, HostTunRequest};
 pub use instance::{Instance, InstanceBuilder};
 pub use kind::CoreKind;
 pub use log::{LogField, LogFrame, LogLevel, LogStream, LogTimestamp};

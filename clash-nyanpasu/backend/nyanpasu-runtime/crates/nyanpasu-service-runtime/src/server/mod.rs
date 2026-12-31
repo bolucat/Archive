@@ -23,9 +23,10 @@ use tracing_attributes::instrument;
 
 const SERVER_DRAIN_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 
-#[instrument(skip(runtime))]
+#[instrument(skip(runtime, store))]
 pub async fn run(
     runtime: RuntimeInfos,
+    store: crate::core_store::Store,
     local_ipc_policy: LocalIpcPolicy,
     token: CancellationToken,
     #[cfg(windows)] sids: &[&str],
@@ -42,6 +43,7 @@ pub async fn run(
         #[cfg(target_os = "linux")]
         socket_owner_uid,
     )?;
+    let core_log_dir = runtime_dir.join("logs").into_std_path_buf();
     let core_manager = CoreManager::with_controller_access(
         runtime_dir,
         local_ipc_policy,
@@ -101,7 +103,14 @@ pub async fn run(
     )
     .await?;
 
+    let core_logs = nyanpasu_logging::LogsClient::start(
+        Arc::new(nyanpasu_logging::FsLogFiles::core_process(core_log_dir)),
+        Arc::new(nyanpasu_logging::MonotonicClock::default()),
+    )
+    .await?;
     let state = AppState {
+        core_logs: core_logs.clone(),
+        store,
         core_manager: core_manager.clone(),
         hub,
         runtime: Arc::new(runtime),
@@ -141,12 +150,12 @@ pub async fn run(
     }
     match exit {
         ServerExit::Server(result) => {
-            let _ = logs.shutdown().await;
+            let _ = tokio::join!(logs.shutdown(), core_logs.shutdown());
             core_manager.shutdown().await;
             result?;
         }
         ServerExit::Cancelled => {
-            let _ = logs.shutdown().await;
+            let _ = tokio::join!(logs.shutdown(), core_logs.shutdown());
             core_manager.shutdown().await;
             drain(&mut server).await?;
         }
@@ -154,7 +163,7 @@ pub async fn run(
         // gone the daemon cannot serve `/v2/core/*` truthfully, so it stops
         // rather than answering with a control plane that is not there.
         ServerExit::Control(exit) => {
-            let _ = logs.shutdown().await;
+            let _ = tokio::join!(logs.shutdown(), core_logs.shutdown());
             if exit == ExecutorExit::Died {
                 tracing::error!("the core control executor died; shutting the service down");
                 core_manager.shutdown().await;

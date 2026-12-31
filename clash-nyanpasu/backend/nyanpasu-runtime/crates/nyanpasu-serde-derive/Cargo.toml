@@ -1,6 +1,6 @@
 [package]
 name = "nyanpasu-serde-derive"
-version = "0.1.5"
+version = "1.0.0-rc.2"
 edition.workspace = true
 license.workspace = true
 

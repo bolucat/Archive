@@ -41,10 +41,10 @@ use nyanpasu_ipc::{
     api::{
         CoreErrorKind, RBuilder, ResponseCode,
         core::{
-            start::{CORE_START_ENDPOINT, CoreStartReq, CoreStartRes},
-            stop::{CORE_STOP_ENDPOINT, CoreStopRes},
+            check::{CORE_CHECK_ENDPOINT, CoreCheckReq, CoreCheckRes},
             v2::{
-                CORE_V2_OPERATION_ENDPOINT, CoreOperationReq, CoreOperationRes, OperationInfo,
+                CORE_V2_OPERATION_ENDPOINT, CORE_V2_SUBMIT_ENDPOINT, CoreCommandInfo,
+                CoreOperationReq, CoreOperationRes, CoreSubmitReq, CoreSubmitRes, OperationInfo,
                 OperationOutputInfo, OperationPhase, ReconcileOutcomeInfo, ReconcileOutcomeKind,
             },
         },
@@ -72,13 +72,18 @@ mod windows_pipe_busy;
 async fn viewer_protocol_roundtrips_over_local_transport() {
     use nyanpasu_ipc::{
         api::{
-            contract::{LogClose, LogFiles, LogOpen, LogQuery},
+            contract::{CoreLogFiles, LogClose, LogFiles, LogOpen, LogQuery},
             log::OwnedLogRequest,
         },
         server::RegisterOperation,
     };
     use nyanpasu_logging::*;
     let router = Router::new()
+        .register(CoreLogFiles, || async {
+            Json(RBuilder::success(Err::<Vec<LogFileInfo>, _>(
+                LogError::Unavailable,
+            )))
+        })
         .register(LogFiles, || async {
             Json(RBuilder::success(Ok::<_, LogError>(
                 Vec::<LogFileInfo>::new(),
@@ -116,6 +121,8 @@ async fn viewer_protocol_roundtrips_over_local_transport() {
         return;
     };
     let client = Client::new(&name).unwrap();
+    let process = client.call::<CoreLogFiles>(None).await.unwrap();
+    assert_eq!(process.data.unwrap().unwrap_err(), LogError::Unavailable);
     assert!(client.log_files().await.unwrap().unwrap().is_empty());
     let session = client
         .open_logs(&OwnedLogRequest {
@@ -277,7 +284,7 @@ async fn run_server(
 /// What the server received, for asserting request payloads.
 #[derive(Default)]
 struct Received {
-    start_core: Option<(CoreType, PathBuf)>,
+    check_config: Option<(CoreType, PathBuf)>,
     stop_core_calls: usize,
     set_dns_calls: Vec<Option<Vec<IpAddr>>>,
 }
@@ -293,6 +300,7 @@ type SharedCapture = Arc<Mutex<Option<CapturedRequest>>>;
 
 fn test_status_body() -> StatusResBody<'static> {
     StatusResBody {
+        core_compat_sha256: None,
         log_query_version: None,
         version: Cow::Borrowed(TEST_VERSION),
         core_infos: CoreInfos {
@@ -320,39 +328,45 @@ async fn status_handler() -> (StatusCode, Json<StatusRes<'static>>) {
     (StatusCode::OK, Json(RBuilder::success(test_status_body())))
 }
 
-async fn start_core_handler(
+async fn check_config_handler(
     State(state): State<Shared>,
-    Json(req): Json<CoreStartReq<'static>>,
-) -> (StatusCode, Json<CoreStartRes<'static>>) {
-    state.lock().unwrap().start_core =
+    Json(req): Json<CoreCheckReq<'static>>,
+) -> (StatusCode, Json<CoreCheckRes<'static>>) {
+    state.lock().unwrap().check_config =
         Some((req.core_type.into_owned(), req.config_file.into_owned()));
     (StatusCode::OK, Json(RBuilder::success(())))
 }
 
-async fn stop_core_handler(
+fn stop_payload() -> CoreSubmitReq<'static> {
+    CoreSubmitReq {
+        operation_id: Cow::Borrowed("0011223344556677-8899aabb-ccddeeff"),
+        command: CoreCommandInfo::Stop,
+    }
+}
+
+fn stopped(req: CoreSubmitReq<'_>) -> OperationInfo {
+    assert!(matches!(req.command, CoreCommandInfo::Stop));
+    OperationInfo {
+        id: req.operation_id.into_owned(),
+        phase: OperationPhase::Succeeded,
+        output: Some(OperationOutputInfo::Stopped),
+        error: None,
+    }
+}
+
+async fn submit_handler(
     State(state): State<Shared>,
-) -> (StatusCode, Json<CoreStopRes<'static>>) {
+    Json(req): Json<CoreSubmitReq<'static>>,
+) -> Json<CoreSubmitRes<'static>> {
     state.lock().unwrap().stop_core_calls += 1;
-    (StatusCode::OK, Json(RBuilder::success(())))
+    Json(RBuilder::success(stopped(req)))
 }
 
-async fn capture_stop_core_handler(
+async fn capture_check_config_handler(
     State(capture): State<SharedCapture>,
     headers: HeaderMap,
     body: Bytes,
-) -> (StatusCode, Json<CoreStopRes<'static>>) {
-    *capture.lock().unwrap() = Some(CapturedRequest {
-        content_type: headers.get(CONTENT_TYPE).cloned(),
-        body,
-    });
-    (StatusCode::OK, Json(RBuilder::success(())))
-}
-
-async fn capture_start_core_handler(
-    State(capture): State<SharedCapture>,
-    headers: HeaderMap,
-    body: Bytes,
-) -> (StatusCode, Json<CoreStartRes<'static>>) {
+) -> (StatusCode, Json<CoreCheckRes<'static>>) {
     *capture.lock().unwrap() = Some(CapturedRequest {
         content_type: headers.get(CONTENT_TYPE).cloned(),
         body,
@@ -506,8 +520,8 @@ fn operation_payload() -> CoreOperationReq<'static> {
 fn test_router(state: Shared) -> Router {
     Router::new()
         .route(STATUS_ENDPOINT, get(status_handler))
-        .route(CORE_START_ENDPOINT, post(start_core_handler))
-        .route(CORE_STOP_ENDPOINT, post(stop_core_handler))
+        .route(CORE_CHECK_ENDPOINT, post(check_config_handler))
+        .route(CORE_V2_SUBMIT_ENDPOINT, post(submit_handler))
         .route(LOGS_INSPECT_ENDPOINT, get(inspect_logs_handler))
         .route(LOGS_RETRIEVE_ENDPOINT, get(retrieve_logs_handler))
         .route(NETWORK_SET_DNS_ENDPOINT, post(set_dns_handler))
@@ -542,13 +556,18 @@ async fn rest_roundtrip() {
     );
 
     client
-        .start_core(&CoreStartReq {
+        .check_config(&CoreCheckReq {
+            binary_sha256: nyanpasu_core_metadata::Sha256Hex([0xab; 32]),
+            transaction: None,
             core_type: Cow::Owned(CoreType::Clash(ClashCoreType::Mihomo)),
             config_file: Cow::Owned(PathBuf::from("/etc/nyanpasu/config.yaml")),
         })
         .await
-        .expect("start_core should succeed");
-    client.stop_core().await.expect("stop_core should succeed");
+        .expect("check_config should succeed");
+    assert_eq!(
+        client.submit_core(&stop_payload()).await.unwrap(),
+        stopped(stop_payload())
+    );
 
     let inspect = client.inspect_logs().await.expect("inspect_logs");
     assert_eq!(
@@ -586,7 +605,7 @@ async fn rest_roundtrip() {
 
     let received = state.lock().unwrap();
     assert_eq!(
-        received.start_core,
+        received.check_config,
         Some((
             CoreType::Clash(ClashCoreType::Mihomo),
             PathBuf::from("/etc/nyanpasu/config.yaml")
@@ -736,48 +755,27 @@ async fn ok_status_with_error_code_maps_to_server_error() {
 }
 
 #[tokio::test]
-async fn body_less_posts_send_no_body_and_no_content_type() {
-    let placeholder = format!("nyanpasu-ipc-test-{}-empty-post", std::process::id());
-    let capture = SharedCapture::default();
-    let router = Router::new()
-        .route(STATUS_ENDPOINT, get(status_handler))
-        .route(CORE_STOP_ENDPOINT, post(capture_stop_core_handler))
-        .with_state(capture.clone());
-    let Some((shutdown, client)) = run_server(&placeholder, router).await else {
-        return;
-    };
-
-    client.stop_core().await.expect("stop_core should succeed");
-
-    let captured = capture.lock().unwrap();
-    let request = captured.as_ref().expect("request should be captured");
-    assert!(request.body.is_empty());
-    assert!(request.content_type.is_none());
-
-    let _ = shutdown.send(());
-    cleanup(&placeholder);
-}
-
-#[tokio::test]
 async fn json_posts_send_the_exact_payload() {
     let placeholder = format!("nyanpasu-ipc-test-{}-json-post", std::process::id());
     let capture = SharedCapture::default();
     let router = Router::new()
         .route(STATUS_ENDPOINT, get(status_handler))
-        .route(CORE_START_ENDPOINT, post(capture_start_core_handler))
+        .route(CORE_CHECK_ENDPOINT, post(capture_check_config_handler))
         .with_state(capture.clone());
     let Some((shutdown, client)) = run_server(&placeholder, router).await else {
         return;
     };
-    let payload = CoreStartReq {
+    let payload = CoreCheckReq {
+        binary_sha256: nyanpasu_core_metadata::Sha256Hex([0xab; 32]),
+        transaction: None,
         core_type: Cow::Owned(CoreType::Clash(ClashCoreType::Mihomo)),
         config_file: Cow::Owned(PathBuf::from("/etc/nyanpasu/config.yaml")),
     };
 
     client
-        .start_core(&payload)
+        .check_config(&payload)
         .await
-        .expect("start_core should succeed");
+        .expect("check_config should succeed");
 
     let captured = capture.lock().unwrap();
     let request = captured.as_ref().expect("request should be captured");

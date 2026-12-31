@@ -212,7 +212,7 @@ async fn rules_accept_absent_extensions_but_reject_malformed_fields() {
         let expected_index = body.get("index").and_then(serde_json::Value::as_i64);
         let expected_size = body.get("size").and_then(serde_json::Value::as_i64);
         let app = Router::new().route(
-            "/rules/",
+            "/rules",
             get(move || async move { Json(serde_json::json!({"rules":[body]})) }),
         );
         let (address, server) = spawn_server(app).await;
@@ -232,8 +232,26 @@ async fn rules_accept_absent_extensions_but_reject_malformed_fields() {
 }
 
 #[tokio::test]
+async fn rule_provider_update_uses_one_encoded_segment_without_a_trailing_slash() {
+    let app = Router::new().route(
+        "/providers/rules/{name}",
+        put(|Path(name): Path<String>| async move {
+            assert_eq!(name, "a/b");
+            StatusCode::NO_CONTENT
+        }),
+    );
+    let (address, server) = spawn_server(app).await;
+    Client::new_http(address)
+        .unwrap()
+        .update_rule_provider(&"a/b".into())
+        .await
+        .unwrap();
+    server.abort();
+}
+
+#[tokio::test]
 async fn rule_providers_preserve_missing_metadata_unknown_strings_and_order() {
-    let app = Router::new().route("/providers/rules/", get(|| async {
+    let app = Router::new().route("/providers/rules", get(|| async {
         axum::response::Response::builder().header("content-type", "application/json")
             .body(axum::body::Body::from(r#"{"providers":{"z":{"name":"z"},"a":{"name":"a","behavior":"FutureBehavior","format":"FutureFormat","type":"FutureType","vehicleType":"FutureVehicle","ruleCount":0,"updatedAt":"2026-09-07T10:00:00+08:00"},"known":{"name":"known","behavior":"IPCIDR","format":"MrsRule","type":"Rule","vehicleType":"HTTP"}}}"#)).unwrap()
     }));
@@ -266,6 +284,7 @@ async fn rule_providers_preserve_missing_metadata_unknown_strings_and_order() {
         "FutureVehicle"
     );
     let wire = serde_json::to_value(future).unwrap();
+    assert_eq!(wire["updatedAt"], "2026-09-07T10:00:00+08:00");
     assert_eq!(wire["behavior"], "FutureBehavior");
     assert_eq!(wire["format"], "FutureFormat");
     assert_eq!(wire["type"], "FutureType");

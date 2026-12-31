@@ -22,8 +22,6 @@ use super::{
     R,
     core::{
         check::CORE_CHECK_ENDPOINT,
-        start::CORE_START_ENDPOINT,
-        stop::CORE_STOP_ENDPOINT,
         v2::{
             CORE_V2_OPERATION_ENDPOINT, CORE_V2_STATUS_ENDPOINT, CORE_V2_SUBMIT_ENDPOINT,
             OperationInfo,
@@ -57,6 +55,35 @@ pub trait IpcOperation {
 
 /// The response envelope of `Op`, as it is decoded by the client.
 pub type OpResponse<Op> = R<'static, <Op as IpcOperation>::Data>;
+
+pub struct CoreLogFiles;
+impl IpcOperation for CoreLogFiles {
+    const METHOD: Method = Method::GET;
+    const PATH: &'static str = super::log::CORE_LOG_FILES_ENDPOINT;
+    type Req<'a> = ();
+    type Data = nyanpasu_logging::LogResult<Vec<nyanpasu_logging::LogFileInfo>>;
+}
+pub struct CoreLogOpen;
+impl IpcOperation for CoreLogOpen {
+    const METHOD: Method = Method::POST;
+    const PATH: &'static str = super::log::CORE_LOG_OPEN_ENDPOINT;
+    type Req<'a> = super::log::OwnedLogRequest<nyanpasu_logging::OpenLogs>;
+    type Data = nyanpasu_logging::LogResult<nyanpasu_logging::LogSession>;
+}
+pub struct CoreLogQuery;
+impl IpcOperation for CoreLogQuery {
+    const METHOD: Method = Method::POST;
+    const PATH: &'static str = super::log::CORE_LOG_QUERY_ENDPOINT;
+    type Req<'a> = super::log::OwnedLogRequest<nyanpasu_logging::QueryLogs>;
+    type Data = nyanpasu_logging::LogResult<nyanpasu_logging::LogPage>;
+}
+pub struct CoreLogClose;
+impl IpcOperation for CoreLogClose {
+    const METHOD: Method = Method::POST;
+    const PATH: &'static str = super::log::CORE_LOG_CLOSE_ENDPOINT;
+    type Req<'a> = super::log::OwnedLogRequest<String>;
+    type Data = nyanpasu_logging::LogResult<()>;
+}
 
 pub struct LogFiles;
 impl IpcOperation for LogFiles {
@@ -95,26 +122,6 @@ impl IpcOperation for Status {
     const PATH: &'static str = STATUS_ENDPOINT;
     type Req<'a> = ();
     type Data = StatusResBody<'static>;
-}
-
-/// `POST /core/start`
-pub struct CoreStart;
-
-impl IpcOperation for CoreStart {
-    const METHOD: Method = Method::POST;
-    const PATH: &'static str = CORE_START_ENDPOINT;
-    type Req<'a> = super::core::start::CoreStartReq<'a>;
-    type Data = ();
-}
-
-/// `POST /core/stop`
-pub struct CoreStop;
-
-impl IpcOperation for CoreStop {
-    const METHOD: Method = Method::POST;
-    const PATH: &'static str = CORE_STOP_ENDPOINT;
-    type Req<'a> = ();
-    type Data = ();
 }
 
 /// `POST /core/check`
@@ -247,14 +254,6 @@ mod tests {
     #[test]
     fn every_operation_keeps_its_legacy_path_and_method() {
         assert_eq!((Status::METHOD, Status::PATH), (Method::GET, "/status"));
-        assert_eq!(
-            (CoreStart::METHOD, CoreStart::PATH),
-            (Method::POST, "/core/start")
-        );
-        assert_eq!(
-            (CoreStop::METHOD, CoreStop::PATH),
-            (Method::POST, "/core/stop")
-        );
         assert_eq!(
             (LogsRetrieve::METHOD, LogsRetrieve::PATH),
             (Method::GET, "/logs/retrieve")
