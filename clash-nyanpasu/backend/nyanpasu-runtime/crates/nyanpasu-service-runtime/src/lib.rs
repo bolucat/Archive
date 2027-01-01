@@ -8,8 +8,15 @@ mod server;
 pub mod utils;
 
 use consts::ExitCode;
+#[cfg(windows)]
+pub use logging::shutdown_logging;
 use tokio_util::sync::CancellationToken;
 use tracing::error;
+
+#[cfg(windows)]
+pub fn is_windows_service() -> bool {
+    std::env::args_os().skip(1).any(|arg| arg == "--service")
+}
 
 pub async fn handler() -> ExitCode {
     crate::utils::deadlock_detection();
@@ -37,16 +44,28 @@ pub async fn handler() -> ExitCode {
             ExitCode::ServiceAlreadyRunning
         }
         Err(e) => {
-            error!("Error: {:#?}", e);
+            if tracing::dispatcher::has_been_set() {
+                error!("Error: {:#?}", e);
+            } else {
+                // Directory setup and logger initialization can themselves fail.
+                eprintln!("Error: {e:#?}");
+            }
             ExitCode::Other
         }
     }
 }
 
 /// The running server's cancellation token, published by the `server` command.
-/// The Windows service control handler cancels it when the SCM asks to stop.
 pub fn server_shutdown_token() -> Option<CancellationToken> {
     cmds::SERVER_SHUTDOWN_TOKEN.get().cloned()
+}
+
+/// Publish before accepting SCM controls so a stop during startup is retained.
+#[cfg(windows)]
+pub fn windows_service_shutdown_token() -> CancellationToken {
+    cmds::SERVER_SHUTDOWN_TOKEN
+        .get_or_init(CancellationToken::new)
+        .clone()
 }
 
 #[cfg(test)]

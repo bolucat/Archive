@@ -52,7 +52,7 @@ nyanpasu-diagnose = { path = '../nyanpasu-diagnose' }
 nyanpasu-geodata = { path = '../nyanpasu-geodata' }
 memmap2 = '0.9'
 enumflags2 = '0.7'
-notify-debouncer-full = '0.7.0'
+notify-debouncer-full = '0.8.0'
 zstd = '0.14.0'
 tempfile = '3.9.0'
 nyanpasu-core-manager = { workspace = true }
@@ -86,12 +86,12 @@ nyanpasu-config = { path = '../nyanpasu-config', default-features = false, featu
   'nesting',
   'snapshot-persistence'
 ] }
-specta = { version = '^2.0.0-rc.28', features = [
-  'serde_json',
-  'serde_yaml',
-  'uuid',
-  'url',
-  'indexmap'
+specta = { version = '2.0.0', features = [
+  'serde_json1',
+  'serde_yaml09',
+  'uuid1',
+  'url2',
+  'indexmap2'
 ] }
 snafu = { workspace = true }
 strum = { version = '0.28', features = ['derive'] }

@@ -1,0 +1,42 @@
+diff --git a/dist/cjs/index.js b/dist/cjs/index.js
+index 0cc649eed3fd4488c8e1d0e62917ae2005ae4274..0c5cf0e344dda24a6efb2b8dc01f5722b16916a5 100644
+--- a/dist/cjs/index.js
++++ b/dist/cjs/index.js
+@@ -9480,6 +9480,9 @@ const starting = [];
+  */
+ const isCorrecting = (node) => {
+     const { projectionDelta, treeScale } = node;
++    // A node re-measured this frame has no delta until it projects again.
++    if (!projectionDelta)
++        return false;
+     if (projectionDelta.x.scale * treeScale.x !== 1 ||
+         projectionDelta.y.scale * treeScale.y !== 1) {
+         const values = node.animationValues || node.latestValues;
+diff --git a/dist/es/projection/node/create-projection-node.mjs b/dist/es/projection/node/create-projection-node.mjs
+index 814a9df4b7aa71f5431753ae02de7c8acf2f2430..b1a3deaf962b795bd3c491b3d461663a82bd37b5 100644
+--- a/dist/es/projection/node/create-projection-node.mjs
++++ b/dist/es/projection/node/create-projection-node.mjs
+@@ -76,6 +76,9 @@ const starting = [];
+  */
+ const isCorrecting = (node) => {
+     const { projectionDelta, treeScale } = node;
++    // A node re-measured this frame has no delta until it projects again.
++    if (!projectionDelta)
++        return false;
+     if (projectionDelta.x.scale * treeScale.x !== 1 ||
+         projectionDelta.y.scale * treeScale.y !== 1) {
+         const values = node.animationValues || node.latestValues;
+diff --git a/dist/motion-dom.dev.js b/dist/motion-dom.dev.js
+index 90df036ac90529266a86ea873b338cb09008ba58..bac3736110221631f0096d08e7bb04fa2e58c85c 100644
+--- a/dist/motion-dom.dev.js
++++ b/dist/motion-dom.dev.js
+@@ -9471,6 +9471,9 @@
+      */
+     const isCorrecting = (node) => {
+         const { projectionDelta, treeScale } = node;
++        // A node re-measured this frame has no delta until it projects again.
++        if (!projectionDelta)
++            return false;
+         if (projectionDelta.x.scale * treeScale.x !== 1 ||
+             projectionDelta.y.scale * treeScale.y !== 1) {
+             const values = node.animationValues || node.latestValues;

@@ -9,7 +9,7 @@ require (
 	github.com/caddyserver/certmagic v0.25.4
 	github.com/libdns/cloudflare v0.2.2
 	github.com/libdns/duckdns v0.3.0
-	github.com/libdns/gandi v1.1.0
+	github.com/libdns/gandi v1.2.1
 	github.com/libdns/godaddy v1.1.0
 	github.com/libdns/namecheap v1.0.0
 	github.com/libdns/njalla v0.0.0-20250815081032-a55a87a8f20f
@@ -31,7 +31,7 @@ require (
 )
 
 require (
-	github.com/andybalholm/brotli v1.1.0 // indirect
+	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/apernet/quic-go v0.67.1-0.20261229013026-da3c4c8ccae4 // indirect
 	github.com/caddyserver/zerossl v0.1.5 // indirect
 	github.com/database64128/netx-go v0.1.1 // indirect

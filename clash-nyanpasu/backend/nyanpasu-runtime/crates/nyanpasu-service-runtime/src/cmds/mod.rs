@@ -150,7 +150,15 @@ fn is_unprivileged(command: &Option<Commands>) -> bool {
 }
 
 pub async fn process() -> Result<(), CommandError> {
-    let cli = Cli::parse();
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        // clap's normal error path exits the process, bypassing SCM reporting.
+        #[cfg(windows)]
+        Err(error) if error.use_stderr() && crate::is_windows_service() => {
+            return Err(anyhow::Error::from(error).into());
+        }
+        Err(error) => error.exit(),
+    };
     if cli.version {
         print_version();
     }
@@ -166,11 +174,17 @@ pub async fn process() -> Result<(), CommandError> {
     ) {
         crate::core_store::ensure_service_dirs()?;
     }
-    if matches!(cli.command, Some(Commands::Server(_))) {
-        logging::init(cli.verbose, true)?;
+    // Keep status stdout machine-readable even when IPC probes warn.
+    let stream = if matches!(cli.command, Some(Commands::Status(_))) {
+        supports_color::Stream::Stderr
     } else {
-        logging::init(cli.verbose, false)?;
-    }
+        supports_color::Stream::Stdout
+    };
+    logging::init(
+        cli.verbose,
+        matches!(cli.command, Some(Commands::Server(_))),
+        stream,
+    )?;
 
     match cli.command {
         Some(Commands::Install(ctx)) => {

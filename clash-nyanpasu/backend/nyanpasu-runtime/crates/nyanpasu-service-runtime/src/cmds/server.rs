@@ -128,8 +128,7 @@ pub async fn server_inner(
 
 #[instrument]
 pub async fn server(ctx: ServerContext) -> Result<(), CommandError> {
-    let token = CancellationToken::new();
-    SHUTDOWN_TOKEN.set(token.clone()).unwrap();
+    let token = SHUTDOWN_TOKEN.get_or_init(CancellationToken::new).clone();
     server_inner(ctx, token).await?;
     Ok(())
 }

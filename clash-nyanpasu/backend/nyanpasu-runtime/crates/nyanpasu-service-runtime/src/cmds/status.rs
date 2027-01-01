@@ -2,7 +2,11 @@ use std::{borrow::Cow, time::Duration};
 
 use super::CommandError;
 use crate::consts::{APP_NAME, APP_VERSION, SERVICE_LABEL};
-use nyanpasu_ipc::{client::shortcuts::Client, types::StatusInfo};
+use nyanpasu_ipc::{
+    api::status::StatusResBody,
+    client::{self, shortcuts::Client},
+    types::StatusInfo,
+};
 use service_manager::{ServiceLabel, ServiceManager, ServiceStatus};
 use tokio::time::timeout;
 
@@ -33,6 +37,14 @@ pub async fn status_with(
     manager: &dyn ServiceManager,
     ctx: StatusCommand,
 ) -> Result<(), CommandError> {
+    status_with_probe(manager, ctx, Client::service_default().status()).await
+}
+
+async fn status_with_probe(
+    manager: &dyn ServiceManager,
+    ctx: StatusCommand,
+    probe: impl Future<Output = client::Result<StatusResBody<'static>>>,
+) -> Result<(), CommandError> {
     let label: ServiceLabel = SERVICE_LABEL.parse()?;
     let status = if ctx.skip_service_check {
         ServiceStatus::Running
@@ -40,7 +52,6 @@ pub async fn status_with(
         crate::utils::service::status(manager, &label)?
     };
     tracing::debug!("Note that the service original state is: {:?}", status);
-    let client = Client::service_default();
     let mut info = StatusInfo {
         name: Cow::Borrowed(APP_NAME),
         version: Cow::Borrowed(APP_VERSION),
@@ -48,15 +59,20 @@ pub async fn status_with(
         server: None,
     };
     if info.status == nyanpasu_ipc::types::ServiceStatus::Running {
-        let server = match timeout(Duration::from_secs(3), client.status()).await {
+        let manager_status = if ctx.skip_service_check {
+            "skipped"
+        } else {
+            "running"
+        };
+        let server = match timeout(Duration::from_secs(3), probe).await {
             Ok(Ok(server)) => Some(server),
             Ok(Err(e)) => {
-                tracing::debug!("failed to get server status: {}", e);
+                tracing::warn!(manager_status, error = %e, "IPC /status failed; reporting the service as stopped");
                 info.status = nyanpasu_ipc::types::ServiceStatus::Stopped;
                 None
             }
             Err(e) => {
-                tracing::debug!("get server status timeout: {}", e);
+                tracing::warn!(manager_status, error = %e, "IPC /status timed out after 3s; reporting the service as stopped");
                 info.status = nyanpasu_ipc::types::ServiceStatus::Stopped;
                 None
             }
@@ -96,6 +112,48 @@ fn map_service_status(status: ServiceStatus) -> nyanpasu_ipc::types::ServiceStat
 mod tests {
     use super::*;
     use crate::cmds::test_support::{MockServiceManager, status_call};
+
+    #[tokio::test(start_paused = true)]
+    async fn failed_and_timed_out_probes_warn_and_keep_the_exit_code_contract() {
+        use std::io::{Read, Seek};
+
+        let mut logs = tempfile::tempfile().unwrap();
+        let subscriber = tracing_subscriber::fmt()
+            .with_ansi(false)
+            .with_max_level(tracing::Level::WARN)
+            .with_writer(logs.try_clone().unwrap())
+            .finish();
+        let _guard = tracing::subscriber::set_default(subscriber);
+        let manager =
+            MockServiceManager::with_statuses([ServiceStatus::Running, ServiceStatus::Running]);
+        let command = |exit_code| StatusCommand {
+            json: true,
+            skip_service_check: false,
+            exit_code,
+        };
+
+        let failure = async {
+            Err(client::ClientError::EmptyData {
+                operation: "/status",
+            })
+        };
+        let result = status_with_probe(&manager, command(true), failure).await;
+        assert!(matches!(result, Err(CommandError::ServiceAlreadyStopped)));
+        status_with_probe(&manager, command(false), std::future::pending())
+            .await
+            .unwrap();
+
+        logs.rewind().unwrap();
+        let mut text = String::new();
+        logs.read_to_string(&mut text).unwrap();
+        for message in ["IPC /status failed", "IPC /status timed out"] {
+            assert!(
+                text.lines()
+                    .any(|line| line.contains("WARN") && line.contains(message)),
+                "{text}"
+            );
+        }
+    }
 
     #[test]
     fn service_status_maps_onto_the_ipc_status() {

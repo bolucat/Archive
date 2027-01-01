@@ -1,14 +1,25 @@
 use anyhow::{Result, anyhow};
-use std::{fs, io::IsTerminal, path::Path, sync::OnceLock};
+use std::{fs, io::IsTerminal, path::Path};
+use supports_color::Stream;
 use tracing::level_filters::LevelFilter;
 use tracing_appender::{
     non_blocking::{NonBlocking, WorkerGuard},
     rolling::Rotation,
 };
 use tracing_log::log_tracer;
-use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt};
+use tracing_subscriber::{
+    EnvFilter,
+    fmt::{self, writer::EitherWriter},
+    layer::SubscriberExt,
+};
 
-static GUARD: OnceLock<WorkerGuard> = OnceLock::new();
+static GUARD: parking_lot::Mutex<Option<WorkerGuard>> = parking_lot::Mutex::new(None);
+
+/// Drain the last handler diagnostics before the service process exits.
+#[cfg(windows)]
+pub fn shutdown_logging() {
+    drop(GUARD.lock().take());
+}
 
 fn get_file_appender(max_files: usize) -> Result<(NonBlocking, WorkerGuard)> {
     let log_dir = crate::utils::dirs::service_logs_dir();
@@ -22,7 +33,7 @@ fn get_file_appender(max_files: usize) -> Result<(NonBlocking, WorkerGuard)> {
 }
 
 /// initial instance global logger
-pub fn init(debug: bool, write_file: bool) -> anyhow::Result<()> {
+pub fn init(debug: bool, write_file: bool, stream: Stream) -> anyhow::Result<()> {
     // Tracing builds always log at TRACE.
     #[cfg(feature = "tracing")]
     let _ = debug;
@@ -50,16 +61,20 @@ pub fn init(debug: bool, write_file: bool) -> anyhow::Result<()> {
         .with_default_directive(log_level.into())
         .from_env_lossy();
 
+    let terminal = match stream {
+        Stream::Stderr => std::io::stderr().is_terminal(),
+        Stream::Stdout => std::io::stdout().is_terminal(),
+    };
     let terminal_layer = fmt::Layer::new()
-        .with_ansi(
-            std::io::stdout().is_terminal()
-                && supports_color::on(supports_color::Stream::Stdout).is_some(),
-        )
+        .with_ansi(terminal && supports_color::on(stream).is_some())
         .compact()
         .with_target(false)
         .with_file(true)
         .with_line_number(true)
-        .with_writer(std::io::stdout);
+        .with_writer(move || match stream {
+            Stream::Stderr => EitherWriter::A(std::io::stderr()),
+            Stream::Stdout => EitherWriter::B(std::io::stdout()),
+        });
 
     let subscriber = tracing_subscriber::registry();
     #[cfg(feature = "tracing")]
@@ -89,7 +104,7 @@ pub fn init(debug: bool, write_file: bool) -> anyhow::Result<()> {
             log_tracer::LogTracer::init()?;
             tracing::subscriber::set_global_default(subscriber)
                 .map_err(|x| anyhow!("setup logging error: {}", x))?;
-            GUARD.set(_guard).ok();
+            *GUARD.lock() = Some(_guard);
         }
         None => {
             log_tracer::LogTracer::init()?;

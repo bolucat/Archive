@@ -1,0 +1,326 @@
+name: '[Reusable] Build Windows EXEs and Portable Packages'
+
+on:
+  workflow_dispatch:
+    inputs:
+      portable:
+        description: 'Build Portable pkg'
+        required: true
+        type: boolean
+        default: false
+
+      bundle-type:
+        description: 'Bundle variant'
+        required: true
+        type: choice
+        default: 'standard'
+        options:
+          - standard
+          - fixed-webview
+          - both
+
+      nightly:
+        description: 'Nightly prepare'
+        required: true
+        type: boolean
+        default: false
+
+      tag:
+        description: 'Release Tag'
+        required: true
+        type: string
+
+      arch:
+        type: choice
+        description: 'build arch target'
+        required: true
+        default: 'x86_64'
+        options:
+          - x86_64
+          - aarch64
+
+  workflow_call:
+    inputs:
+      portable:
+        description: 'Build Portable pkg'
+        required: true
+        type: boolean
+
+      bundle-type:
+        description: 'Bundle variant: standard | fixed-webview | both'
+        required: false
+        type: string
+        default: 'standard'
+
+      nightly:
+        description: 'Nightly prepare'
+        required: true
+        type: boolean
+
+      tag:
+        description: 'Release Tag'
+        required: true
+        type: string
+
+      arch:
+        type: string
+        description: 'build arch target'
+        required: true
+    secrets:
+      TAURI_PRIVATE_KEY:
+        description: 'Signing key of the updater bundles'
+        required: false
+      TAURI_KEY_PASSWORD:
+        description: 'Password of the signing key'
+        required: false
+      FILE_SERVER_TOKEN:
+        description: 'Token of the archive file server (uploads are currently paused)'
+        required: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      # Archive uploads are temporarily paused; packages are published on GitHub.
+      ARCHIVE_UPLOAD_ENABLED: 'false'
+      NYANPASU_SOURCEFORGE_PROJECT: ${{ vars.SOURCEFORGE_PROJECT }}
+      # TODO: Remove after upgrading to a tauri-build release containing tauri-apps/tauri#15831.
+      __CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT: '1'
+      NIGHTLY: ${{ inputs.nightly == true && 'true' || 'false' }}
+      BUILD_DIR: ${{ inputs.arch == 'aarch64' && 'backend/target/aarch64-pc-windows-msvc/release' || 'backend/target/release' }}
+      # The PDB keeps line tables, without which it names none of the app's own
+      # frames. Debug information goes to the PDB alone, so the executable keeps
+      # its size.
+      CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install --profile minimal --no-self-update
+
+      # `pnpm tauri build` generates the open source credits before the frontend.
+      - name: Install cargo-about
+        uses: taiki-e/install-action@v2.91.15
+        with:
+          tool: cargo-about@0.9.3
+
+      - name: Setup Rust target
+        if: ${{ inputs.arch != 'x86_64' }}
+        run: |
+          rustup target add ${{ inputs.arch }}-pc-windows-msvc
+
+      - uses: pnpm/action-setup@v6.1.1
+        name: Install pnpm
+        with:
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: package.json
+          cache: 'pnpm'
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        name: Cache Rust dependencies
+        with:
+          workspaces: 'backend'
+          key: ${{ inputs.arch }}
+          save-if: ${{ inputs.nightly == false }}
+          cache-directories: node_modules/.cache/wasm-bindgen
+
+      - name: Install Node.js dependencies
+        run: |
+          pnpm install --frozen-lockfile
+
+      - name: Prepare sidecars and resources
+        run: |
+          $condition = '${{ inputs.arch }}'
+          switch ($condition) {
+            'x86_64' {
+              pnpm run prepare:check
+            }
+            'aarch64' {
+              pnpm run prepare:check --arch arm64 --sidecar-host aarch64-pc-windows-msvc
+            }
+          }
+
+      - name: Build frontend packages
+        run: |
+          pnpm build:packages
+
+      - name: Test Windows bundle layout
+        run: pnpm run ops test release/windows-bundle
+
+      - name: Set file server folder path
+        if: ${{ env.ARCHIVE_UPLOAD_ENABLED == 'true' }}
+        shell: bash
+        run: |
+          if [ "$NIGHTLY" = "true" ]; then
+            GIT_HASH=$(git rev-parse --short HEAD)
+            echo "FOLDER_PATH=nightly/${GIT_HASH}" >> "$GITHUB_ENV"
+          else
+            echo "FOLDER_PATH=release/${RELEASE_TAG}" >> "$GITHUB_ENV"
+          fi
+        env:
+          NIGHTLY: ${{ inputs.nightly }}
+          RELEASE_TAG: ${{ inputs.tag }}
+
+      - name: Prepare release channel
+        run: ${{ inputs.nightly == true && 'pnpm run ops release prepare-nightly --windows' || 'pnpm run ops release prepare' }}
+
+      - name: Compile application once
+        working-directory: backend/tauri
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm exec tauri build --no-bundle ${{ inputs.nightly == true && '-f nightly -c ./tauri.nightly.conf.json' || '' }} ${{ inputs.arch == 'aarch64' && '--target aarch64-pc-windows-msvc' || '' }}
+
+      # A panic report prints its frames as offsets into their modules, which only
+      # this build's PDB, beside the executable it belongs to, resolves:
+      # `llvm-symbolizer --obj=<exe> --relative-address <offset>`. Every bundle
+      # below packages this one executable.
+      - name: Archive debug symbols
+        shell: bash
+        run: |
+          exe="$BUILD_DIR/Clash Nyanpasu.exe"
+          [ -f "$exe" ] || exe="$BUILD_DIR/clash-nyanpasu.exe"
+          # LZMA2 stores the PDB in 17% of its size, against 29% for zip.
+          archive="Clash.Nyanpasu_$(git rev-parse --short=9 HEAD)_windows-${{ inputs.arch }}_symbols.7z"
+          7z a -t7z -mx9 "$archive" "$exe" "$BUILD_DIR/clash_nyanpasu.pdb"
+          echo "SYMBOLS_ARCHIVE=$archive" >> "$GITHUB_ENV"
+
+      - name: Upload debug symbols
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Clash.Nyanpasu-windows-${{ inputs.arch }}-symbols
+          path: ${{ env.SYMBOLS_ARCHIVE }}
+          if-no-files-found: error
+
+      - name: Download fixed WebView
+        if: ${{ inputs.bundle-type != 'standard' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $condition = '${{ inputs.arch }}'
+          switch ($condition) {
+            'x86_64' {
+              pnpm run prepare:check --only fixed-webview,vc-redist
+            }
+            'aarch64' {
+              pnpm run prepare:check --only fixed-webview,vc-redist --arch arm64 --sidecar-host aarch64-pc-windows-msvc
+            }
+          }
+
+      - name: Verify installer tools
+        env:
+          ARCH: ${{ inputs.arch }}
+        run: pnpm run prepare:check --only nyanpasu-installer --arch "$env:ARCH"
+
+      - name: Pack installers and sign updater archives
+        id: installers
+        env:
+          ARCH: ${{ inputs.arch }}
+          BUNDLE_TYPE: ${{ inputs.bundle-type }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+        run: |
+          pnpm run ops release bundle-windows --arch "$env:ARCH" --app-dir "$env:BUILD_DIR" --bundle-type "$env:BUNDLE_TYPE" ${{ inputs.nightly && '--nightly' || '' }}
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to pack and sign Windows bundles' }
+          $version = (Get-Content -Raw -LiteralPath ./package.json | ConvertFrom-Json).version
+          "path=backend/tauri/tmp/installers/$version/${{ inputs.arch == 'aarch64' && 'arm64' || 'x64' }}" >> $env:GITHUB_OUTPUT
+
+      - name: Portable Bundle
+        if: ${{ inputs.portable == true && inputs.bundle-type != 'fixed-webview' }}
+        run: |
+          pnpm run ops release portable
+        env:
+          RUST_ARCH: ${{ inputs.arch }}
+          VITE_WIN_PORTABLE: 1
+
+      - name: Upload installer
+        if: ${{ inputs.bundle-type != 'fixed-webview' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Clash.Nyanpasu-windows-${{ inputs.arch }}-installer
+          path: ${{ steps.installers.outputs.path }}/standard
+          if-no-files-found: error
+
+      - name: Upload portable
+        if: ${{ inputs.portable == true && inputs.bundle-type != 'fixed-webview' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Clash.Nyanpasu-windows-${{ inputs.arch }}-portable
+          path: |
+            ./*_portable.zip
+
+      - name: Upload to file server
+        if: ${{ env.ARCHIVE_UPLOAD_ENABLED == 'true' && inputs.bundle-type != 'fixed-webview' }}
+        shell: bash
+        continue-on-error: true
+        run: |
+          pnpm run ops storage upload-artifacts \
+            "${{ steps.installers.outputs.path }}/standard/*-installer.exe" \
+            "*_portable.zip"
+        env:
+          FILE_SERVER_TOKEN: ${{ secrets.FILE_SERVER_TOKEN }}
+          FOLDER_PATH: ${{ env.FOLDER_PATH }}
+
+      - name: Upload file server diagnostics
+        if: ${{ env.ARCHIVE_UPLOAD_ENABLED == 'true' && inputs.bundle-type != 'fixed-webview' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: upload-diagnostics-windows-${{ inputs.arch }}-standard
+          path: ./upload-report.json
+          if-no-files-found: error
+
+      - name: Portable Bundle with fixed WebView
+        if: ${{ inputs.portable == true && inputs.bundle-type != 'standard' }}
+        run: |
+          pnpm run ops release portable --fixed-webview
+        env:
+          RUST_ARCH: ${{ inputs.arch }}
+          VITE_WIN_PORTABLE: 1
+
+      - name: Upload installer with fixed WebView
+        if: ${{ inputs.bundle-type != 'standard' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Clash.Nyanpasu-windows-${{ inputs.arch }}-fixed-webview-installer
+          path: ${{ steps.installers.outputs.path }}/fixed-webview
+          if-no-files-found: error
+
+      - name: Upload portable with fixed WebView
+        if: ${{ inputs.portable == true && inputs.bundle-type != 'standard' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Clash.Nyanpasu-windows-${{ inputs.arch }}-fixed-webview-portable
+          path: |
+            ./*_portable.7z
+
+      - name: Upload to file server with fixed WebView
+        if: ${{ env.ARCHIVE_UPLOAD_ENABLED == 'true' && inputs.bundle-type != 'standard' }}
+        shell: bash
+        continue-on-error: true
+        run: |
+          pnpm run ops storage upload-artifacts \
+            "${{ steps.installers.outputs.path }}/fixed-webview/*-installer.exe" \
+            "*_portable.7z"
+        env:
+          FILE_SERVER_TOKEN: ${{ secrets.FILE_SERVER_TOKEN }}
+          FOLDER_PATH: ${{ env.FOLDER_PATH }}
+
+      - name: Upload file server diagnostics with fixed WebView
+        if: ${{ env.ARCHIVE_UPLOAD_ENABLED == 'true' && inputs.bundle-type != 'standard' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: upload-diagnostics-windows-${{ inputs.arch }}-fixed-webview
+          path: ./upload-report.json
+          if-no-files-found: error

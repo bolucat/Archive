@@ -121,7 +121,7 @@ atomic_enum = '0.3.0'  # for atomic enum
 enumflags2 = '0.7'  # for enum flags
 ractor = '0.16'
 inventory = '0.3'
-specta-serde = '0.0.15'
+specta-serde = '0.1.0'
 
 # Data Structures
 dashmap = '6'
@@ -180,7 +180,7 @@ nanoid = '0.5.0'
 dunce = '1.0.4'  # for cross platform path normalization
 runas = { workspace = true }
 open = '5.0.1'
-sysinfo = '0.39'
+sysinfo = '0.40'
 os_pipe = '1.2.1'
 whoami = '2.0.0'
 camino = { version = '1.1.9', features = ['serde1'] }
@@ -188,7 +188,7 @@ camino = { version = '1.1.9', features = ['serde1'] }
 # IO Utilities
 dirs = '7'
 tempfile = '3.9.0'
-notify-debouncer-full = '0.7.0'
+notify-debouncer-full = '0.8.0'
 notify = '9.0.0'
 
 # Logging & Tracing
@@ -241,17 +241,16 @@ tauri-plugin-opener = '2.5'
 window-vibrancy = { version = '0.9.0' }
 
 # Strong typed api binding between typescript and rust
-specta-util = '0.0.15'
-specta-typescript = { version = '0.0.15', features = ['serde'] }
-tauri-specta = { version = '2.0.0-rc.29', features = ['derive', 'typescript'] }
-tauri-specta-query = '2.0.0-rc.29'
-specta = { version = '^2.0.0-rc.28', features = [
-  'serde_json',
-  'serde_yaml',
-  'uuid',
-  'url',
-  'indexmap',
-  'function',
+specta-util = '0.1.0'
+specta-typescript = { version = '0.1.0', features = ['serde'] }
+tauri-specta = { version = '2.0.0', features = ['derive', 'typescript'] }
+tauri-specta-query = '2.0.0'
+specta = { version = '2.0.0', features = [
+  'serde_json1',
+  'serde_yaml09',
+  'uuid1',
+  'url2',
+  'indexmap2',
 ] }
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
@@ -282,8 +281,8 @@ nix = { version = '0.32.0', features = ['user', 'fs', 'process'] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = { version = '0.56', features = ['transactions'] }
-windows-registry = '0.6.0'
-windows-sys = { version = '0.61', features = [
+windows-registry = '0.101.0'
+windows-sys = { version = '0.101', features = [
   'Win32_Foundation',
   'Win32_Security',
   'Win32_Security_Cryptography_UI',
@@ -318,7 +317,7 @@ nyanpasu-state-engine = { path = '../nyanpasu-state-engine', default-features = 
 nyanpasu-contracts = { path = '../nyanpasu-contracts', default-features = false, features = [
   'test-support'
 ] }
-windows-sys = { version = '0.61', features = [
+windows-sys = { version = '0.101', features = [
   'Win32_System_Console',
   'Win32_UI_WindowsAndMessaging',
 ] }

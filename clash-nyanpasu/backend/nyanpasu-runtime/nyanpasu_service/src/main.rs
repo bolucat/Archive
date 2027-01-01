@@ -23,17 +23,19 @@ fn main() -> ExitCode {
             }
         };
     }
-    let mut rx = register_ctrlc_handler();
     register_panic_hook();
     #[cfg(windows)]
-    {
-        let args = std::env::args_os().any(|arg| &arg == "--service");
-        if args {
-            crate::win_service::run().unwrap();
-            return ExitCode::Normal;
-        }
+    if nyanpasu_service::is_windows_service() {
+        return match crate::win_service::run() {
+            Ok(()) => ExitCode::Normal,
+            Err(error) => {
+                eprintln!("Windows service dispatcher: {error}");
+                ExitCode::Other
+            }
+        };
     }
 
+    let mut rx = register_ctrlc_handler();
     block_on(run_until_signal(&mut rx, handler(), || {
         nyanpasu_service::server_shutdown_token()
             .map(|token| token.cancel())
